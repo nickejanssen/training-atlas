@@ -77,4 +77,22 @@ ok('a reps-left effort from the old plan preselects the matching chip',$(n,at('6
 // ===== touch targets =====
 ok('every control in a row is a real button or input with a label',$$(w,'#sheet-root [data-row] button').every(b=>b.textContent.trim()||b.getAttribute('aria-label'))&&true);
 ok('no em dashes in the rows',!/\u2014/.test(sheetT(n)));
+// ===== swap =====
+click(w,'[data-act="opensession"][data-id="'+A+'"]');
+change(w,at(r0,'[data-rx="load"]'),'40');
+click(w,at(r0,'[data-act="rx-swap"]'));
+ok('Swap opens the picker',has(w,'#pick-q'));
+click(w,'[data-act="pick-add"][data-ex="split"]');
+ok('picking replaces the exercise and keeps the numbers',rec(w,A,r0).exerciseId==='split'&&rec(w,A,r0).name==='Split squat'&&rec(w,A,r0).load.value===40&&rec(w,A,r0).target.lo===10&&PP(w).sessions[A].items.main.filter(i=>i.id===r0).length===1);
+// ===== custom exercise details =====
+click(w,'[data-act="pickex"][data-sec="acc"]');$(w,'#pick-free').value='Copenhagen plank';click(w,'[data-act="pick-free"]');
+const cxRow=PP(w).sessions[A].items.acc.slice(-1)[0].id, cxId=rec(w,A,cxRow).customExerciseId;
+ok('a custom exercise says it is not counted yet and offers Add details',/Not counted yet/.test($(w,'[data-row="'+cxRow+'"]').textContent)&&has(w,at(cxRow,'[data-act="cx-open"]')));
+click(w,at(cxRow,'[data-act="cx-open"]'));
+ok('the details sheet offers 17 muscles and the movement patterns',$$(w,'[data-act="cx-muscle"]').length===17&&$$(w,'[data-act="cx-pattern"]').length>=8);
+click(w,'[data-act="cx-muscle"][data-v="adductors"]');click(w,'[data-act="cx-muscle"][data-v="abs"]');click(w,'[data-act="cx-muscle"][data-v="abs"]');
+click(w,'[data-act="cx-pattern"][data-v="core"]');click(w,'[data-act="cx-save"]');
+const cx=w.__ta.store.db.customExercises[cxId];
+ok('details are saved on the custom exercise: main muscles, secondary muscles, pattern',JSON.stringify(cx.primaryMuscles)==='["adductors"]'&&JSON.stringify(cx.secondaryMuscles)==='["abs"]'&&cx.pattern==='core');
+ok('the row no longer says not counted',!/Not counted yet/.test($(w,'[data-row="'+cxRow+'"]').textContent));
 finish([w,n]);

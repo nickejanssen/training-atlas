@@ -1,3 +1,4 @@
+import { PATTERNS } from './actions/custom.js';
 import { ctx } from './context.js';
 import { unitPref } from './data-access.js';
 import { findRow, sessionRecord } from './plan-edit.js';
@@ -26,12 +27,14 @@ export function itemRowHTML(sec,it,idx,len){
  var t=p.target, measure=t?t.measure:((sheet.measure||{})[p.id]||'reps'), level=effortLevel(p.effort), rpe=ctx.LS.getItem('ta2-effort-display')==='rpe';
  var unit=p.load?p.load.unit:unitPref();
  var oldEffort=p.effort&&p.effort.kind!=='level'?'<div class="ta-muted ta-body-sm">From your plan: '+esc(p.effort.kind==='rir'?(p.effort.rir===1?'1 rep left':p.effort.rir+' reps left'):p.effort.text)+'</div>':'';
+ var cxr=p.customExerciseId&&ctx.store.db.customExercises[p.customExerciseId];
+ var cxNote=cxr&&!cxr.pattern?'<div class="ta-muted ta-body-sm" style="margin-top:4px">Not counted yet. <button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="cx-open" data-row="'+p.id+'">Add details</button></div>':(cxr?'<div style="margin-top:4px"><button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="cx-open" data-row="'+p.id+'">Edit details</button></div>':'');
  return '<div class="ta-panel ta-rx" data-row="'+p.id+'">'+
   '<div class="ta-rx-head"><span style="font-weight:500;min-width:0">'+esc(p.name)+'</span><span style="display:flex;gap:4px">'+
    '<button class="ta-btn ta-btn--text" data-act="rx-swap" data-row="'+p.id+'">Swap</button>'+
    '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemup" data-item="'+p.id+'" aria-label="Move up"'+(idx===0?' disabled':'')+'>↑</button>'+
    '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemdown" data-item="'+p.id+'" aria-label="Move down"'+(idx===len-1?' disabled':'')+'>↓</button>'+
-   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemrm" data-item="'+p.id+'" aria-label="Remove exercise">×</button></span></div>'+
+   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemrm" data-item="'+p.id+'" aria-label="Remove exercise">×</button></span></div>'+cxNote+
   '<div class="ta-rx-grid">'+
    '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Sets</div>'+stepHTML(p.id,'sets',String(p.sets),'rx-sets-dec','rx-sets-inc',p.sets<=1,p.sets>=20,'sets')+'</div>'+
    '<div class="ta-rx-field ta-rx-field--wide"><div class="ta-body-sm ta-muted">Target</div>'+
@@ -47,6 +50,16 @@ export function itemRowHTML(sec,it,idx,len){
     (p.restRaw?'<div class="ta-muted ta-body-sm">Rest written as "'+esc(p.restRaw)+'". Use the stepper to set it.</div>':'')+'</div>'+
   '</div>'+
   '<label class="ta-body-sm ta-muted" style="display:block;margin-top:8px">Notes<input class="ta-in" data-rx="notes" data-row="'+p.id+'" value="'+esc(p.notes||'')+'"></label></div>';
+}
+function customHTML(){
+ var d=sheet.cx;
+ return '<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ta-title" style="margin:0">'+esc(d.name)+'</h2><button class="ta-btn ta-btn--text" data-act="cx-back">Back</button></div>'+
+  '<p class="ta-muted ta-body-sm" style="margin:6px 0 12px">Say what this exercise works, so it counts in your review. You can change it later.</p>'+
+  '<div class="ta-body-sm ta-muted" style="margin-bottom:6px">Muscles. Tap once for a main muscle, twice for a helper.</div>'+
+  '<div class="ta-lenses" style="flex-wrap:wrap;margin-bottom:14px">'+MUSCLES.map(function(m){var st=d.primary.indexOf(m.id)>-1?'main':(d.secondary.indexOf(m.id)>-1?'helper':'');return '<button class="ta-lens" data-act="cx-muscle" data-v="'+m.id+'" aria-pressed="'+(st!=='')+'">'+esc(m.name)+(st?' ('+st+')':'')+'</button>';}).join('')+'</div>'+
+  '<div class="ta-body-sm ta-muted" style="margin-bottom:6px">Movement</div>'+
+  '<div class="ta-lenses" style="flex-wrap:wrap;margin-bottom:16px">'+PATTERNS.map(function(p){return '<button class="ta-lens" data-act="cx-pattern" data-v="'+p[0]+'" aria-pressed="'+(d.pattern===p[0])+'">'+p[1]+'</button>';}).join('')+'</div>'+
+  '<button class="ta-btn ta-btn--block" data-act="cx-save">Save details</button>';
 }
 export function newSessionHTML(){
  var rows=TYPE_ORDER.map(function(k){
@@ -90,6 +103,7 @@ export function sessionSheetHTML(){
  if(sheet.mode==='new') return wrap0+newSessionHTML()+wrap1;
  var s=pp.sessions[sheet.id]; if(!s){ sheet.open=false; return ''; }
  if(sheet.mode==='pick') return wrap0+pickerHTML()+wrap1;
+ if(sheet.mode==='custom'&&sheet.cx) return wrap0+customHTML()+wrap1;
  var d=whereIs(pp,s.id);
  var notes=sessionNotes(pp,s,reviewContext());
  var secs=SECTIONS.map(function(sec){

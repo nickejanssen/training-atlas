@@ -32,7 +32,7 @@ export var SET_GROUP={squat:'Legs',single:'Legs',hinge:'Legs',legs:'Legs',push:'
 export var SKILLQ=['Co-regulation','Team coordination','Movement vocabulary','Motor learning speed'];
 export var PART_W={coverage:.35,dose:.25,balance:.20,fit:.20};
 export function isHardSet(it){ var e=it.eff||''; var m=/(\d+)\s*reps?\s*left/i.exec(e); if(m) return +m[1]<=3; return !/easy/i.test(e); }
-export function reviewMetrics(pp){
+export function reviewMetrics(pp, rc){
  var rot=isRot(pp), entries=[], nn=rot?perWeek(pp):0, ids=rot?rotIds(pp):[], L=ids.length;
  if(rot){ var wt=L?nn/L:0; ids.forEach(function(id){ entries.push({s:pp.sessions[id],w:wt,day:-1}); }); }
  else { for(var d0=0;d0<7;d0++){ (pp.days[d0]||[]).forEach(function(id){ if(pp.sessions[id]) entries.push({s:pp.sessions[id],w:1,day:d0}); }); } }
@@ -50,7 +50,8 @@ export function reviewMetrics(pp){
   if(x.type==='mobility'){ m.qual['Mobility']=(m.qual['Mobility']||0)+2*w; m.qual['Flexibility']=(m.qual['Flexibility']||0)+1*w; }
   if(x.type==='skill'){ m.skill+=w; m.qual['Coordination']=(m.qual['Coordination']||0)+1*w; }
   SECTIONS.forEach(function(sc){ (x.items[sc.k]||[]).forEach(function(it){
-   var ex=it.ex&&LIBMAP[it.ex]; if(!ex) return;
+   var cx=it.cx&&rc&&rc.custom&&rc.custom[it.cx];
+   var ex=(it.ex&&LIBMAP[it.ex])||(cx&&cx.pattern?{p:cx.pattern,q:[]}:null); if(!ex) return;
    m.pats[ex.p]=true; ex.q.forEach(function(q){ m.qual[q]=(m.qual[q]||0)+w; });
    var g=SET_GROUP[ex.p]; if((sc.k==='main'||sc.k==='acc')&&g&&isHardSet(it)) m.sets[g]+=setsOf(it)*w;
   }); });
@@ -91,7 +92,7 @@ export function reviewGoals(rc){
  return {names:names.slice(0,5),defaulted:defaulted,extra:Math.max(0,names.length-5)};
 }
 export function reviewCompute(pp,rc){
- var m=reviewMetrics(pp), gl=reviewGoals(rc), n=gl.names.length;
+ var m=reviewMetrics(pp, rc), gl=reviewGoals(rc), n=gl.names.length;
  var ws=RANK_W.slice(0,n), sw=ws.reduce(function(a,x){return a+x;},0); ws=ws.map(function(x){return x/sw;});
  var blend=blendGoalW(gl.names);
  var goals=gl.names.map(function(g,i){

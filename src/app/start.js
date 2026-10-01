@@ -29,9 +29,10 @@ import { actions as actions8 } from './actions/progress.js';
 import { actions as actions9 } from './actions/review.js';
 import { actions as actions10 } from './actions/session.js';
 import { actions as rowActions, onRowChange } from './actions/rows.js';
+import { actions as customActions } from './actions/custom.js';
 
 /* One table per screen, merged. A click on [data-act="name"] runs ACTIONS[name]. */
-const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions);
+const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions);
 
 /* Everything that happens once, at start, in the order the original file ran it. */
 export function startApp(LS, store, deps, reload){
@@ -122,7 +123,7 @@ export function startApp(LS, store, deps, reload){
    if(S.dataOpen){ S.dataOpen=false; render(); return; }
    if(S.tSafetyOpen){ S.tSafetyOpen=false; S.tSafetyThen=null; render(); return; }
    if(mSheet.open){ mSheet.open=false; render(); return; }
-   if(sheet.open){ if(sheet.mode==='pick') sheet.mode='edit'; else sheet.open=false; render(); return; }
+   if(sheet.open){ if(sheet.mode==='pick'||sheet.mode==='custom'){ sheet.mode='edit'; sheet.swap=null; sheet.cx=null; } else sheet.open=false; render(); return; }
    if(S.gateOpen){ S.gateOpen=false; S.gateMode=null; render(); return; }
   }
   if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[role="button"][data-act]')){ e.preventDefault(); e.target.click(); }

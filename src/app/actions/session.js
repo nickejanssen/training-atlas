@@ -1,3 +1,5 @@
+import { customIdFor } from './custom.js';
+import { editSession, findRow } from '../plan-edit.js';
 import { reviewContext } from '../data-access.js';
 import { S } from '../context.js';
 import { mutate } from '../data-access.js';
@@ -35,13 +37,20 @@ function act6(act, a, e){
     render(); return;
    }
 function act7(act, a, e){ sheet.sec=act.dataset.sec; sheet.q=''; sheet.muscle=null; sheet.all=false; openSheet('pick'); render(); return; }
-function act8(act, a, e){ sheet.mode='edit'; render(); return; }
+function act8(act, a, e){ sheet.mode='edit'; sheet.swap=null; render(); return; }
 function act9(act, a, e){ sheet.all=!sheet.all; render(); return; }
 function act10(act, a, e){ sheet.mine=!sheet.mine; render(); return; }
 function act11(act, a, e){
     var nm=null, exid=null;
     if(a==='pick-add'){ exid=act.dataset.ex; nm=LIBMAP[exid]&&LIBMAP[exid].n; }
     else { var pf=document.getElementById('pick-free'); nm=(pf&&pf.value||'').trim(); if(!nm){ toast('Type a name first.'); return; } }
+    if(sheet.swap){
+     var rowId=sheet.swap; sheet.swap=null;
+     editSession(sheet.id,function(s){ var f=findRow(s,rowId); if(!f) return;
+      if(exid){ f.row.exerciseId=exid; f.row.customExerciseId=null; f.row.name=nm; }
+      else { f.row.exerciseId=null; f.row.customExerciseId=customIdFor(nm); f.row.name=nm; } });
+     sheet.mode='edit'; S.sheetAnim=true; render(); toast('Swapped to '+nm+'.'); return;
+    }
     var sid3=sheet.id, sec3=sheet.sec;
     mutate(function(pp){ var ss=pp.sessions[sid3]; if(!ss) return; ss.items[sec3].push(newItem(exid,nm)); });
     sheet.mode='edit'; S.sheetAnim=true; render(); toast((nm||'Exercise')+' added.'); return;
