@@ -14,6 +14,18 @@ function ok(name,cond){ console.log((cond?'pass':'FAIL')+': '+name); if(cond) pa
    opts.noStorage: localStorage throws, so the app falls back to memory.
    opts.realClock: do not pin the clock. By default the app clock starts on Monday 10:00 of the
    current week so weekday-dependent screens are stable; add to w.__shift to move time forward. */
+/* Once storage lives in records, tests keep using w.localStorage for ta2- keys: route those calls to the app. */
+function route(w){
+ if(!w.__ta||!w.__ta.legacy||w.__routed) return;
+ w.__routed=true;
+ const L=w.__ta.legacy,managed=new Set(L.keys().filter(k=>k!=='ta2-theme')),P=w.Storage.prototype,g=P.getItem,s=P.setItem,r=P.removeItem;
+ P.getItem=function(k){return managed.has(k)?L.getItem(k):g.call(this,k);};
+ P.setItem=function(k,v){if(managed.has(k)){L.setItem(k,v);return;}s.call(this,k,v);};
+ P.removeItem=function(k){if(managed.has(k)){L.removeItem(k);return;}r.call(this,k);};
+ w.__raw={getItem:k=>g.call(w.localStorage,k)};
+}
+/* With IndexedDB the app starts a moment after the page loads. Resolves once it has. */
+function ready(w){return new Promise((resolve,reject)=>{const t0=Date.now();(function poll(){if(w.__ta){route(w);resolve(w);}else if(Date.now()-t0>5000)reject(new Error('app did not start'));else setTimeout(poll,5);})();});}
 function boot(store,hash,opts){
  opts=opts||{};
  const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/'+(hash?'#'+hash:''),
@@ -28,11 +40,13 @@ function boot(store,hash,opts){
    w.__vib=0;w.navigator.vibrate=()=>{w.__vib++;return true;};
    w.__clip=[];Object.defineProperty(w.navigator,'clipboard',{value:{writeText(t){w.__clip.push(t);return Promise.resolve();}}});
    w.URL.createObjectURL=()=>'blob:x';w.URL.revokeObjectURL=()=>{};w.__downloads=[];w.HTMLAnchorElement.prototype.click=function(){w.__downloads.push(this.download||this.href);};
+   if(opts.idb) w.indexedDB=opts.idb;
    if(opts.noStorage){Object.defineProperty(w,'localStorage',{configurable:true,get(){throw new Error('storage blocked');}});}
    else if(store){for(const k in store)w.localStorage.setItem(k,store[k]);}
    w.__errs=[];w.addEventListener('error',e=>w.__errs.push(e.message));
   }});
- return dom.window;
+ const w=dom.window;route(w);
+ return w;
 }
 const $=(w,s)=>w.document.querySelector(s);
 const $$=(w,s)=>[...w.document.querySelectorAll(s)];
@@ -45,7 +59,7 @@ const txt=w=>w.document.getElementById('app').textContent;
 const sheetT=w=>$(w,'#sheet-root').textContent;
 const toastT=w=>$(w,'#toast-root').textContent;
 const go=(w,h)=>{w.location.hash=h;w.eval('render()');};
-const dump=w=>{const o={};for(let i=0;i<w.localStorage.length;i++){const k=w.localStorage.key(i);o[k]=w.localStorage.getItem(k);}return o;};
+const dump=w=>{const o={};const keys=w.__ta&&w.__ta.legacy?w.__ta.legacy.keys():Array.from({length:w.localStorage.length},(_,i)=>w.localStorage.key(i));for(const k of keys){const v=w.localStorage.getItem(k);if(v!==null)o[k]=v;}return o;};
 /* Read-back helpers. When storage moves off localStorage only these two change. */
 const PP=w=>JSON.parse(w.localStorage.getItem('ta2-practice-plan'));
 const TS=w=>JSON.parse(w.localStorage.getItem('ta2-tests')||'{"custom":[],"entries":[]}');
@@ -63,4 +77,4 @@ function finish(wins){
  ok('no runtime errors',(wins||[]).every(z=>z.__errs.length===0));
  console.log(fails?fails+' FAILED':'ALL PASS');process.exit(fails?1:0);
 }
-module.exports={boot,ok,$,$$,has,click,change,input,key,txt,sheetT,toastT,go,dump,PP,TS,PLANNOS,KV,DAY,makePlan,strengthIds,finish,html};
+module.exports={boot,ready,ok,$,$$,has,click,change,input,key,txt,sheetT,toastT,go,dump,PP,TS,PLANNOS,KV,DAY,makePlan,strengthIds,finish,html};

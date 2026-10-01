@@ -3,6 +3,9 @@
 import PLATES_DATA from '../../data/atlas/plates.json';
 import GOAL_FOCUS_DATA from '../../data/atlas/goal-focus.json';
 import GOAL_HOW_DATA from '../../data/atlas/goal-how.json';
+import { exportBackup, parseBackup as readBackup } from '../storage/backup.js';
+import { newId } from '../storage/records.js';
+export function startApp(LS, store, deps){
 /* ===== Motifs: enso, coverage, seal (from bundle.js, verbatim) ===== */
 var WORDS=["","Anecdotal","Emerging","Moderate","Strong","Very strong"];
 function enso(score,size){size=size||64;var r=38,C=2*Math.PI*r,f=Math.max(0,Math.min(5,score))/5;
@@ -73,15 +76,7 @@ function suggestedNamesForLens(lensGoalName){
 }
 
 /* ===== Storage layer: real localStorage when it works, in-memory fallback when it does not ===== */
-var LS=(function(){
- var mem={}, real=null, usable=false;
- try{ real=window.localStorage; real.setItem('ta2-storage-check','1'); usable=real.getItem('ta2-storage-check')==='1'; real.removeItem('ta2-storage-check'); }catch(e){ usable=false; }
- var api={usingMemory:!usable,failed:false};
- api.getItem=function(k){ if(Object.prototype.hasOwnProperty.call(mem,k)) return mem[k]; if(usable){ try{ return real.getItem(k); }catch(e){} } return null; };
- api.setItem=function(k,v){ v=String(v); if(usable){ try{ real.setItem(k,v); delete mem[k]; return; }catch(e){ api.failed=true; } } else { api.failed=true; } mem[k]=v; };
- api.removeItem=function(k){ delete mem[k]; if(usable){ try{ real.removeItem(k); }catch(e){} } };
- return api;
-})();
+
 function storageOK(){ return !LS.usingMemory && !LS.failed; }
 
 /* ===== Draft plan (localStorage, new key: this is a new product model, not the old planner's data) ===== */
@@ -1632,32 +1627,15 @@ var BACKUP_KEYS=['ta2-draft-plan','ta2-committed','ta2-last-visit','ta2-lens-cho
 var LASTBACKUP_KEY='ta2-last-backup';
 var dataOpen=false, restoreArmed=false;
 function exportPayload(){
- var data={}; BACKUP_KEYS.forEach(function(k){ var v=LS.getItem(k); if(v!==null) data[k]=v; });
- return JSON.stringify({app:'training-atlas',version:1,exportedAt:new Date().toISOString(),data:data});
+ return exportBackup(store.db,{now:new Date().toISOString(),theme:LS.getItem('ta2-theme')});
 }
 function parseBackup(text){
- var o; try{ o=JSON.parse(text); }catch(e){ return {error:'That is not a readable backup. Paste the whole text, from the first { to the last }.'}; }
- if(!o||o.app!=='training-atlas'||o.version!==1||!o.data||typeof o.data!=='object'||Array.isArray(o.data)) return {error:'That is not a Training Atlas backup.'};
- var out={}, n=0;
- for(var i=0;i<BACKUP_KEYS.length;i++){
-  var k=BACKUP_KEYS[i]; if(!Object.prototype.hasOwnProperty.call(o.data,k)) continue;
-  var v=o.data[k]; var bad={error:'The backup has an entry that looks damaged ('+k+').'};
-  if(typeof v!=='string'||v.length>2000000) return bad;
-  try{
-   if(k==='ta2-draft-plan'){ var a=JSON.parse(v); if(!Array.isArray(a)||a.some(function(x){return typeof x!=='string';})) return bad; }
-   else if(k==='ta2-practice-plan'){ var pp=JSON.parse(v); if(!pp||typeof pp!=='object'||!pp.sessions||typeof pp.sessions!=='object'||!pp.days||typeof pp.days!=='object'||!Array.isArray(pp.log)) return bad; if((pp.cycle!==undefined&&(!Array.isArray(pp.cycle)||pp.cycle.some(function(x){return typeof x!=='string';})))||(pp.mode!==undefined&&pp.mode!=='week'&&pp.mode!=='rotation')||(pp.perWeek!==undefined&&typeof pp.perWeek!=='number')||(pp.block!==undefined&&typeof pp.block!=='number')) return bad; }
-   else if(k==='ta2-tests'){ var tt=JSON.parse(v); if(!tt||typeof tt!=='object'||!Array.isArray(tt.entries)||tt.entries.some(function(e){return !e||typeof e.test!=='string'||typeof e.value!=='number'||typeof e.date!=='string'||typeof e.unit!=='string';})||(tt.custom!==undefined&&(!Array.isArray(tt.custom)||tt.custom.some(function(c){return !c||typeof c.id!=='string'||typeof c.name!=='string'||typeof c.unit!=='string';})))) return bad; }
-   else if(k==='ta2-plan-prefs'){ var q=JSON.parse(v); if(!q||typeof q!=='object') return bad; }
-  }catch(e){ return bad; }
-  out[k]=v; n++;
- }
- if(!n) return {error:'That backup is empty.'};
- return {data:out,count:n};
+ return readBackup(text,{now:function(){return new Date().toISOString();},newId:newId,exerciseIndex:deps.exerciseIndex,isGoalPlate:deps.isGoalPlate});
 }
-function applyBackup(data){
- BACKUP_KEYS.forEach(function(k){ LS.removeItem(k); });
- Object.keys(data).forEach(function(k){ LS.setItem(k,data[k]); });
- stopGymTimers(); gym.sid=null; gym.leaving=false; gym.resting=false; LS.removeItem(GYM_KEY);
+function applyBackup(b){
+ store.setDb(b.db,{persist:true}); LS.invalidate();
+ if(b.theme) LS.setItem('ta2-theme',b.theme);
+ stopGymTimers(); gym.sid=null; gym.leaving=false; gym.resting=false;
  PLAN=loadPlan(); sessionBackCached=null; startMode=null;
  try{ var t=LS.getItem('ta2-theme'); if(t) document.documentElement.setAttribute('data-theme',t); }catch(e){}
 }
@@ -2140,7 +2118,7 @@ document.addEventListener('click',function(e){
    var pr=parseBackup(txt2);
    if(pr.error){ restoreArmed=false; backupStatus(pr.error,true); return; }
    if(!restoreArmed){ restoreArmed=true; backupStatus('This replaces the plan on this device. Tap Restore from text again to continue.'); return; }
-   applyBackup(pr.data); restoreArmed=false; dataOpen=false;
+   applyBackup(pr); restoreArmed=false; dataOpen=false;
    location.hash=isCommitted()?'today':(PLAN.length?'plan':'atlas'); render(); toast('Backup restored.');
    return;
   }
@@ -2299,6 +2277,7 @@ render();
 
 /* ===== Test hooks (test build only; removed from the real build) ===== */
 if (typeof __TA_TEST__ !== 'undefined' && __TA_TEST__) {
+  window.__ta = { legacy: LS, store };
   const hooks = {
     render: [() => render], tTick: [() => tTick], gymTick: [() => gymTick], gymSession: [() => gymSession],
     keyTests: [() => keyTests], savePlan: [() => savePlan], reviewCompute: [() => reviewCompute], ppLoad: [() => ppLoad],
@@ -2311,4 +2290,5 @@ if (typeof __TA_TEST__ !== 'undefined' && __TA_TEST__) {
     const [get, set] = hooks[name];
     Object.defineProperty(window, name, { configurable: true, get, set: set || (() => { throw new Error(name + ' is read-only from tests'); }) });
   }
+}
 }

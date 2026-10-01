@@ -11,10 +11,11 @@ ok('it offers download, copy, restore from text, restore from file',has(w,'[data
 // ===== export =====
 click(w,'[data-act="export-copy"]');
 const pay=$(w,'#backup-text').value;const P=JSON.parse(pay);
-ok('the backup is labelled as a version 1 Training Atlas backup with a timestamp',P.app==='training-atlas'&&P.version===1&&!isNaN(new Date(P.exportedAt).getTime()));
-ok('it carries the plan, the plates, the prefs and the commit flag as stored strings',['ta2-practice-plan','ta2-draft-plan','ta2-plan-prefs','ta2-committed'].every(k=>typeof P.data[k]==='string'));
-ok('the practice plan inside matches what is stored',P.data['ta2-practice-plan']===KV(w,'ta2-practice-plan'));
-ok('working keys are left out of the backup',!('ta2-gym-state' in P.data)&&!('ta2-last-backup' in P.data)&&!('ta2-storage-check' in P.data));
+ok('the backup is labelled as a version 2 Training Atlas backup with a timestamp',P.app==='training-atlas'&&P.version===2&&P.schemaVersion===1&&!isNaN(new Date(P.exportedAt).getTime()));
+const one=c=>Object.values(P.db[c]).filter(r=>!r.deleted);
+ok('it carries the plan, the plates, the prefs and the saved flag as records',one('plans').length===1&&one('plans')[0].committed===true&&one('plans')[0].plates.length===3&&JSON.stringify(one('athletes')[0].schedule)==='{"days":3,"minutes":45}'&&one('blocks').length===1&&one('seasons').length===1&&one('goals').length===2);
+ok('the sessions inside match what is stored',Object.keys(P.db.sessions).sort().join()===Object.keys(PP(w).sessions).sort().join());
+ok('what only describes this device is left out of the backup',!('gymState' in P.db.kv)&&!('lastBackupAt' in P.db.kv)&&!('legacySnapshot' in P.db.kv));
 ok('copy goes to the clipboard',w.__clip.length===1&&w.__clip[0]===pay);
 click(w,'[data-act="export-file"]');
 ok('download saves a dated file, records the backup time and says so',/^training-atlas-backup-\d{4}-\d{2}-\d{2}\.json$/.test(w.__downloads[0]||'')&&!!KV(w,'ta2-last-backup')&&/Download started/.test(status(w)));
@@ -28,9 +29,13 @@ click(y,'[data-act="restore-text"]');ok('an empty box is refused',/Paste a backu
 const tryRestore=(z,text)=>{input(z,'#backup-text',text);click(z,'[data-act="restore-text"]');return status(z);};
 ok('text that is not JSON is refused plainly',/not a readable backup/.test(tryRestore(y,'hello')));
 ok('JSON from another app is refused',/not a Training Atlas backup/.test(tryRestore(y,JSON.stringify({app:'other',version:1,data:{}}))));
-ok('a wrong version is refused',/not a Training Atlas backup/.test(tryRestore(y,JSON.stringify({app:'training-atlas',version:2,data:{'ta2-committed':'1'}}))));
+ok('a wrong version is refused',/not a Training Atlas backup/.test(tryRestore(y,JSON.stringify({app:'training-atlas',version:3,db:{}}))));
 ok('a backup with no known keys is refused as empty',/That backup is empty/.test(tryRestore(y,JSON.stringify({app:'training-atlas',version:1,data:{'something-else':'1'}}))));
-const withKey=(k,v)=>{const b=JSON.parse(pay);b.data[k]=JSON.stringify(v);return JSON.stringify(b);};
+/* an old-format (version 1) backup of the same plan, as the old app would have written it */
+const V1KEYS=['ta2-draft-plan','ta2-committed','ta2-plan-prefs','ta2-practice-plan'];
+const v1data=()=>{const d={};V1KEYS.forEach(k=>{d[k]=KV(w,k);});return d;};
+const pay1=JSON.stringify({app:'training-atlas',version:1,exportedAt:new Date().toISOString(),data:v1data()});
+const withKey=(k,v)=>{const b=JSON.parse(pay1);b.data[k]=JSON.stringify(v);return JSON.stringify(b);};
 ok('a plan with the wrong shape is refused and named',/looks damaged \(ta2-practice-plan\)/.test(tryRestore(y,withKey('ta2-practice-plan',{sessions:{},days:{}}))));
 ok('a plate list with the wrong shape is refused',/looks damaged \(ta2-draft-plan\)/.test(tryRestore(y,withKey('ta2-draft-plan',[1,2]))));
 ok('test results with the wrong shape are refused',/looks damaged \(ta2-tests\)/.test(tryRestore(y,withKey('ta2-tests',{entries:[{test:'x'}]}))));
@@ -50,9 +55,12 @@ let z=boot({'ta2-tests':JSON.stringify({custom:[],entries:[{id:'a',test:'plank',
 click(z,'[data-act="opendata"]');input(z,'#backup-text',pay);click(z,'[data-act="restore-text"]');click(z,'[data-act="restore-text"]');
 ok('restore replaces what was there: keys missing from the backup are removed',KV(z,'ta2-tests')===null&&KV(z,'ta2-units')===null);
 // unknown keys ignored
-const extra=JSON.parse(pay);extra.data['evil-key']='x';
+const extra=JSON.parse(pay);extra.db.evil={x:{id:'x'}};extra.db.kv.gymState='x';
 z=boot();click(z,'[data-act="opendata"]');input(z,'#backup-text',JSON.stringify(extra));click(z,'[data-act="restore-text"]');click(z,'[data-act="restore-text"]');
-ok('keys the app does not know are never written',KV(z,'evil-key')===null&&!!KV(z,'ta2-practice-plan'));
+ok('parts the app does not know are never written',!('evil' in z.__ta.store.db)&&KV(z,'ta2-gym-state')===null&&!!KV(z,'ta2-practice-plan'));
+z=boot();click(z,'[data-act="opendata"]');input(z,'#backup-text',pay1);click(z,'[data-act="restore-text"]');click(z,'[data-act="restore-text"]');
+ok('a backup made by the old app still restores',JSON.stringify(PP(z).days)===JSON.stringify(PP(w).days)&&Object.keys(PP(z).sessions).join()===Object.keys(PP(w).sessions).join()&&JSON.stringify(PLANNOS(z))===JSON.stringify(PLANNOS(w))&&z.location.hash==='#today');
+ok('and the old data is kept untouched inside the new store',z.__ta.store.db.kv.legacySnapshot['ta2-practice-plan']===KV(w,'ta2-practice-plan'));
 // a draft-only backup lands on the plan screen
 z=boot();click(z,'[data-act="opendata"]');input(z,'#backup-text',JSON.stringify({app:'training-atlas',version:1,data:{'ta2-draft-plan':'["204"]'}}));click(z,'[data-act="restore-text"]');click(z,'[data-act="restore-text"]');
 ok('a backup with only a draft opens the plan screen',z.location.hash==='#plan'&&/Your draft plan/.test(txt(z)));
@@ -79,7 +87,7 @@ setTimeout(()=>{
  ok('the sheet says to copy a backup before closing',/not saving anything right now/.test(sheetT(n)));
  click(n,'[data-act="export-copy"]');
  const np=JSON.parse($(n,'#backup-text').value);
- ok('and the backup still contains the in-memory plan',!!np.data['ta2-practice-plan']&&np.data['ta2-committed']==='1');
+ ok('and the backup still contains the in-memory plan',Object.keys(np.db.sessions).length===3&&Object.values(np.db.plans)[0].committed===true);
  click(n,'[data-act="closedata"]');click(n,'[data-act="startsession"]');
  ok('gym mode warns that sets will not be remembered',/Not saving on this device/.test(txt(n)));
  ok('no em dashes in the data sheet or banners',!/\u2014/.test(sheetT(y)+txt(n)));

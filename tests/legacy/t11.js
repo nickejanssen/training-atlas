@@ -1,12 +1,7 @@
 const {JSDOM}=require('jsdom');const fs=require('fs');
 const html=fs.readFileSync(process.argv[2]||'app.html','utf8');
 let fails=0;const ok=(n,c)=>{console.log((c?'pass':'FAIL')+': '+n);if(!c)fails++;};
-function boot(store,hash){const dom=new JSDOM(html,{runScripts:'dangerously',pretendToBeVisual:true,url:'https://x.test/'+(hash?'#'+hash:''),
- beforeParse(w){w.scrollTo=()=>{};w.print=()=>{};w.matchMedia=()=>({matches:false,addListener(){},addEventListener(){}});
-  const RD=w.Date;w.__shift=0;class FD extends RD{constructor(...a){ if(a.length) super(...a); else super(RD.now()+w.__shift);} static now(){return RD.now()+w.__shift;}} w.Date=FD;
-  w.__wake=0;Object.defineProperty(w.navigator,'wakeLock',{value:{request(){w.__wake++;return Promise.resolve({release(){}});}}});
-  w.__vib=0;w.navigator.vibrate=()=>{w.__vib++;return true;};
-  if(store)for(const k in store)w.localStorage.setItem(k,store[k]);w.__errs=[];w.addEventListener('error',e=>w.__errs.push(e.message));}});return dom.window;}
+const {boot}=require('./harness.js');
 const $=(w,s)=>w.document.querySelector(s);const $$=(w,s)=>[...w.document.querySelectorAll(s)];
 const click=(w,s)=>{const el=typeof s==='string'?$(w,s):s;if(!el)throw new Error('missing '+s);el.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));};
 const has=(w,s)=>!!$(w,s);const dump=w=>{const o={};for(let i=0;i<w.localStorage.length;i++){const k=w.localStorage.key(i);o[k]=w.localStorage.getItem(k);}return o;};
@@ -165,8 +160,8 @@ $(x,'#mt-value').value='40';click(x,'[data-act="mt-save"]');ok('then saves with 
 x=boot(null,'progress');ok('waist-to-height has no hand-entry button, it is a calculator',!has(x,'[data-act="mt-add"][data-test="whtr"]'));x.eval("mSheet.open=true;mSheet.mode='add';mSheet.test=null;render()");click(x,'[data-act="mt-pick"][data-test="whtr"]');ok('picking it in the test chooser opens the calculator form',x.location.hash==='#test:whtr'&&has(x,'#t-waist'));
 // ===== backup =====
 x=boot({'ta2-test-safety':'x','ta2-height-in':'70','ta2-ols-leg':'right','ta2-walk-route':'track','ta2-test-sound':'0','ta2-tests':JSON.stringify(tsx)});
-click(x,'[data-act="opendata"]');click(x,'[data-act="export-copy"]');const pay=$(x,'#backup-text').value;const D=JSON.parse(pay).data;
-ok('backup carries tests and the new settings',['ta2-tests','ta2-height-in','ta2-ols-leg','ta2-walk-route','ta2-test-sound','ta2-test-safety'].every(k=>k in D));
+click(x,'[data-act="opendata"]');click(x,'[data-act="export-copy"]');const pay=$(x,'#backup-text').value;const D=JSON.parse(pay).db, AT=Object.values(D.athletes)[0].tests;
+ok('backup carries tests and the new settings',Object.keys(D.testEntries).length===2&&AT.heightIn==='70'&&AT.olsLeg==='right'&&AT.walkRoute==='track'&&AT.sound==='0'&&!!AT.safetyAck);
 const y=boot();click(y,'[data-act="opendata"]');$(y,'#backup-text').value=pay;click(y,'[data-act="restore-text"]');click(y,'[data-act="restore-text"]');
 ok('restore brings them back, including pass results',TS(y).entries.some(e=>e.pass===false)&&y.localStorage.getItem('ta2-height-in')==='70');
 // ===== wording, Today card =====

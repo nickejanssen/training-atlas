@@ -9,7 +9,6 @@
     "build:test": "node scripts/build-test-html.mjs",
     "test:legacy": "node scripts/build-test-html.mjs && node tests/legacy/run-all.js dist-test/index.html",
     "test:unit": "vitest run --passWithNoTests",
-    "test:prove": "node tests/legacy/prove.js",
     "test": "npm run test:unit && npm run test:legacy"
   },
   "devDependencies": {
