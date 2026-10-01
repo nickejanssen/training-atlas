@@ -1,11 +1,11 @@
-/* Click actions for one screen. Each function is called as fn(act, a, e): the element with data-act, the action name, the event. */
+import { currentProfile } from '../data-access.js';
 import { clearT, initTest, soundOn, tBegin, tFinish, tFinishOls, tStart } from '../baseline-tests.js';
 import { S, ctx } from '../context.js';
 import { loadTests, mutate, saveTests, testById, testUnit, unitPref } from '../data-access.js';
 import { releaseWake } from '../gym.js';
 import { toast, todayStr } from '../html.js';
 import { render } from '../router.js';
-import { T_RANGE, applyBaselineStrength, baselineProfile } from '../../engine/baseline.js';
+import { T_RANGE, applyBaselineStrength } from '../../engine/baseline.js';
 import { uid } from '../../engine/plan-builder.js';
 
 function act0(act, a, e){ ctx.LS.setItem('ta2-baseline-dismissed','1'); render(); return; }
@@ -59,7 +59,7 @@ function act17(act, a, e){
     S.tRun.saved=entry; S.tRun.err=''; S.tRun.phase='done'; render(); window.scrollTo(0,0); return;
    }
 function act18(act, a, e){
-    var prof=baselineProfile(), nS=0;
+    var prof=currentProfile(), nS=0;
     mutate(function(pp){ Object.keys(pp.sessions).forEach(function(id){ var x=pp.sessions[id]; if(x.type==='strength'){ applyBaselineStrength(x,prof); nS++; } }); });
     render(); toast(nS?'Applied to '+nS+' strength session'+(nS===1?'':'s')+'. Undo is on the week board.':'No strength sessions to update.'); return;
    }

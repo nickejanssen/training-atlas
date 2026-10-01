@@ -1,4 +1,4 @@
-/* Click actions for one screen. Each function is called as fn(act, a, e): the element with data-act, the action name, the event. */
+import { reviewContext } from '../data-access.js';
 import { S } from '../context.js';
 import { mutate } from '../data-access.js';
 import { toast } from '../html.js';
@@ -16,7 +16,7 @@ function act3(act, a, e){ openSheet('new'); render(); return; }
 function act4(act, a, e){
     var ty=act.dataset.type, how=act.dataset.how;
     mutate(function(pp){
-     var ns=(how==='suggest')?suggestSession(ty,pp):newSession({name:TYPES[ty].label,type:ty,int:(ty==='recovery'||ty==='mobility')?'easy':'moderate',min:40});
+     var ns=(how==='suggest')?suggestSession(ty,pp,reviewContext()):newSession({name:TYPES[ty].label,type:ty,int:(ty==='recovery'||ty==='mobility')?'easy':'moderate',min:40});
      pp.sessions[ns.id]=ns; pp.tray=pp.tray||[]; pp.tray.push(ns.id); if(isRot(pp)) rotAdd(pp,ns.id); sheet.id=ns.id;
     });
     openSheet('edit'); render(); return;

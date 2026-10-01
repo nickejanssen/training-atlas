@@ -1,3 +1,4 @@
+import { reviewContext } from './data-access.js';
 import { S } from './context.js';
 import { isCommitted, loadDismissed, ppLoad } from './data-access.js';
 import { esc, pctTxt } from './html.js';
@@ -16,7 +17,7 @@ export function gaugeHTML(g){
 export function reviewHTML(){
  var pp=ppLoad();
  if(!pp||!isCommitted()) return '<div class="ta-entry"><h1 class="ta-display" style="font-size:28px">Plan review</h1><p class="ta-body-sm ta-muted">Save a plan first, then the review scores your week.</p><p><button class="ta-btn" data-nav="plan">Go to the plan</button></p></div>';
- var rv=reviewCompute(pp), m=rv.m, sg=buildSuggestions(pp), out=reviewOutcomes(rv), cf=reviewConfidence();
+ var rc=reviewContext(), rv=reviewCompute(pp,rc), m=rv.m, sg=buildSuggestions(pp,rc), out=reviewOutcomes(rv), cf=reviewConfidence(rc);
  var dis=loadDismissed();
  var week=isRot(pp)?(rotIds(pp).map(function(id,i){var x=pp.sessions[id]; return '<div style="display:flex;gap:12px;padding:6px 0;border-bottom:1px solid var(--rule)"><span class="ta-muted" style="width:92px;flex:none">Session '+(i+1)+'</span><span class="ta-body-sm">'+esc(x.name)+' ('+(x.min||0)+' min, '+esc(INT[x.int]?INT[x.int].label.toLowerCase():'')+')</span></div>';}).join('')+'<p class="ta-muted ta-body-sm" style="margin:8px 0 0">Rotation, '+perWeek(pp)+' workouts a week. Sessions run in order on whatever days you train.</p>'):DAYS_L.map(function(d,i){
   var ids=pp.days[i]||[], txt=ids.length?ids.map(function(id){var x=pp.sessions[id]; return x?esc(x.name)+' ('+(x.min||0)+' min, '+esc(INT[x.int]?INT[x.int].label.toLowerCase():'')+')':'';}).join('; '):'Rest';

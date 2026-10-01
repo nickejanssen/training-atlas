@@ -1,4 +1,3 @@
-import { goalPlates, latestEntry, testById } from '../app/data-access.js';
 import { GOAL_FOCUS } from '../data/atlas.js';
 import { LIBMAP } from '../data/library.js';
 import { newItem } from './plan-builder.js';
@@ -42,14 +41,15 @@ export function variantLabel(t,v){ if(!t||!t.variants) return ''; var f=t.varian
 /* ===== Guided baseline tests ===== */
 export var TEST_Q={pushups:['Maximal strength','Hypertrophy','Work capacity'],'sit-stand':['Maximal strength','Power','Work capacity'],'single-leg':['Balance','Proprioception','Coordination'],walk12:['Aerobic endurance','Work capacity'],rhr:['Aerobic endurance','Vagal tone / HRV'],whtr:[]};
 export var T_RANGE={pushups:[0,80,1],'sit-stand':[0,60,1],rhr:[25,220,1],'single-leg':[0,60,0.1]};
-export function keyTests(){
- var gs=goalPlates().slice(0,2).map(function(p){return p.name;}), qs={}, out={};
+export function keyTests(goalNames){
+ var gs=(goalNames||[]).slice(0,2), qs={}, out={};
  gs.forEach(function(g){ (GOAL_FOCUS[g]||[]).forEach(function(q){ qs[q]=g; }); });
  Object.keys(TEST_Q).forEach(function(tid){ var hit=TEST_Q[tid].filter(function(q){return qs[q];})[0]; if(hit) out[tid]=qs[hit]; });
  return out;
 }
-export function baselineProfile(){
- var p={}, pu=latestEntry('pushups');
+export function baselineProfile(latest){
+ latest=latest||{};
+ var p={}, pu=latest.pushups;
  if(pu&&pu.variant&&pu.variant!=='legacy'){
   var n=pu.value, v=pu.variant;
   if(v==='full'&&n<5) p.push={level:'incline',reps:'8-12'};
@@ -57,9 +57,9 @@ export function baselineProfile(){
   else if(v==='knee') p.push={level:'knee',reps:String(Math.max(5,Math.min(15,Math.round(n*0.6))))};
   else p.push={level:'incline',reps:String(Math.max(6,Math.min(15,Math.round(n*0.6))))};
  }
- var cs=latestEntry('sit-stand'); if(cs&&cs.value<8) p.legs='sts';
- var ol=latestEntry('single-leg'); if(ol&&ol.pass===false) p.balance=true;
- var wr=latestEntry('walk12'); if(wr&&(wr.variant==='walk'||wr.variant==='run')) p.cardio=wr.variant;
+ var cs=latest['sit-stand']; if(cs&&cs.value<8) p.legs='sts';
+ var ol=latest['single-leg']; if(ol&&ol.pass===false) p.balance=true;
+ var wr=latest.walk12; if(wr&&(wr.variant==='walk'||wr.variant==='run')) p.cardio=wr.variant;
  return p;
 }
 export var PUSH_NAMES={full:'Push-up',knee:'Knee push-up',incline:'Incline push-up (hands on a counter or bench)'};
@@ -85,4 +85,4 @@ export function healthLine(tid,e){
  return '';
 }
 export function durFor(t,phase){ if(phase==='ols10') return 10; if(phase==='olsmax') return 60; if(t.guided==='paced') return t.dur; if(t.guided==='timer') return t.dur; if(t.guided==='count60') return 60; return 0; }
-export function nextBaselineTest(afterId){ var ids=BASE_ORDER.map(function(t){return t.id;}), i=ids.indexOf(afterId); return i>-1&&i<ids.length-1?testById(ids[i+1]):null; }
+export function nextBaselineTest(afterId){ var ids=BASE_ORDER.map(function(t){return t.id;}), i=ids.indexOf(afterId); return i>-1&&i<ids.length-1?BASE_TESTS.filter(function(t){return t.id===ids[i+1];})[0]:null; }

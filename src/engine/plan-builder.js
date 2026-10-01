@@ -1,8 +1,6 @@
-import { S } from '../app/context.js';
-import { loadPrefs } from '../app/data-access.js';
 import { GOAL_FOCUS, byNo } from '../data/atlas.js';
 import { LIB, LIBMAP } from '../data/library.js';
-import { applyBaselineStrength, baselineProfile } from './baseline.js';
+import { applyBaselineStrength } from './baseline.js';
 import { BLOCK_WEEKS, DAY_POS, GOAL_W, RANK_W, SECTIONS, SKILL_NAMES } from './constants.js';
 
 /* ===== Draft plan / plan gate ===== */
@@ -61,7 +59,7 @@ export function buildSkill(d,mins){ const L=(d&&d.likes)||[]; const k=Object.key
 export function newSession(t){ const s={id:uid(),name:t.name||'Session',type:t.type||'strength',int:t.int||'moderate',min:t.min||0,format:t.format||'Straight sets',rx:t.rx||'',notes:'',items:{}}; SECTIONS.forEach(x=>{s.items[x.k]=[];}); return s; }
 export function newItem(exId,name){ const ex=exId?LIBMAP[exId]:null; return {id:uid(),ex:ex?ex.id:null,name:ex?ex.n:(name||'Exercise'),sets:ex?String(ex.sets):'3',reps:ex?ex.reps:'',eff:ex?ex.eff:'',rest:ex?ex.rest:'',act:''}; }
 
-export function buildPracticePlan(planNos){
+export function buildPracticePlan(planNos,rc){
  var plates=planNos.map(function(no){return byNo[no];}).filter(Boolean);
  var goals=plates.filter(function(p){return p.group==='why';}).map(function(p){return p.name;});
  if(!goals.length) goals=['General physical preparedness'];
@@ -69,7 +67,7 @@ export function buildPracticePlan(planNos){
  if(!equip.length) equip=['Bodyweight'];
  var hasHardIntensity=plates.some(function(p){return p.group==='how' && p.cat==='intensity' && ['HIIT','Sprint interval training','VO2max intervals'].indexOf(p.name)>-1;});
  var d={equip:equip,exp:'',likes:[]};
- var prefs=loadPrefs();
+ var prefs=(rc&&rc.prefs)||{}, profile=(rc&&rc.profile)||{};
  var days=Math.max(1,Math.min(7,+prefs.days||3)), mins=+prefs.minutes||40;
  var w=blendGoalW(goals);
  var seq=sequence(counts(w,days));
@@ -79,8 +77,8 @@ export function buildPracticePlan(planNos){
  var strengthCount=seq.filter(function(x){return x==='strength';}).length, sA=0;
  seq.forEach(function(t,i){
   var slot=pos[i], s;
-  if(t==='strength'){ s=buildStrength(d,goals[0],mins,sA%2===1); s.name=strengthCount>1?'Strength '+(sA%2===0?'A':'B'):'Strength'; sA++; }
-  else if(t==='cardio'){ var hard=hardLeft>0; s=buildCardio(d,mins,hard); if(hard) hardLeft--; }
+  if(t==='strength'){ s=buildStrength(d,goals[0],mins,sA%2===1,profile); s.name=strengthCount>1?'Strength '+(sA%2===0?'A':'B'):'Strength'; sA++; }
+  else if(t==='cardio'){ var hard=hardLeft>0; s=buildCardio(d,mins,hard,profile); if(hard) hardLeft--; }
   else if(t==='mobility'){ s=buildMobility(d,goals[0],Math.min(mins,30)); }
   else { s=buildSkill(d,mins); }
   var pips=plates.filter(function(p){
@@ -108,18 +106,18 @@ export function lighten(s){
 }
 
 /* ----- suggestions and guardrails (notes only, never blocks) ----- */
-export function suggestSession(type,pp){
- var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean);
+export function suggestSession(type,pp,rc){
+ var plates=rc.plates, profile=rc.profile||{};
  var goals=plates.filter(function(p){return p.group==='why';}).map(function(p){return p.name;}); if(!goals.length) goals=['General physical preparedness'];
  var equip=plates.filter(function(p){return p.group==='how'&&p.cat==='modality';}).map(function(p){return p.name;}); if(!equip.length) equip=['Bodyweight'];
- var d={equip:equip,exp:'',likes:[]}, mins=+loadPrefs().minutes||40, s;
+ var d={equip:equip,exp:'',likes:[]}, mins=rc.prefs?(+rc.prefs.minutes||40):40, s;
  var nStrength=Object.keys(pp.sessions).filter(function(k){return pp.sessions[k].type==='strength';}).length;
- if(type==='strength'){ s=buildStrength(d,goals[0],mins,nStrength%2===1); if(nStrength>0) s.name='Strength '+(nStrength%2===0?'A':'B'); }
- else if(type==='cardio') s=buildCardio(d,mins,false);
+ if(type==='strength'){ s=buildStrength(d,goals[0],mins,nStrength%2===1,profile); if(nStrength>0) s.name='Strength '+(nStrength%2===0?'A':'B'); }
+ else if(type==='cardio') s=buildCardio(d,mins,false,profile);
  else if(type==='mobility') s=buildMobility(d,goals[0],Math.min(mins,30));
  else s=buildSkill(d,mins);
  s.plates=plates.filter(function(p){ if(p.group==='why') return true; if(p.group==='how'&&p.cat==='modality') return equip.indexOf(p.name)>-1; return false; }).map(function(p){return p.no;});
  return s;
 }
-export function buildStrength(d,goal,mins,alt){ return applyBaselineStrength(buildStrengthPlain(d,goal,mins,alt),baselineProfile()); }
-export function buildCardio(d,mins,hard){ var p=baselineProfile(); if(p.cardio&&!hard&&(!d||!(d.likes||[]).length)){ d=Object.assign({},d||{},{likes:[p.cardio==='run'?'Running':'Walking or hiking']}); } return buildCardioPlain(d,mins,hard); }
+export function buildStrength(d,goal,mins,alt,profile){ return applyBaselineStrength(buildStrengthPlain(d,goal,mins,alt),profile||{}); }
+export function buildCardio(d,mins,hard,profile){ var p=profile||{}; if(p.cardio&&!hard&&(!d||!(d.likes||[]).length)){ d=Object.assign({},d||{},{likes:[p.cardio==='run'?'Running':'Walking or hiking']}); } return buildCardioPlain(d,mins,hard); }

@@ -1,4 +1,4 @@
-/* Click actions for one screen. Each function is called as fn(act, a, e): the element with data-act, the action name, the event. */
+import { reviewContext } from '../data-access.js';
 import { S, ctx } from '../context.js';
 import { loadPractice, markLensChosen, mutate, savePractice } from '../data-access.js';
 import { toast } from '../html.js';
@@ -11,7 +11,7 @@ function act0(act, a, e){
     S.sessionBackCached=null; location.hash='today'; render(); toast('Block '+blk+' started. Your sessions are unchanged.'); return;
    }
 function act1(act, a, e){
-    var old=loadPractice(), np=buildPracticePlan(S.PLAN.slice());
+    var old=loadPractice(), np=buildPracticePlan(S.PLAN.slice(),reviewContext());
     if(old){
      ctx.LS.setItem('ta2-previous-week',JSON.stringify({days:old.days,sessions:old.sessions,tray:old.tray||[],mode:old.mode||'week',cycle:old.cycle||[],perWeek:old.perWeek||0}));
      np.log=old.log||[]; np.block=(old.block||1)+1;

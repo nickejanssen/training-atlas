@@ -72,3 +72,4 @@ export const LIB_RAW=[
 ];
 export const LIB=LIB_RAW.map(a=>({id:a[0],n:a[1],p:a[2],eq:a[3],q:a[4],sec:a[5],sets:a[6],reps:a[7],eff:a[8],rest:a[9]}));
 export const LIBMAP={};
+LIB.forEach(x=>{LIBMAP[x.id]=x;});

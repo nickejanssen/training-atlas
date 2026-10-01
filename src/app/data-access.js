@@ -1,3 +1,4 @@
+import { baselineProfile } from '../engine/baseline.js';
 import { ctx, S } from './context.js';
 import { sheet } from './session-sheet.js';
 import { byNo } from '../data/atlas.js';
@@ -88,3 +89,15 @@ export function loadPrefs(){ try{ var s=ctx.LS.getItem(PREFS_KEY); return s?JSON
 export function savePrefs(p){ try{ ctx.LS.setItem(PREFS_KEY,JSON.stringify(p)); }catch(e){} }
 export function hasStartChoice(){ try{ return !!ctx.LS.getItem(STARTCHOICE_KEY); }catch(e){ return false; } }
 export function markStartChoice(){ try{ ctx.LS.setItem(STARTCHOICE_KEY,'1'); }catch(e){} }
+
+/* What the engine needs to know about the person and their plan, gathered in one place. */
+export function latestTests(){
+ return {pushups:latestEntry('pushups'),'sit-stand':latestEntry('sit-stand'),'single-leg':latestEntry('single-leg'),walk12:latestEntry('walk12')};
+}
+export function currentProfile(){ return baselineProfile(latestTests()); }
+export function goalNames(){ return goalPlates().map(function(p){return p.name;}); }
+export function reviewContext(){
+ var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean);
+ return {goalNames:plates.filter(function(p){return p.group==='why';}).map(function(p){return p.name;}),plates:plates,
+  prefs:hasPrefs()?loadPrefs():null,dismissed:loadDismissed(),equipment:Array.from(planEquipSet()),profile:currentProfile(),custom:ctx.store?ctx.store.db.customExercises:{}};
+}

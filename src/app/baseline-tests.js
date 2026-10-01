@@ -1,10 +1,11 @@
+import { currentProfile, goalNames } from './data-access.js';
 import { ctx, S } from './context.js';
 import { isCommitted, latestEntry, prevEntry, testById, testUnit, unitPref } from './data-access.js';
 import { releaseWake, requestWake } from './gym.js';
 import { esc, fmtClock, pgDate, setTxt } from './html.js';
 import { fmtResult } from './progress-page.js';
 import { render } from './router.js';
-import { BASE_ORDER, PARQ_URL, baselineInsights, baselineProfile, durFor, healthLine, keyTests, nextBaselineTest, variantLabel } from '../engine/baseline.js';
+import { BASE_ORDER, PARQ_URL, baselineInsights, durFor, healthLine, keyTests, nextBaselineTest, variantLabel } from '../engine/baseline.js';
 import { fmtNum, signedNum, weeksSince } from '../engine/progress.js';
 
 export function soundOn(){ return ctx.LS.getItem('ta2-test-sound')!=='0'; }
@@ -55,7 +56,7 @@ export function tFinishOls(sec){ clearT(); releaseWake(); beep(990,0.3); buzz(20
 export function testLinksHTML(t){ return (t.see||[]).map(function(l){ return '<p style="margin:6px 0 0"><a class="ta-btn ta-btn--text" style="padding:0" href="'+esc(l[1])+'" target="_blank" rel="noopener noreferrer">'+esc(l[0])+' \u2197</a></p>'; }).join(''); }
 export function tBackNav(){ return S.tRun.seq?'baseline':'progress'; }
 export function testBriefHTML(t){
- var last=latestEntry(t.id), key=keyTests()[t.id];
+ var last=latestEntry(t.id), key=keyTests(goalNames())[t.id];
  var chips='';
  if(t.variants) chips+='<div class="ta-label" style="margin:18px 0 8px">Version</div><div class="ta-lenses" style="flex-wrap:wrap">'+t.variants.map(function(v){return '<button class="ta-lens" data-act="t-variant" data-v="'+v[0]+'" aria-pressed="'+(S.tRun.variant===v[0])+'">'+esc(v[1])+'</button>';}).join('')+'</div>'+(last&&last.variant&&last.variant!=='legacy'&&S.tRun.variant&&S.tRun.variant!==last.variant?'<p class="ta-muted ta-body-sm" style="margin:8px 0 0">Last time you did '+esc(variantLabel(t,last.variant).toLowerCase())+'. A different version is tracked separately.</p>':'');
  if(t.guided==='ols') chips+='<div class="ta-label" style="margin:18px 0 8px">Standing leg</div><div class="ta-lenses">'+[['left','Left'],['right','Right']].map(function(v){return '<button class="ta-lens" data-act="t-leg" data-v="'+v[0]+'" aria-pressed="'+(S.tRun.leg===v[0])+'">'+v[1]+'</button>';}).join('')+'</div>';
@@ -115,7 +116,7 @@ export function testEnterHTML(t){
   '<div style="display:flex;gap:8px;margin-top:18px"><button class="ta-btn ta-btn--quiet" data-act="t-discard">Discard</button><button class="ta-btn ta-btn--commit" style="flex:1" data-act="t-save">Save result</button></div></div>';
 }
 export function testDoneHTML(t){
- var e=S.tRun.saved, prev=e?prevEntry(t.id,e):null, hl=healthLine(t.id,e), ins=baselineInsights(baselineProfile()), next=S.tRun.seq?nextBaselineTest(t.id):null;
+ var e=S.tRun.saved, prev=e?prevEntry(t.id,e):null, hl=healthLine(t.id,e), ins=baselineInsights(currentProfile()), next=S.tRun.seq?nextBaselineTest(t.id):null;
  var ch='';
  if(prev){ var d=Math.round((e.value-prev.value)*100)/100; ch='<p class="ta-body-sm" style="margin:8px 0 0">Last time ('+esc(pgDate(prev.date))+'): '+fmtNum(prev.value)+'. Change: '+(d===0?'no change':signedNum(d))+'.</p>'; }
  var affects={pushups:1,'sit-stand':1,'single-leg':1,walk12:1}[t.id];
@@ -135,14 +136,14 @@ export function testViewHTML(){
  return {full:true,html:testLiveHTML(t)};
 }
 export function baselinePageHTML(){
- var keys=keyTests(), core=BASE_ORDER.filter(function(t){return !t.opt;}), nextT=BASE_ORDER.filter(function(t){return !latestEntry(t.id)&&!t.opt;})[0]||BASE_ORDER.filter(function(t){return !latestEntry(t.id);})[0];
+ var keys=keyTests(goalNames()), core=BASE_ORDER.filter(function(t){return !t.opt;}), nextT=BASE_ORDER.filter(function(t){return !latestEntry(t.id)&&!t.opt;})[0]||BASE_ORDER.filter(function(t){return !latestEntry(t.id);})[0];
  var rows=BASE_ORDER.map(function(t){
   var e=latestEntry(t.id), due=e&&weeksSince(e.date)>=4;
   return '<div style="padding:12px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="min-width:0"><div style="font-weight:500">'+esc(t.name)+(t.opt?' <span class="ta-muted ta-body-sm">optional</span>':'')+'</div>'+
    '<div class="ta-muted ta-body-sm" style="margin-top:2px">'+(e?esc(fmtResult(t.id,e))+' \u00b7 '+esc(pgDate(e.date))+(due?' \u00b7 ready to retest':''):'Not done yet \u00b7 about '+t.mins+' min')+(keys[t.id]?' \u00b7 key for '+esc(keys[t.id]):'')+'</div></div>'+
    '<button class="ta-btn ta-btn--quiet" data-act="t-open" data-id="'+t.id+'">'+(e?'Retest':'Start')+'</button></div>';
  }).join('');
- var ins=baselineInsights(baselineProfile());
+ var ins=baselineInsights(currentProfile());
  return '<div class="ta-entry" style="max-width:680px"><button class="ta-btn ta-btn--text" style="padding:0" data-nav="progress">Your progress</button>'+
   '<h1 class="ta-display" style="font-size:28px;margin:14px 0 6px">Your baseline</h1>'+
   '<p class="ta-body-sm" style="margin:0">Four short tests, plus two optional ones. They set your starting levels and let you see your own change later. About 35 minutes all together, or do one at a time. Retest every 4 to 6 weeks.</p>'+

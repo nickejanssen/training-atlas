@@ -1,3 +1,4 @@
+import { goalNames, reviewContext } from './data-access.js';
 import { S, ctx } from './context.js';
 import { watchOtherTabs } from '../storage/boot.js';
 import { tTick } from './baseline-tests.js';
@@ -14,7 +15,6 @@ import { PLATES, byName, byNo } from '../data/atlas.js';
 import { LIB, LIBMAP } from '../data/library.js';
 import { WORDS, coverage, enso, seal } from '../design/motifs.js';
 import { keyTests } from '../engine/baseline.js';
-import { SECMAP, SECTIONS } from '../engine/constants.js';
 import { parseFreeText } from '../engine/intake.js';
 import { reviewCompute } from '../engine/review.js';
 import { findItem } from '../engine/schedule.js';
@@ -38,15 +38,11 @@ export function startApp(LS, store, deps, reload){
  ctx.LS=LS; ctx.store=store; ctx.deps=deps; ctx.reload=reload;
 
  window.TrainingAtlas={enso:enso,coverage:coverage,seal:seal,evidenceWords:WORDS};
-  PLATES.forEach(function(p){byNo[p.no]=p;});
-  PLATES.forEach(function(p){byName[p.name]=p;});
  S.PLAN=loadPlan();
  S.lastIntakeSkipped=0;
  S.current={view:'atlas'};
  S.gateOpen=false; S.gateMode=null;
  S.stampQueue=null;
-  LIB.forEach(x=>{LIBMAP[x.id]=x;});
-  SECTIONS.forEach(s=>{SECMAP[s.k]=s;});
  S.sessionBackCached=null;
  S.sheetAnim=false;
  S.undoStack=[];
@@ -160,7 +156,7 @@ export function startApp(LS, store, deps, reload){
    window.__ta = { legacy: ctx.LS, store: ctx.store };
    const hooks = {
      render: [() => render], tTick: [() => tTick], gymTick: [() => gymTick], gymSession: [() => gymSession],
-     keyTests: [() => keyTests], savePlan: [() => savePlan], reviewCompute: [() => reviewCompute], ppLoad: [() => ppLoad],
+     keyTests: [() => () => keyTests(goalNames())], savePlan: [() => savePlan], reviewCompute: [() => pp => reviewCompute(pp, reviewContext())], ppLoad: [() => ppLoad],
      parseFreeText: [() => parseFreeText],
      tRun: [() => S.tRun], mSheet: [() => mSheet], gym: [() => gym],
      LIB: [() => LIB], LIBMAP: [() => LIBMAP], PLATES: [() => PLATES], byNo: [() => byNo], byName: [() => byName],

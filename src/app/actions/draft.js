@@ -1,4 +1,4 @@
-/* Click actions for one screen. Each function is called as fn(act, a, e): the element with data-act, the action name, the event. */
+import { reviewContext } from '../data-access.js';
 import { S, ctx } from '../context.js';
 import { COMMIT_KEY, markStartChoice, savePlan, savePractice } from '../data-access.js';
 import { toast } from '../html.js';
@@ -21,7 +21,7 @@ function act4(act, a, e){
     return;
    }
 function act5(act, a, e){
-    var pp=buildPracticePlan(S.PLAN.slice());
+    var pp=buildPracticePlan(S.PLAN.slice(),reviewContext());
     savePractice(pp);
     try{ ctx.LS.setItem(COMMIT_KEY,'1'); }catch(err){}
     S.gateOpen=false;

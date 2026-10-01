@@ -1,16 +1,14 @@
-import { S } from '../app/context.js';
-import { hasPrefs, loadDismissed, loadPrefs, planEquipSet } from '../app/data-access.js';
-import { GOAL_FOCUS, byNo } from '../data/atlas.js';
+import { GOAL_FOCUS } from '../data/atlas.js';
 import { LIB, LIBMAP } from '../data/library.js';
 import { HARD_MSG, RANK_W, SECTIONS } from './constants.js';
 import { blendGoalW, newItem, suggestSession } from './plan-builder.js';
 import { isPlaced, isRot, itemCount, perWeek, placeSession, rotAdd, rotIds, setsOf, whereIs } from './schedule.js';
 
-export function sessionNotes(pp,s){
+export function sessionNotes(pp,s,rc){
  var out=[], n=itemCount(s);
  if(!n) out.push('This session is empty. Add an exercise before you start it.');
  if((s.type==='strength'||s.type==='cardio')&&n&&!s.items.warmup.length) out.push('No warm-up yet. Optional, but most people move better with one.');
- var A=planEquipSet(), need={};
+ var A=new Set(rc.equipment), need={};
  SECTIONS.forEach(function(sec){ s.items[sec.k].forEach(function(it){ var ex=it.ex&&LIBMAP[it.ex]; if(ex&&!ex.eq.some(function(e){return A.has(e);})) need[ex.eq[0]]=1; }); });
  var nk=Object.keys(need); if(nk.length) out.push('Uses equipment that is not in your plan: '+nk.join(', ')+'. That is fine if you have it.');
  var d=whereIs(pp,s.id);
@@ -87,13 +85,13 @@ export function gaugeStatus(v,g){
  if(v<=g.up) return 'Above the sweet spot';
  return 'Past the useful limit';
 }
-export function reviewGoals(){
- var names=S.PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='why';}).map(function(p){return p.name;});
+export function reviewGoals(rc){
+ var names=rc.goalNames.slice();
  var defaulted=!names.length; if(defaulted) names=['General physical preparedness'];
  return {names:names.slice(0,5),defaulted:defaulted,extra:Math.max(0,names.length-5)};
 }
-export function reviewCompute(pp){
- var m=reviewMetrics(pp), gl=reviewGoals(), n=gl.names.length;
+export function reviewCompute(pp,rc){
+ var m=reviewMetrics(pp), gl=reviewGoals(rc), n=gl.names.length;
  var ws=RANK_W.slice(0,n), sw=ws.reduce(function(a,x){return a+x;},0); ws=ws.map(function(x){return x/sw;});
  var blend=blendGoalW(gl.names);
  var goals=gl.names.map(function(g,i){
@@ -126,8 +124,8 @@ export function reviewCompute(pp){
  }
  // fit with your life
  var pf=null, fit=null, fl=[];
- if(hasPrefs()){
-  pf=loadPrefs(); var dd=Math.abs(m.scheduledDays-(+pf.days||3)); var dScore=Math.max(0,1-.25*dd);
+ if(rc.prefs){
+  pf=rc.prefs; var dd=Math.abs(m.scheduledDays-(+pf.days||3)); var dScore=Math.max(0,1-.25*dd);
   var avg=m.mins.length?m.mins.reduce(function(a,x){return a+x;},0)/m.mins.length:0, pm=+pf.minutes||40, rr=pm?avg/pm:1;
   var mScore=(rr>=.8&&rr<=1.25)?1:Math.max(0,1-Math.abs(rr-1));
   fit=m.scheduled?(dScore+mScore)/2:0;
@@ -156,8 +154,8 @@ export function bestDayFor(pp,int){
  }
  return best;
 }
-export function exForGroup(pp,group){
- var pats={Legs:['squat','single','hinge'],Push:['push'],Pull:['pull']}[group], A=planEquipSet(), used={};
+export function exForGroup(pp,group,rc){
+ var pats={Legs:['squat','single','hinge'],Push:['push'],Pull:['pull']}[group], A=new Set(rc.equipment), used={};
  Object.keys(pp.sessions).forEach(function(id){ SECTIONS.forEach(function(sc){ pp.sessions[id].items[sc.k].forEach(function(it){ if(it.ex) used[it.ex]=1; }); }); });
  var c=LIB.filter(function(x){return pats.indexOf(x.p)>-1&&(x.sec==='main'||x.sec==='acc')&&x.eq.some(function(e){return A.has(e);});});
  return c.filter(function(x){return !used[x.id];})[0]||c[0]||null;
@@ -167,26 +165,26 @@ export function strengthTarget(pp){
  ids.sort(function(a,b){return (isPlaced(pp,a)?0:1)-(isPlaced(pp,b)?0:1);});
  return ids[0]||null;
 }
-export function buildSuggestions(pp){
- var rv=reviewCompute(pp), m=rv.m, G=rv.gaugeMap, out=[], dis=loadDismissed(), idx=0;
+export function buildSuggestions(pp,rc){
+ var rv=reviewCompute(pp,rc), m=rv.m, G=rv.gaugeMap, out=[], dis=rc.dismissed||[], idx=0;
  function add(sg){
   if(dis.indexOf(sg.key)>-1) return;
   sg.i=idx++; sg.delta=0;
-  if(sg.apply){ var c=JSON.parse(JSON.stringify(pp)); try{ sg.apply(c); sg.delta=reviewCompute(c).score-rv.score; }catch(e){ return; } }
+  if(sg.apply){ var c=JSON.parse(JSON.stringify(pp)); try{ sg.apply(c); sg.delta=reviewCompute(c,rc).score-rv.score; }catch(e){ return; } }
   out.push(sg);
  }
  if(m.scheduled){
-  if(G.strength.applies&&m.strength<2) add({key:'add-strength',title:'Add a strength session',why:'You have '+(Math.round(m.strength*10)/10)+' strength session'+(m.strength===1?'':'s')+' a week. Two or three is where most people keep improving.',apply:function(p){ var x=suggestSession('strength',p); p.sessions[x.id]=x; p.tray=p.tray||[]; p.tray.push(x.id); if(isRot(p)){ rotAdd(p,x.id); p.perWeek=Math.min(7,perWeek(p)+1); } else placeSession(p,x.id,bestDayFor(p,x.int)); }});
-  if(G.cardio.applies&&m.cardioEq<150) add({key:'add-cardio',title:'Add an aerobic session',why:'You have about '+Math.round(m.cardioEq)+' moderate-equivalent minutes. The guideline is at least 150 a week, and any amount helps.',apply:function(p){ var x=suggestSession('cardio',p); p.sessions[x.id]=x; p.tray=p.tray||[]; p.tray.push(x.id); if(isRot(p)){ rotAdd(p,x.id); p.perWeek=Math.min(7,perWeek(p)+1); } else placeSession(p,x.id,bestDayFor(p,x.int)); }});
+  if(G.strength.applies&&m.strength<2) add({key:'add-strength',title:'Add a strength session',why:'You have '+(Math.round(m.strength*10)/10)+' strength session'+(m.strength===1?'':'s')+' a week. Two or three is where most people keep improving.',apply:function(p){ var x=suggestSession('strength',p,rc); p.sessions[x.id]=x; p.tray=p.tray||[]; p.tray.push(x.id); if(isRot(p)){ rotAdd(p,x.id); p.perWeek=Math.min(7,perWeek(p)+1); } else placeSession(p,x.id,bestDayFor(p,x.int)); }});
+  if(G.cardio.applies&&m.cardioEq<150) add({key:'add-cardio',title:'Add an aerobic session',why:'You have about '+Math.round(m.cardioEq)+' moderate-equivalent minutes. The guideline is at least 150 a week, and any amount helps.',apply:function(p){ var x=suggestSession('cardio',p,rc); p.sessions[x.id]=x; p.tray=p.tray||[]; p.tray.push(x.id); if(isRot(p)){ rotAdd(p,x.id); p.perWeek=Math.min(7,perWeek(p)+1); } else placeSession(p,x.id,bestDayFor(p,x.int)); }});
   if(m.hardAdj) add({key:'hard-adjacent',title:'Ease one of two back-to-back hard days',why:'Hard sessions on neighboring days leave little time to recover. Making the second one moderate keeps the week honest.',apply:function(p){ if(isRot(p)){ var ri=rotIds(p); for(var q=0;q<ri.length;q++){ var s1=p.sessions[ri[q]], s2=p.sessions[ri[(q+1)%ri.length]]; if(s1.int==='hard'&&s2.int==='hard'&&s1!==s2){ s2.int='moderate'; return; } } return; } for(var d=0;d<7;d++){ var nx=(d+1)%7; var h1=(p.days[d]||[]).filter(function(id){return p.sessions[id]&&p.sessions[id].int==='hard';}); var h2=(p.days[nx]||[]).filter(function(id){return p.sessions[id]&&p.sessions[id].int==='hard';}); if(h1.length&&h2.length){ p.sessions[h2[0]].int='moderate'; return; } } }});
   if(m.restDays===0) add({key:'no-rest',title:'Make your lightest day easy',why:'Every day has something demanding. Recovery is when training pays off, so one easy or rest day helps.',apply:function(p){ if(isRot(p)){ p.perWeek=Math.max(1,perWeek(p)-1); return; } var best=-1,bm=1e9; for(var d=0;d<7;d++){ var ids=p.days[d]||[]; if(!ids.length) continue; var t=ids.reduce(function(a,id){return a+(+p.sessions[id].min||0);},0); if(t<bm){ bm=t; best=d; } } if(best>-1) (p.days[best]||[]).forEach(function(id){ p.sessions[id].int='easy'; }); }});
   if(m.strength>=1&&strengthTarget(pp)){
    [['Legs','legs'],['Push','push'],['Pull','pull']].forEach(function(g){
     if(!G[g[1]].applies) return;
-    var have=m.sets[g[0]], ex=exForGroup(pp,g[0]); if(!ex) return;
+    var have=m.sets[g[0]], ex=exForGroup(pp,g[0],rc); if(!ex) return;
     var other=g[0]==='Push'?m.sets.Pull:(g[0]==='Pull'?m.sets.Push:null);
     var lopsided=other!==null&&have>0&&other>0&&(have/other<.6);
-    if(have<10||lopsided) add({key:'sets-'+g[0],title:(lopsided&&have>=10?'Balance push and pull':'Add '+g[0].toLowerCase()+' work'),why:'You have '+(have?have+' hard sets':'no hard sets')+' a week for '+g[0].toLowerCase()+'. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.',apply:function(p){ var t=strengthTarget(p), e=exForGroup(p,g[0]); if(!t||!e) return; p.sessions[t].items[e.sec==='acc'?'acc':'main'].push(newItem(e.id)); }});
+    if(have<10||lopsided) add({key:'sets-'+g[0],title:(lopsided&&have>=10?'Balance push and pull':'Add '+g[0].toLowerCase()+' work'),why:'You have '+(have?have+' hard sets':'no hard sets')+' a week for '+g[0].toLowerCase()+'. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.',apply:function(p){ var t=strengthTarget(p), e=exForGroup(p,g[0],rc); if(!t||!e) return; p.sessions[t].items[e.sec==='acc'?'acc':'main'].push(newItem(e.id)); }});
    });
   }
   if(m.noWarm.length) add({key:'warmups',title:'Add a warm-up to '+m.noWarm.length+' strength session'+(m.noWarm.length===1?'':'s'),why:'Not scored, but most people move better after a few minutes of easy movement.',apply:function(p){ Object.keys(p.sessions).forEach(function(id){ var x=p.sessions[id]; if(x.type==='strength'&&itemCount(x)&&!x.items.warmup.length) x.items.warmup.push(newItem('cars')); }); }});
@@ -220,8 +218,8 @@ export function reviewOutcomes(rv){
  var G=new Set(rv.goals.map(function(g){return g.name;}));
  return OUTCOMES.filter(function(o){ return o.when(mm,G); });
 }
-export function reviewConfidence(){
- var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean);
+export function reviewConfidence(rc){
+ var plates=rc.plates;
  if(!plates.length) return {level:'Moderate',reasons:[],none:true};
  var val=function(t){return t==='high'?2:(t==='moderate'?1:0);}, sum=0, wsum=0, gi=0;
  plates.forEach(function(p){ var w=1; if(p.group==='why'){ w=gi===0?3:2; gi++; } sum+=val(p.tier)*w; wsum+=w; });

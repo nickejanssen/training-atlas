@@ -1,3 +1,4 @@
+import { reviewContext } from './data-access.js';
 import { S } from './context.js';
 import { planEquipSet, ppLoad } from './data-access.js';
 import { chipRow, esc, fieldHTML } from './html.js';
@@ -51,7 +52,7 @@ export function sessionSheetHTML(){
  var s=pp.sessions[sheet.id]; if(!s){ sheet.open=false; return ''; }
  if(sheet.mode==='pick') return wrap0+pickerHTML()+wrap1;
  var d=whereIs(pp,s.id);
- var notes=sessionNotes(pp,s);
+ var notes=sessionNotes(pp,s,reviewContext());
  var secs=SECTIONS.map(function(sec){
   var items=s.items[sec.k]||[];
   return '<div style="margin:18px 0 0"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><span style="font-weight:500">'+esc(sec.label)+'</span> <span class="ta-muted ta-body-sm">'+esc(sec.hint)+'</span></div></div><div style="margin-top:8px">'+

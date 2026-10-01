@@ -1,3 +1,4 @@
+import { reviewContext } from './data-access.js';
 import { S, ctx } from './context.js';
 import { mutate, ppLoad } from './data-access.js';
 import { chipRow, esc } from './html.js';
@@ -50,7 +51,7 @@ export function weekBoardHTML(){
  var pp=ppLoad();
  if(!pp) return '<div class="ta-entry"><h1 class="ta-display" style="font-size:28px">Week</h1><p class="ta-body-sm ta-muted">No plan yet.</p></div>';
  var wk=weekNumber(pp), rot=isRot(pp);
- var rvS=reviewCompute(pp), rvScore=rvS.m.scheduled>0?rvS.score:null;
+ var rvS=reviewCompute(pp,reviewContext()), rvScore=rvS.m.scheduled>0?rvS.score:null;
  var prev=ctx.LS.getItem('ta2-previous-week');
  return '<div class="ta-entry" style="max-width:760px"><div class="ta-muted ta-body-sm">Block '+(pp.block||1)+' \u00b7 week '+wk+' of '+pp.weeks+'</div>'+
   '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px"><h1 class="ta-display" style="font-size:28px;margin:0">'+(rot?'Your rotation':'This week')+'</h1>'+

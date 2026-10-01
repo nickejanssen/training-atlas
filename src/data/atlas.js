@@ -8,3 +8,5 @@ export var GOAL_FOCUS=GOAL_FOCUS_DATA;
 export var GOAL_HOW=GOAL_HOW_DATA;
 export var byNo={};
 export var byName={};
+PLATES.forEach(function(p){byNo[p.no]=p;});
+PLATES.forEach(function(p){byName[p.name]=p;});
