@@ -1,3 +1,5 @@
+import { findRow, sessionRecord } from './plan-edit.js';
+import { effortLevel, rpeLabel } from '../engine/prescription-text.js';
 import { S, ctx } from './context.js';
 import { storageBannerGymHTML } from './chrome.js';
 import { loadPractice, ppLoad, savePractice, unitPref } from './data-access.js';
@@ -23,7 +25,7 @@ export function summaryHTML(){
 }
 
 /* ===== Gym mode ===== */
-export var gym={sid:null,dayIdx:null,light:false,i:0,setNo:1,resting:false,restLeft:0,restEndsAt:0,startedAt:0,timer:null,elapsed:0,elTimer:null,editing:false,leaving:false,done:[],load:'',reps:'',allDone:false};
+export var gym={sid:null,dayIdx:null,light:false,i:0,setNo:1,resting:false,restLeft:0,restEndsAt:0,startedAt:0,timer:null,elapsed:0,elTimer:null,editing:false,leaving:false,done:[],load:'',reps:'',allDone:false,effort:null,setStartedAt:0};
 export function gymSession(){
  var pp=loadPractice(); if(!pp) return null;
  var s=pp.sessions[gym.sid]; if(!s) return null;
@@ -42,18 +44,23 @@ export function prefill(pp,it,setNo){
  if(setKind(it)!=='reps') return {load:'',reps:''};
  var lp=pp?lastPerf(pp,it):null, unit=unitPref();
  if(lp){ var pick=lp.sets.filter(function(x){return x.set===setNo;})[0]||lp.sets[lp.sets.length-1]; return {load:(pick.unit===unit&&pick.load!=null)?String(pick.load):'',reps:pick.reps!=null?String(pick.reps):String(repsTarget(it))}; }
- return {load:'',reps:String(repsTarget(it))};
+ var r=rowRecord(it), rl=r&&r.load&&r.load.unit===unit?String(r.load.value):'';
+ return {load:rl,reps:String(repsTarget(it))};
 }
+export function rowRecord(it){ var s=sessionRecord(gym.sid), f=s&&findRow(s,it.id); return f?f.row:null; }
 export function resetPrefill(){
  var s=gymSession(); if(!s) return; var flat=flatItems(s), cur=flat[Math.min(gym.i,flat.length-1)]; if(!cur) return;
  var pf=prefill(loadPractice(),cur.item,gym.setNo); gym.load=pf.load; gym.reps=pf.reps;
+ var rr=rowRecord(cur.item); gym.effort=rr?effortLevel(rr.effort):null; gym.setStartedAt=Date.now();
 }
 export function setEntryHTML(it){
  if(gym.resting||gym.editing||setKind(it)!=='reps') return '';
  var lp=lastPerf(loadPractice(),it), unit=unitPref();
  var line=lp?'<div class="ta-muted" style="font-size:14px;margin-top:14px">Last time: '+lp.sets.map(fmtSet).map(esc).join(', ')+'</div>':'';
  var box=function(label,id,val,dec,inc,mode,extra){ return '<div style="flex:1;min-width:0"><div class="ta-muted" style="font-size:13px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center"><span>'+label+'</span>'+(extra||'')+'</div><div class="ta-step"><button class="ta-btn" data-act="'+dec+'" aria-label="Lower '+label.toLowerCase()+'">\u2212</button><input id="'+id+'" inputmode="'+mode+'" enterkeyhint="done" value="'+esc(val)+'" aria-label="'+label+'"><button class="ta-btn" data-act="'+inc+'" aria-label="Raise '+label.toLowerCase()+'">+</button></div></div>'; };
- return line+'<div style="display:flex;gap:12px;margin-top:14px">'+box('Load','gym-load',gym.load,'gym-load-dec','gym-load-inc','decimal','<button class="ta-btn ta-btn--text" style="min-height:28px;padding:0;color:var(--gym-muted)" data-act="gym-unit" aria-label="Switch between pounds and kilograms">'+unit+'</button>')+box('Reps','gym-reps',gym.reps,'gym-reps-dec','gym-reps-inc','numeric')+'</div>';
+ var rpe=ctx.LS.getItem('ta2-effort-display')==='rpe';
+ var chips='<div class="ta-lenses" style="margin-top:14px" aria-label="How hard was it">'+[['easy','Easy'],['hard','Hard'],['max','Max']].map(function(l){return '<button class="ta-lens" style="min-height:64px;flex:1;justify-content:center" data-act="gym-effort" data-v="'+l[0]+'" aria-pressed="'+(gym.effort===l[0])+'">'+(rpe?rpeLabel(l[0]):l[1])+'</button>';}).join('')+'</div>';
+ return line+'<div style="display:flex;gap:12px;margin-top:14px">'+box('Load','gym-load',gym.load,'gym-load-dec','gym-load-inc','decimal','<button class="ta-btn ta-btn--text" style="min-height:28px;padding:0;color:var(--gym-muted)" data-act="gym-unit" aria-label="Switch between pounds and kilograms">'+unit+'</button>')+box('Reps','gym-reps',gym.reps,'gym-reps-dec','gym-reps-inc','numeric')+'</div>'+chips;
 }
 export function gymHTML(){
  var s=gymSession();
@@ -93,7 +100,7 @@ export function requestWake(){ try{ if(navigator.wakeLock&&navigator.wakeLock.re
 export function releaseWake(){ try{ if(S.wakeSentinel){ S.wakeSentinel.release(); S.wakeSentinel=null; } }catch(e){} }
 export function saveGym(){
  if(!gym.sid){ ctx.LS.removeItem(GYM_KEY); return; }
- ctx.LS.setItem(GYM_KEY,JSON.stringify({sid:gym.sid,dayIdx:gym.dayIdx,light:gym.light,i:gym.i,setNo:gym.setNo,resting:gym.resting,restEndsAt:gym.restEndsAt,startedAt:gym.startedAt,done:gym.done,load:gym.load,reps:gym.reps,allDone:gym.allDone,savedAt:Date.now()}));
+ ctx.LS.setItem(GYM_KEY,JSON.stringify({sid:gym.sid,dayIdx:gym.dayIdx,light:gym.light,i:gym.i,setNo:gym.setNo,resting:gym.resting,restEndsAt:gym.restEndsAt,startedAt:gym.startedAt,done:gym.done,load:gym.load,reps:gym.reps,allDone:gym.allDone,effort:gym.effort,setStartedAt:gym.setStartedAt,savedAt:Date.now()}));
 }
 /* Timers are computed from timestamps, so a locked phone or a backgrounded tab cannot freeze them. */
 export function gymSync(){
@@ -101,7 +108,7 @@ export function gymSync(){
  if(gym.startedAt) gym.elapsed=Math.max(0,Math.floor((Date.now()-gym.startedAt)/1000));
  if(gym.resting){
   gym.restLeft=Math.max(0,Math.ceil((gym.restEndsAt-Date.now())/1000));
-  if(gym.restLeft<=0){ gym.resting=false; if(gym.timer){ clearInterval(gym.timer); gym.timer=null; } saveGym(); }
+  if(gym.restLeft<=0){ gym.resting=false; gym.setStartedAt=Date.now(); if(gym.timer){ clearInterval(gym.timer); gym.timer=null; } saveGym(); }
  }
 }
 export function gymTick(){
@@ -128,7 +135,9 @@ export function finishGym(){
  var pp=loadPractice();
  if(pp){
   var sn=pp.sessions[gym.sid];
-  pp.log.unshift({sessionId:gym.sid,dayIdx:gym.dayIdx,date:new Date().toISOString(),week:weekNumber(pp),block:pp.block||1,name:sn?sn.name:'Session',dur:gym.elapsed,sets:gym.done.slice()});
+  var planned=flatItems(gymSession()||{items:{warmup:[],skill:[],main:[],acc:[],cond:[],cool:[]}}).reduce(function(a,x){return a+setsOf(x.item);},0);
+  var status=gym.done.length===0?'skipped':(gym.done.length>=planned?'completed':'partial');
+  pp.log.unshift({sessionId:gym.sid,dayIdx:gym.dayIdx,date:new Date().toISOString(),week:weekNumber(pp),block:pp.block||1,name:sn?sn.name:'Session',dur:gym.elapsed,status:status,sets:gym.done.slice()});
   S.loggedSets=gym.done.length;
   if(isRot(pp)){ var ri=rotIds(pp), ix=ri.indexOf(gym.sid); if(ix>-1) pp.cursor=(ix+1)%ri.length; }
   savePractice(pp);
@@ -145,7 +154,7 @@ export function restoreGym(){
   if(!g||!g.sid||!fresh||!pp||!pp.sessions||!pp.sessions[g.sid]){ ctx.LS.removeItem(GYM_KEY); return; }
   gym.sid=g.sid; gym.dayIdx=+g.dayIdx; gym.light=!!g.light; gym.i=+g.i||0; gym.setNo=+g.setNo||1;
   gym.startedAt=+g.startedAt||Date.now(); gym.resting=!!g.resting; gym.restEndsAt=+g.restEndsAt||0; gym.editing=false; gym.leaving=false;
-  gym.done=Array.isArray(g.done)?g.done:[]; gym.load=g.load==null?'':String(g.load); gym.reps=g.reps==null?'':String(g.reps); gym.allDone=!!g.allDone&&gym.done.length>0;
+  gym.done=Array.isArray(g.done)?g.done:[]; gym.load=g.load==null?'':String(g.load); gym.reps=g.reps==null?'':String(g.reps); gym.allDone=!!g.allDone&&gym.done.length>0; gym.effort=g.effort||null; gym.setStartedAt=+g.setStartedAt||Date.now();
   gymSync();
   if(gym.resting){ gym.timer=setInterval(gymTick,1000); }
   startGymTimers();

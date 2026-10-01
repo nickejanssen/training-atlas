@@ -134,5 +134,36 @@ ok('the lighter session is shorter and trims accessories to one',b.eval('gymSess
 // ===== an empty session cannot be started =====
 let e=boot();go(e,'start');click(e,'[data-act="start-blank"]');click(e,'[data-act="commitblank"]');click(e,'[data-act="addsession"]');click(e,'[data-act="newsess"][data-type="strength"][data-how="empty"]');click(e,'[data-act="s-day"][data-v="0"]');click(e,'[data-act="closesession"]');go(e,'today');
 ok('a session with no exercises offers Add exercises first, not Start',!has(e,'[data-act="startsession"]')&&/Add exercises first/.test(txt(e)));
+// ===== what the loop needs =====
+let q=boot();makePlan(q);
+const qs=PP(q).days[0][0], qRow=PP(q).sessions[qs].items.main[0].id;
+q.eval("(function(){var s=__ta.store.db.sessions['"+qs+"'];s.sections.main[0].load={value:95,unit:'lb'};s.sections.main[0].effort={kind:'level',level:'hard'};__ta.legacy.invalidate();})()");
+go(q,'today');click(q,'[data-act="startsession"]');done(q);done(q);
+ok('with no earlier session, load is prefilled from the prescription',head(q)==='Bodyweight squat'&&$(q,'#gym-load').value==='95');
+ok('three effort chips, with the prescribed level preselected',$$(q,'[data-act="gym-effort"]').map(b=>b.textContent).join()==='Easy,Hard,Max'&&$(q,'[data-act="gym-effort"][aria-pressed="true"]').dataset.v==='hard');
+done(q);
+let d2=G(q).done[2];
+ok('one tap logs a set that went to plan, with its effort',d2.load===95&&d2.reps===15&&d2.effort==='hard');
+ok('and with what was prescribed at the time',d2.prescribed.sets===2&&d2.prescribed.target==='15-20'&&d2.prescribed.load.value===95&&d2.prescribed.effort==='hard');
+done(q);click(q,'[data-act="gym-effort"][data-v="max"]');done(q);
+ok('a different chip records a different effort',G(q).done[3].effort==='max');
+click(q,'[data-act="gym-effort"][data-v="easy"]');
+ok('tapping the chosen chip clears it',!has(q,'[data-act="gym-effort"][aria-pressed="true"]'));
+done(q);ok('a set can be logged with no effort',G(q).done[4].effort===null);
+// timed sets record how long they took
+let tq=boot();makePlan(tq);click(tq,'[data-act="startsession"]');tick(tq,95000);done(tq);
+ok('a timed set records how long it took',G(tq).done[0].kind==='time'&&G(tq).done[0].durationSec>=95&&G(tq).done[0].durationSec<100);
+// status
+click(tq,'[data-act="gymleave"]');click(tq,'[data-act="gymfinish"]');
+ok('a session left part way is logged as partial',PP(tq).log[0].status==='partial');
+go(tq,'today');click(tq,'[data-act="startsession"]');click(tq,'[data-act="gymleave"]');click(tq,'[data-act="gymfinish"]');
+ok('a session with nothing logged is recorded as skipped',PP(tq).log[0].status==='skipped');
+go(tq,'today');click(tq,'[data-act="startsession"]');let g2=0;while(!tq.eval('gym.allDone')&&g2++<40) done(tq);click(tq,'[data-act="gymfinish"]');
+ok('a session with every set logged is completed',PP(tq).log[0].status==='completed');
+// Edit saves
+let eq=boot();makePlan(eq);click(eq,'[data-act="startsession"]');done(eq);
+click(eq,'[data-act="gymedit"]');$(eq,'#gym-sets').value='3';$(eq,'#gym-reps').value='8 each way';click(eq,'[data-act="gymedit"]');
+const es=PP(eq).days[0][0];
+ok('Edit then Save changes the plan',PP(eq).sessions[es].items.warmup[1].sets==='3'&&PP(eq).sessions[es].items.warmup[1].reps==='8 each way'&&/Set 1 of 3/.test(txt(eq)));
 ok('no em dashes in gym mode or the summary',!/\u2014/.test(txt(b)+txt(w)));
-finish([w,r,r2,b,e]);
+finish([w,r,r2,b,e,q,tq,eq]);

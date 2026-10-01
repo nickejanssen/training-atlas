@@ -1,6 +1,9 @@
-/* Click actions for one screen. Each function is called as fn(act, a, e): the element with data-act, the action name, the event. */
+import { mutate } from '../data-access.js';
+import { rowRecord } from '../gym.js';
+import { effortLevel, parseSets } from '../../engine/prescription-text.js';
+import { findItem } from '../../engine/schedule.js';
 import { ctx } from '../context.js';
-import { loadPractice, savePractice, unitPref } from '../data-access.js';
+import { loadPractice, unitPref } from '../data-access.js';
 import { endGym, finishGym, gym, gymSession, gymTick, itemKey, numOrNull, resetPrefill, saveGym, setKind, startGymTimers } from '../gym.js';
 import { toast } from '../html.js';
 import { render } from '../router.js';
@@ -25,8 +28,8 @@ function act1(act, a, e){
     if(gym.editing){
      var s=gymSession(), flat=flatItems(s), cur=flat[gym.i];
      var se=document.getElementById('gym-sets'), re=document.getElementById('gym-reps');
-     if(se) cur.item.sets=se.value; if(re) cur.item.reps=re.value;
-     var pp=loadPractice(); if(pp){ savePractice(pp); }
+     var rowId=cur.item.id;
+     mutate(function(pp){ var f=findItem(pp.sessions[gym.sid],rowId); if(!f) return; if(se) f.item.sets=String(parseSets(se.value)); if(re) f.item.reps=re.value.trim(); });
     }
     gym.editing=!gym.editing; render(); return;
    }
@@ -37,9 +40,13 @@ function act5(act, a, e){ endGym(); render(); toast('Session discarded.'); retur
 function act6(act, a, e){
     var s=gymSession(); if(!s) return;
     var flat=flatItems(s), cur=flat[gym.i], total=setsOf(cur.item);
-    if(gym.resting){ gym.resting=false; if(gym.timer){ clearInterval(gym.timer); gym.timer=null; } saveGym(); render(); return; }
+    if(gym.resting){ gym.resting=false; gym.setStartedAt=Date.now(); if(gym.timer){ clearInterval(gym.timer); gym.timer=null; } saveGym(); render(); return; }
     var kind=setKind(cur.item), en={key:itemKey(cur.item),name:cur.item.name,ex:cur.item.ex||null,i:gym.i,set:gym.setNo,kind:kind,t:Date.now()};
     if(kind==='reps'){ en.load=numOrNull(gym.load,0,2000); en.reps=numOrNull(gym.reps,0,999); en.unit=unitPref(); } else { en.target=cur.item.reps||''; }
+    var rr=rowRecord(cur.item);
+    en.effort=kind==='reps'?(gym.effort||null):null;
+    en.prescribed={sets:total,target:cur.item.reps||'',load:rr&&rr.load?rr.load:null,effort:rr?effortLevel(rr.effort):null};
+    if(kind==='time') en.durationSec=Math.max(0,Math.round((Date.now()-(gym.setStartedAt||Date.now()))/1000));
     gym.done.push(en);
     if(gym.setNo<total){ gym.setNo++; gym.resting=true; gym.restLeft=restSeconds(cur.item.rest); gym.restEndsAt=Date.now()+gym.restLeft*1000; if(gym.timer) clearInterval(gym.timer); gym.timer=setInterval(gymTick,1000); saveGym(); render(); return; }
     if(gym.i<flat.length-1){ gym.i++; gym.setNo=1; resetPrefill(); saveGym(); render(); return; }
@@ -62,7 +69,10 @@ function act8(act, a, e){
    }
 function act9(act, a, e){ ctx.LS.setItem('ta2-units',unitPref()==='kg'?'lb':'kg'); render(); return; }
 
+function gymEffort(act, a, e){ gym.effort=gym.effort===act.dataset.v?null:act.dataset.v; saveGym(); render(); }
+
 export const actions = {
+ "gym-effort": gymEffort,
  "startsession": act0,
  "gymedit": act1,
  "gymleave": act2,
