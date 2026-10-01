@@ -6,7 +6,7 @@ import GOAL_HOW_DATA from '../../data/atlas/goal-how.json';
 import { exportBackup, parseBackup as readBackup } from '../storage/backup.js';
 import { newId } from '../storage/records.js';
 import { watchOtherTabs } from '../storage/boot.js';
-export function startApp(LS, store, deps, reload){
+import { ctx, S } from '../app/context.js';
 /* ===== Motifs: enso, coverage, seal (from bundle.js, verbatim) ===== */
 var WORDS=["","Anecdotal","Emerging","Moderate","Strong","Very strong"];
 function enso(score,size){size=size||64;var r=38,C=2*Math.PI*r,f=Math.max(0,Math.min(5,score))/5;
@@ -19,14 +19,13 @@ s+='<circle cx="75" cy="75" r="'+r+'" fill="none" stroke="var(--'+p.group+')" st
 if(cov>0)s+='<circle cx="75" cy="75" r="'+r+'" fill="none" stroke="var(--'+p.group+')" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+(C*cov/360)+' '+C+'" transform="rotate('+a+' 75 75)"/>';a+=span+4;});
 s+='<text x="75" y="80" text-anchor="middle" font-family="Shippori Mincho, serif" font-size="26" fill="var(--ink)">'+Math.round(100*covered/total)+'%</text></svg>';return s;}
 function seal(text,stamping){return '<span class="ta-seal'+(stamping?' is-stamping':'')+'">'+(text||'in<br>plan')+'</span>';}
-window.TrainingAtlas={enso:enso,coverage:coverage,seal:seal,evidenceWords:WORDS};
 
 /* ===== Data ===== */
 var PLATES=PLATES_DATA;
 var GOAL_FOCUS=GOAL_FOCUS_DATA;
 var GOAL_HOW=GOAL_HOW_DATA;
-var byNo={}; PLATES.forEach(function(p){byNo[p.no]=p;});
-var byName={}; PLATES.forEach(function(p){byName[p.name]=p;});
+var byNo={};
+var byName={};
 
 var Q_META={
  what:{label:'What you train',range:'001\u2013099',holds:'Capacities: strength, aerobic, mobility, balance, stress regulation'},
@@ -78,7 +77,7 @@ function suggestedNamesForLens(lensGoalName){
 
 /* ===== Storage layer: real localStorage when it works, in-memory fallback when it does not ===== */
 
-function storageOK(){ return !LS.usingMemory && !LS.failed; }
+function storageOK(){ return !ctx.LS.usingMemory && !ctx.LS.failed; }
 
 /* ===== Draft plan (localStorage, new key: this is a new product model, not the old planner's data) ===== */
 var PLAN_KEY='ta2-draft-plan';
@@ -90,20 +89,19 @@ function storageBannerGymHTML(){
  if(storageOK()) return '';
  return '<div style="border:1px solid var(--gym-accent);border-radius:8px;padding:10px 12px;margin-bottom:16px" role="alert"><strong style="display:block;margin-bottom:2px;font-size:13px">Not saving on this device.</strong><span style="font-size:12px;color:var(--gym-muted)">Your set will not be remembered if this page reloads.</span></div>';
 }
-function loadPlan(){ try{ var s=LS.getItem(PLAN_KEY); return s?JSON.parse(s):[]; }catch(e){ return []; } }
-function savePlan(arr){ try{ LS.setItem(PLAN_KEY,JSON.stringify(arr)); }catch(e){} }
-var PLAN=loadPlan();
-function isPlanned(no){ return PLAN.indexOf(no)>-1; }
+function loadPlan(){ try{ var s=ctx.LS.getItem(PLAN_KEY); return s?JSON.parse(s):[]; }catch(e){ return []; } }
+function savePlan(arr){ try{ ctx.LS.setItem(PLAN_KEY,JSON.stringify(arr)); }catch(e){} }
+function isPlanned(no){ return S.PLAN.indexOf(no)>-1; }
 function toggleFocused(no,stampEl){
- var i=PLAN.indexOf(no);
- if(i>-1){ PLAN.splice(i,1); }
- else{ PLAN.push(no); }
- savePlan(PLAN);
+ var i=S.PLAN.indexOf(no);
+ if(i>-1){ S.PLAN.splice(i,1); }
+ else{ S.PLAN.push(no); }
+ savePlan(S.PLAN);
  return i===-1;
 }
 
 /* ===== Theme ===== */
-function setTheme(t){ document.documentElement.setAttribute('data-theme',t); try{LS.setItem('ta2-theme',t);}catch(e){} }
+function setTheme(t){ document.documentElement.setAttribute('data-theme',t); try{ctx.LS.setItem('ta2-theme',t);}catch(e){} }
 function currentTheme(){ return document.documentElement.getAttribute('data-theme')||'light'; }
 
 /* ===== Tile / plate rendering ===== */
@@ -204,12 +202,11 @@ function entryHTML(no){
 
 /* ===== Draft plan / plan gate ===== */
 function rankWeights(n){ var ws=RANK_W.slice(0,n), sum=ws.reduce(function(a,x){return a+x;},0); return ws.map(function(x){return x/sum;}); }
-var lastIntakeSkipped=0;
 function setGoalRanking(names){
  var goalNos=[]; names.forEach(function(n){ var p=byName[n]; if(p&&p.group==='why'&&goalNos.indexOf(p.no)<0) goalNos.push(p.no); });
  goalNos=goalNos.slice(0,5);
- var keep=PLAN.filter(function(no){ var p=byNo[no]; return !(p&&p.group==='why'); });
- PLAN=goalNos.concat(keep); savePlan(PLAN);
+ var keep=S.PLAN.filter(function(no){ var p=byNo[no]; return !(p&&p.group==='why'); });
+ S.PLAN=goalNos.concat(keep); savePlan(S.PLAN);
 }
 function starterPreview(goalNames,days){
  var goals=goalNames.length?goalNames.slice(0,5):['General physical preparedness'];
@@ -226,12 +223,12 @@ function starterPreviewHTML(goalNames,days,mins,note){
   '<div class="ta-body-sm">Your goals lean '+parts.join(', ')+'.'+(goalNames.length?' Goal 1, '+esc(goalNames[0])+', sets the focus of the strength and mobility sessions.':' No goals chosen, so this aims at general fitness.')+'</div>'+
   '<div class="ta-muted ta-body-sm" style="margin-top:6px">'+(note||'A first draft. After you save, you can change it session by session.')+'</div></div>';
 }
-function goalPlates(){ return PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='why';}); }
+function goalPlates(){ return S.PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='why';}); }
 function moveGoal(no,dir){
- var idxs=[]; PLAN.forEach(function(n,i){ var p=byNo[n]; if(p&&p.group==='why') idxs.push(i); });
- var k=-1; idxs.forEach(function(i,x){ if(PLAN[i]===no) k=x; });
+ var idxs=[]; S.PLAN.forEach(function(n,i){ var p=byNo[n]; if(p&&p.group==='why') idxs.push(i); });
+ var k=-1; idxs.forEach(function(i,x){ if(S.PLAN[i]===no) k=x; });
  var j=k+dir; if(k<0||j<0||j>=idxs.length) return false;
- var t=PLAN[idxs[k]]; PLAN[idxs[k]]=PLAN[idxs[j]]; PLAN[idxs[j]]=t; savePlan(PLAN); return true;
+ var t=S.PLAN[idxs[k]]; S.PLAN[idxs[k]]=S.PLAN[idxs[j]]; S.PLAN[idxs[j]]=t; savePlan(S.PLAN); return true;
 }
 function goalOrderHTML(){
  var gs=goalPlates(); if(!gs.length) return '';
@@ -243,7 +240,7 @@ function goalOrderHTML(){
   '<p style="margin:10px 0 0"><button class="ta-btn ta-btn--text" style="padding:0" data-act="start-questions">Choose or re-rank goals</button></p></div>';
 }
 function draftPlanHTML(){
- var plates=PLAN.map(function(no){return byNo[no];}).filter(Boolean);
+ var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean);
  if(!plates.length) return '<div class="ta-entry" style="max-width:560px"><h1 class="ta-display" style="font-size:28px;margin:0 0 6px">Your plan</h1><p class="ta-body-sm ta-muted" style="margin:0 0 20px">No plates yet. Choose how you want to start.</p>'+startOptionsHTML()+'</div>';
  return '<div class="ta-entry"><h1 class="ta-display" style="font-size:28px;margin-bottom:4px">Your draft plan</h1>'+
   '<p class="ta-muted ta-body-sm" style="margin:0 0 20px">'+plates.length+' plate'+(plates.length===1?'':'s')+'. Free to build, browse, and change.</p>'+
@@ -253,7 +250,7 @@ function draftPlanHTML(){
   '</div>';
 }
 function planGateHTML(){
- var plates=PLAN.map(function(no){return byNo[no];}).filter(Boolean), blank=gateMode==='blank';
+ var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean), blank=S.gateMode==='blank';
  return '<div class="ta-scrim" data-act="closegate"></div><div class="ta-sheetwrap"><div class="ta-sheet ta-enter">'+
   '<div style="display:flex;gap:14px;align-items:center;margin-bottom:14px">'+seal()+'<span class="ta-muted ta-body-sm">'+(blank?'A blank plan':plates.length+' plate'+(plates.length===1?'':'s')+' \u00b7 free to keep browsing')+'</span></div>'+
   '<h2 class="ta-title">'+(blank?'Start a blank plan.':'Your plan is ready to train.')+'</h2>'+
@@ -268,7 +265,7 @@ function planGateHTML(){
    Implemented so far: link arrival (a plate hash) -> Entry; no plan -> Atlas with the goal
    question; a plan exists -> the draft-plan holding screen above (Today, scheduled sessions,
    and gym mode need the session-building bridge and are the next build pass, not yet wired here). */
-function isCommitted(){ try{ return LS.getItem(COMMIT_KEY)==='1'; }catch(e){ return false; } }
+function isCommitted(){ try{ return ctx.LS.getItem(COMMIT_KEY)==='1'; }catch(e){ return false; } }
 function route(){
  var hash=location.hash.replace('#','');
  if(hash && hash.indexOf('plate:')===0){
@@ -282,23 +279,23 @@ function route(){
  if(hash==='summary') return {view:'summary'};
  if(hash==='progress') return {view:'progress'};
  if(hash==='baseline') return {view:'baseline'};
- if(hash&&hash.indexOf('test:')===0){ var tid=hash.slice(5); if(tRun.id!==tid) initTest(tid); return {view:'test'}; }
+ if(hash&&hash.indexOf('test:')===0){ var tid=hash.slice(5); if(S.tRun.id!==tid) initTest(tid); return {view:'test'}; }
  if(hash==='plan'||hash==='week') return {view:'plan'};
  if(hash==='start') return {view:'startchoice'};
  if(hash==='atlas') return {view:'atlas',firstVisit:!hasChosenLens()};
  if(!hash && isCommitted()) return {view:'today'};
- if(!hash && !PLAN.length && !isCommitted() && !hasStartChoice()) return {view:'startchoice'};
+ if(!hash && !S.PLAN.length && !isCommitted() && !hasStartChoice()) return {view:'startchoice'};
  return {view:'atlas',firstVisit:!hasChosenLens()};
 }
-function hasChosenLens(){ try{ return !!LS.getItem('ta2-lens-chosen'); }catch(e){ return false; } }
-function markLensChosen(){ try{ LS.setItem('ta2-lens-chosen','1'); }catch(e){} }
+function hasChosenLens(){ try{ return !!ctx.LS.getItem('ta2-lens-chosen'); }catch(e){ return false; } }
+function markLensChosen(){ try{ ctx.LS.setItem('ta2-lens-chosen','1'); }catch(e){} }
 
 /* Header / nav: see boot.js (headerHTML/navHTML), defined after Today/Plan/Gym are available. */
 
 /* ===== Atlas Home (desktop hero + phone goal question, same data) ===== */
 function atlasHomeHTML(){
  var count=PLATES.length;
- var firstVisit=current.firstVisit && !atlasState.lens;
+ var firstVisit=S.current.firstVisit && !atlasState.lens;
  var goalQuestion=firstVisit?
   '<div class="ta-panel ta-phone-only" style="margin-bottom:20px"><div class="ta-display" style="font-size:22px;line-height:1.25">What do you want from training?</div>'+
   '<p class="ta-muted ta-body-sm" style="margin:6px 0 12px">Pick one. You can change it anytime.</p>'+
@@ -316,44 +313,41 @@ function atlasHomeHTML(){
 }
 
 /* ===== Mount ===== */
-var current={view:'atlas'};
-var gateOpen=false, gateMode=null;
-var stampQueue=null;
 function render(){
- current=route();
+ S.current=route();
  var app=document.getElementById('app');
  var html='';
- if(current.view==='entry'){
-  html='<div class="ta-page-pad">'+storageBannerHTML()+entryHTML(current.no)+'</div>';
- } else if(current.view==='startchoice'){
+ if(S.current.view==='entry'){
+  html='<div class="ta-page-pad">'+storageBannerHTML()+entryHTML(S.current.no)+'</div>';
+ } else if(S.current.view==='startchoice'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+startChoiceHTML()+dataLinkHTML()+'</div>';
- } else if(current.view==='plan'){
+ } else if(S.current.view==='plan'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+planRouteHTML()+dataLinkHTML()+'</div>';
- } else if(current.view==='today'){
+ } else if(S.current.view==='today'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+todayHTML()+dataLinkHTML()+'</div>';
- } else if(current.view==='baseline'){
+ } else if(S.current.view==='baseline'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+baselinePageHTML()+'</div>';
- } else if(current.view==='test'){
-  var tv=testViewHTML(); testFull=tv.full; html=tv.full?tv.html:'<div class="ta-app ta-page-pad">'+storageBannerHTML()+tv.html+'</div>';
- } else if(current.view==='progress'){
+ } else if(S.current.view==='test'){
+  var tv=testViewHTML(); S.testFull=tv.full; html=tv.full?tv.html:'<div class="ta-app ta-page-pad">'+storageBannerHTML()+tv.html+'</div>';
+ } else if(S.current.view==='progress'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+progressHTML()+'</div>';
- } else if(current.view==='summary'){
+ } else if(S.current.view==='summary'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+summaryHTML()+'</div>';
- } else if(current.view==='review'){
+ } else if(S.current.view==='review'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+reviewHTML()+'</div>';
- } else if(current.view==='gym'){
+ } else if(S.current.view==='gym'){
   html=gymHTML();
  } else {
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+atlasHomeHTML()+dataLinkHTML()+'</div>';
  }
- if(current.view!=='test'&&tRun.timer){ clearT(); if(!gym.sid) releaseWake(); }
- app.innerHTML=((current.view==='gym'||(current.view==='test'&&testFull))?'':headerHTML())+html+navHTML();
+ if(S.current.view!=='test'&&S.tRun.timer){ clearT(); if(!gym.sid) releaseWake(); }
+ app.innerHTML=((S.current.view==='gym'||(S.current.view==='test'&&S.testFull))?'':headerHTML())+html+navHTML();
  var sr=document.getElementById('sheet-root');
  var oldSh=sr.querySelector('.ta-sheet'), keepTop=oldSh?oldSh.scrollTop:0;
- sr.innerHTML=dataOpen?dataSheetHTML():(tSafetyOpen?safetySheetHTML():(mSheet.open&&current.view!=='gym'?measureSheetHTML():(sheet.open&&current.view!=='gym'?sessionSheetHTML():(gateOpen?planGateHTML():''))));
- var newSh=sr.querySelector('.ta-sheet'); if(newSh&&oldSh&&!sheetAnim) newSh.scrollTop=keepTop;
- sheetAnim=false;
- if(stampQueue){ var el=document.querySelector('[data-stamp="'+stampQueue+'"] .ta-seal'); if(el) el.classList.add('is-stamping'); stampQueue=null; }
+ sr.innerHTML=S.dataOpen?dataSheetHTML():(S.tSafetyOpen?safetySheetHTML():(mSheet.open&&S.current.view!=='gym'?measureSheetHTML():(sheet.open&&S.current.view!=='gym'?sessionSheetHTML():(S.gateOpen?planGateHTML():''))));
+ var newSh=sr.querySelector('.ta-sheet'); if(newSh&&oldSh&&!S.sheetAnim) newSh.scrollTop=keepTop;
+ S.sheetAnim=false;
+ if(S.stampQueue){ var el=document.querySelector('[data-stamp="'+S.stampQueue+'"] .ta-seal'); if(el) el.classList.add('is-stamping'); S.stampQueue=null; }
 }
 
 function toast(msg){
@@ -438,7 +432,7 @@ const LIB_RAW=[
 ['yogaflow','Easy yoga flow','mob',['Bodyweight'],['Flexibility','Mobility','Breath control'],'cool',1,'10-20 min','Easy','']
 ];
 const LIB=LIB_RAW.map(a=>({id:a[0],n:a[1],p:a[2],eq:a[3],q:a[4],sec:a[5],sets:a[6],reps:a[7],eff:a[8],rest:a[9]}));
-const LIBMAP={}; LIB.forEach(x=>{LIBMAP[x.id]=x;});
+const LIBMAP={};
 const SECTIONS=[
  {k:'warmup',label:'Warm-up',hint:'Raise your temperature and rehearse the movements'},
  {k:'skill',label:'Skill and power',hint:'Explosive or technical work, done while fresh'},
@@ -446,7 +440,7 @@ const SECTIONS=[
  {k:'acc',label:'Accessories',hint:'Smaller muscles, core, carries'},
  {k:'cond',label:'Conditioning',hint:'Cardio or intervals'},
  {k:'cool',label:'Cooldown',hint:'Downshift with breathing and easy stretching'}];
-const SECMAP={}; SECTIONS.forEach(s=>{SECMAP[s.k]=s;});const TYPES={strength:{label:'Strength',color:'#3F6357'},cardio:{label:'Cardio',color:'#3E5A7A'},mobility:{label:'Mobility',color:'#8A6A22'},skill:{label:'Skill or sport',color:'#7B4B6A'},recovery:{label:'Recovery',color:'#7A776B'}};
+const SECMAP={};const TYPES={strength:{label:'Strength',color:'#3F6357'},cardio:{label:'Cardio',color:'#3E5A7A'},mobility:{label:'Mobility',color:'#8A6A22'},skill:{label:'Skill or sport',color:'#7B4B6A'},recovery:{label:'Recovery',color:'#7A776B'}};
 const INT={easy:{label:'Easy',n:1},moderate:{label:'Moderate',n:2},hard:{label:'Hard',n:3}};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const SKILL_NAMES={'Martial arts':'Martial arts class','Team sports':'Team sport','Climbing':'Climbing session','Dancing':'Dance class','Group classes':'Group class','Yoga or mobility':'Yoga class','Swimming':'Swim'};
@@ -519,8 +513,8 @@ var VISIT_KEY='ta2-last-visit';
 var COMMIT_KEY='ta2-committed';
 var BLOCK_WEEKS=8;
 
-function loadPractice(){ try{ var s=LS.getItem(PRACTICE_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
-function savePractice(pp){ try{ LS.setItem(PRACTICE_KEY,JSON.stringify(pp)); }catch(e){} }
+function loadPractice(){ try{ var s=ctx.LS.getItem(PRACTICE_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function savePractice(pp){ try{ ctx.LS.setItem(PRACTICE_KEY,JSON.stringify(pp)); }catch(e){} }
 
 function buildPracticePlan(planNos){
  var plates=planNos.map(function(no){return byNo[no];}).filter(Boolean);
@@ -569,9 +563,8 @@ function lighten(s){
 }
 function weekNumber(pp){ var created=new Date(pp.createdAt); var days=Math.floor((Date.now()-created.getTime())/86400000); return Math.min(pp.weeks, Math.floor(days/7)+1); }
 function todayIndex(){ var js=new Date().getDay(); return js===0?6:js-1; }
-var sessionBackCached=null;
-function isReturning(){ try{ var v=LS.getItem(VISIT_KEY); if(!v) return false; var days=(Date.now()-(+v))/86400000; return days>=14; }catch(e){ return false; } }
-function markVisit(){ try{ LS.setItem(VISIT_KEY,String(Date.now())); }catch(e){} }
+function isReturning(){ try{ var v=ctx.LS.getItem(VISIT_KEY); if(!v) return false; var days=(Date.now()-(+v))/86400000; return days>=14; }catch(e){ return false; } }
+function markVisit(){ try{ ctx.LS.setItem(VISIT_KEY,String(Date.now())); }catch(e){} }
 function itemCount(s){ return SECTIONS.reduce(function(a,sec){return a+s.items[sec.k].length;},0); }
 function flatItems(s){ var out=[]; SECTIONS.forEach(function(sec){ s.items[sec.k].forEach(function(it){ out.push({item:it,sec:sec.k}); }); }); return out; }
 function restSeconds(rest){ if(!rest) return 60; var m=rest.match(/(\d+)\s*min/); if(m) return (+m[1])*60; var s=rest.match(/(\d+)\s*s/); if(s) return +s[1]; return 60; }
@@ -617,8 +610,8 @@ function weekStripHTML(pp){
 function todayHTML(){
  var pp=loadPractice();
  if(!pp) return '<div class="ta-entry"><h1 class="ta-display" style="font-size:28px">Today</h1><p class="ta-body-sm ta-muted">No plan yet. Build one, then save it to schedule your week.</p><p><button class="ta-btn ta-btn--commit" data-nav="start">Build a plan</button></p></div>';
- if(sessionBackCached===null){ sessionBackCached=isReturning(); markVisit(); }
- var back=sessionBackCached;
+ if(S.sessionBackCached===null){ S.sessionBackCached=isReturning(); markVisit(); }
+ var back=S.sessionBackCached;
  var next=nextSessionForToday(pp);
  if(!next) return '<div class="ta-entry"><h1 class="ta-display" style="font-size:28px">Today</h1><p class="ta-body-sm ta-muted">Nothing scheduled yet. Open the week board to place a session on a day.</p><p><button class="ta-btn" data-nav="week">Open the week board</button></p></div>';
  var wk=weekNumber(pp);
@@ -637,7 +630,7 @@ function todayHTML(){
   '<div style="font-weight:500;font-size:14px">This week</div>'+(isRot(pp)?rotWeekHTML(pp):weekStripHTML(pp))+
   '<div style="display:flex;gap:16px;align-items:center;border-top:1px solid var(--rule);padding-top:18px">'+coverage(cov,96)+
   '<div><div style="font-weight:500;font-size:14px">Plan coverage</div><div class="ta-muted ta-body-sm">'+cov.map(function(c){return c.group+' '+c.covered+'/'+c.total;}).join(' \u00b7 ')+'</div></div></div>'+
-  (!back&&isCommitted()&&!loadTests().entries.length&&!LS.getItem('ta2-baseline-dismissed')?'<div class="ta-panel" style="margin-top:18px;padding:14px 16px;border-radius:8px"><div style="font-weight:500">Take your baseline, if you like.</div><div class="ta-muted ta-body-sm" style="margin:4px 0 10px">Four short tests, each with a timer and step-by-step instructions. They set your starting levels and let you see your own change later. About 35 minutes, or one test at a time.</div><div style="display:flex;gap:8px"><button class="ta-btn ta-btn--quiet" data-nav="baseline">See the tests</button><button class="ta-btn ta-btn--text" data-act="baseline-dismiss">Not now</button></div></div>':'')+
+  (!back&&isCommitted()&&!loadTests().entries.length&&!ctx.LS.getItem('ta2-baseline-dismissed')?'<div class="ta-panel" style="margin-top:18px;padding:14px 16px;border-radius:8px"><div style="font-weight:500">Take your baseline, if you like.</div><div class="ta-muted ta-body-sm" style="margin:4px 0 10px">Four short tests, each with a timer and step-by-step instructions. They set your starting levels and let you see your own change later. About 35 minutes, or one test at a time.</div><div style="display:flex;gap:8px"><button class="ta-btn ta-btn--quiet" data-nav="baseline">See the tests</button><button class="ta-btn ta-btn--text" data-act="baseline-dismiss">Not now</button></div></div>':'')+
   '<p style="margin:18px 0 0"><button class="ta-btn ta-btn--text" style="padding:0" data-nav="progress">Your progress</button></p>'+
   (!back&&reviewDue?'<div style="margin-top:18px;border-top:1px solid var(--rule);padding-top:16px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:500;font-size:14px">Block review is ready</div><div class="ta-muted ta-body-sm">See what worked and what to try next.</div></div><button class="ta-btn ta-btn--quiet" data-act="blockreview">Preview</button></div>':
    (!back?'<div style="margin-top:18px;border-top:1px solid var(--rule);padding-top:16px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:500;font-size:14px">Block review in '+daysLeft+' days</div><div class="ta-muted ta-body-sm">See what worked and what to try next.</div></div></div>':''))+
@@ -646,13 +639,11 @@ function todayHTML(){
 
 /* ===== Planner workspace: week board, Unscheduled tray, session sheet ===== */
 var sheet={open:false,mode:'edit',id:null,sec:null,q:'',all:false,mine:true,confirmDelete:false};
-var sheetAnim=false;
-var undoStack=[];
 var TYPE_ORDER=['strength','cardio','mobility','skill','recovery'];
 var HARD_MSG='Another hard session is on a neighboring day. Fine if you feel good, otherwise make one easier.';
 function ppLoad(){ var pp=loadPractice(); if(pp&&!Array.isArray(pp.tray)) pp.tray=[]; return pp; }
-function mutate(fn){ var pp=ppLoad(); if(!pp) return null; undoStack.push(JSON.stringify(pp)); if(undoStack.length>30) undoStack.shift(); fn(pp); savePractice(pp); return pp; }
-function undoLast(){ if(!undoStack.length) return false; var pp=JSON.parse(undoStack.pop()); savePractice(pp); if(sheet.open&&sheet.mode==='edit'&&!pp.sessions[sheet.id]) sheet.open=false; return true; }
+function mutate(fn){ var pp=ppLoad(); if(!pp) return null; S.undoStack.push(JSON.stringify(pp)); if(S.undoStack.length>30) S.undoStack.shift(); fn(pp); savePractice(pp); return pp; }
+function undoLast(){ if(!S.undoStack.length) return false; var pp=JSON.parse(S.undoStack.pop()); savePractice(pp); if(sheet.open&&sheet.mode==='edit'&&!pp.sessions[sheet.id]) sheet.open=false; return true; }
 function isRot(pp){ return !!pp&&pp.mode==='rotation'; }
 function rotIds(pp){ return (pp.cycle||[]).filter(function(id){return pp.sessions[id];}); }
 function perWeek(pp){ var n=+pp.perWeek; if(!n||n<1) n=Math.max(1,Math.min(7,rotIds(pp).length||3)); return Math.min(7,Math.round(n)); }
@@ -665,7 +656,7 @@ function whereIs(pp,id){ for(var i=0;i<7;i++){ if((pp.days[i]||[]).indexOf(id)>-
 function detach(pp,id){ for(var i=0;i<7;i++){ pp.days[i]=(pp.days[i]||[]).filter(function(x){return x!==id;}); } pp.tray=(pp.tray||[]).filter(function(x){return x!==id;}); }
 function placeSession(pp,id,where){ detach(pp,id); if(where>=0&&where<=6){ pp.days[where]=pp.days[where]||[]; pp.days[where].push(id); } else { pp.tray=pp.tray||[]; pp.tray.push(id); } }
 function planEquipSet(){
- var names=PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='how'&&p.cat==='modality';}).map(function(p){return p.name;});
+ var names=S.PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='how'&&p.cat==='modality';}).map(function(p){return p.name;});
  var set=new Set(names); set.add('Bodyweight'); return set;
 }
 function sessionCardHTML(pp,id,dayIdx,opts){
@@ -712,10 +703,10 @@ function weekBoardHTML(){
  if(!pp) return '<div class="ta-entry"><h1 class="ta-display" style="font-size:28px">Week</h1><p class="ta-body-sm ta-muted">No plan yet.</p></div>';
  var wk=weekNumber(pp), rot=isRot(pp);
  var rvS=reviewCompute(pp), rvScore=rvS.m.scheduled>0?rvS.score:null;
- var prev=LS.getItem('ta2-previous-week');
+ var prev=ctx.LS.getItem('ta2-previous-week');
  return '<div class="ta-entry" style="max-width:760px"><div class="ta-muted ta-body-sm">Block '+(pp.block||1)+' \u00b7 week '+wk+' of '+pp.weeks+'</div>'+
   '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px"><h1 class="ta-display" style="font-size:28px;margin:0">'+(rot?'Your rotation':'This week')+'</h1>'+
-  '<div style="display:flex;gap:8px"><button class="ta-btn ta-btn--quiet" data-act="undo"'+(undoStack.length?'':' disabled')+'>Undo</button><button class="ta-btn" data-act="addsession">Add a session</button></div></div>'+
+  '<div style="display:flex;gap:8px"><button class="ta-btn ta-btn--quiet" data-act="undo"'+(S.undoStack.length?'':' disabled')+'>Undo</button><button class="ta-btn" data-act="addsession">Add a session</button></div></div>'+
   (rvScore!==null?'<p style="margin:-6px 0 16px"><button class="ta-btn ta-btn--text" style="padding:0" data-nav="review">Plan score '+rvScore+' of 100. See the review</button></p>':'')+
   (prev?'<div class="ta-panel" style="margin:0 0 16px;padding:12px 14px;border-radius:8px"><div class="ta-body-sm">Your previous week is saved.</div><div style="display:flex;gap:8px;margin-top:8px"><button class="ta-btn ta-btn--quiet" data-act="restore-prev">Restore it</button><button class="ta-btn ta-btn--text" data-act="drop-prev">Keep the new week</button></div></div>':'')+
   '<div class="ta-lenses" style="margin:0 0 6px">'+chipRow([['week','Fixed days'],['rotation','Rotation']],'set-mode',rot?'rotation':'week')+'</div>'+
@@ -737,7 +728,7 @@ function wireWeekDrag(){
 
 /* ----- suggestions and guardrails (notes only, never blocks) ----- */
 function suggestSession(type,pp){
- var plates=PLAN.map(function(no){return byNo[no];}).filter(Boolean);
+ var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean);
  var goals=plates.filter(function(p){return p.group==='why';}).map(function(p){return p.name;}); if(!goals.length) goals=['General physical preparedness'];
  var equip=plates.filter(function(p){return p.group==='how'&&p.cat==='modality';}).map(function(p){return p.name;}); if(!equip.length) equip=['Bodyweight'];
  var d={equip:equip,exp:'',likes:[]}, mins=+loadPrefs().minutes||40, s;
@@ -806,7 +797,7 @@ function pickerHTML(){
 }
 function sessionSheetHTML(){
  var pp=ppLoad(); if(!pp){ sheet.open=false; return ''; }
- var wrap0='<div class="ta-scrim" data-act="closesession"></div><div class="ta-sheetwrap" style="max-width:640px"><div class="ta-sheet'+(sheetAnim?' ta-enter':'')+'" style="max-height:90vh;overflow:auto" role="dialog" aria-modal="true" aria-label="Session">', wrap1='</div></div>';
+ var wrap0='<div class="ta-scrim" data-act="closesession"></div><div class="ta-sheetwrap" style="max-width:640px"><div class="ta-sheet'+(S.sheetAnim?' ta-enter':'')+'" style="max-height:90vh;overflow:auto" role="dialog" aria-modal="true" aria-label="Session">', wrap1='</div></div>';
  if(sheet.mode==='new') return wrap0+newSessionHTML()+wrap1;
  var s=pp.sessions[sheet.id]; if(!s){ sheet.open=false; return ''; }
  if(sheet.mode==='pick') return wrap0+pickerHTML()+wrap1;
@@ -830,7 +821,7 @@ function sessionSheetHTML(){
   wrap1;
 }
 function findItem(s,id){ for(var i=0;i<SECTIONS.length;i++){ var arr=s.items[SECTIONS[i].k]; for(var j=0;j<arr.length;j++){ if(arr[j].id===id) return {arr:arr,idx:j,item:arr[j]}; } } return null; }
-function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; sheetAnim=true; }
+function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; S.sheetAnim=true; }
 
 /* ===== Review: score, dose gauges, suggestions, expected results, report ===== */
 var DOSE=[
@@ -898,11 +889,11 @@ function gaugeStatus(v,g){
  return 'Past the useful limit';
 }
 function reviewGoals(){
- var names=PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='why';}).map(function(p){return p.name;});
+ var names=S.PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='why';}).map(function(p){return p.name;});
  var defaulted=!names.length; if(defaulted) names=['General physical preparedness'];
  return {names:names.slice(0,5),defaulted:defaulted,extra:Math.max(0,names.length-5)};
 }
-function hasPrefs(){ return LS.getItem(PREFS_KEY)!==null; }
+function hasPrefs(){ return ctx.LS.getItem(PREFS_KEY)!==null; }
 function reviewCompute(pp){
  var m=reviewMetrics(pp), gl=reviewGoals(), n=gl.names.length;
  var ws=RANK_W.slice(0,n), sw=ws.reduce(function(a,x){return a+x;},0); ws=ws.map(function(x){return x/sw;});
@@ -959,7 +950,7 @@ function reviewCompute(pp){
 }
 
 /* ----- suggestions: ranked by how much they would move the score ----- */
-function loadDismissed(){ try{ var v=JSON.parse(LS.getItem('ta2-dismissed')||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
+function loadDismissed(){ try{ var v=JSON.parse(ctx.LS.getItem('ta2-dismissed')||'[]'); return Array.isArray(v)?v:[]; }catch(e){ return []; } }
 function bestDayFor(pp,int){
  var best=0,bs=1e9;
  for(var i=0;i<7;i++){
@@ -1035,7 +1026,7 @@ function reviewOutcomes(rv){
  return OUTCOMES.filter(function(o){ return o.when(mm,G); });
 }
 function reviewConfidence(){
- var plates=PLAN.map(function(no){return byNo[no];}).filter(Boolean);
+ var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean);
  if(!plates.length) return {level:'Moderate',reasons:[],none:true};
  var val=function(t){return t==='high'?2:(t==='moderate'?1:0);}, sum=0, wsum=0, gi=0;
  plates.forEach(function(p){ var w=1; if(p.group==='why'){ w=gi===0?3:2; gi++; } sum+=val(p.tier)*w; wsum+=w; });
@@ -1085,7 +1076,7 @@ function reviewHTML(){
  var cfHTML='<div style="margin-top:10px"><span class="ta-display" style="font-size:22px">'+cf.level+'</span> <span class="ta-muted ta-body-sm">based on the evidence level recorded for each plate in your plan</span></div>'+
   cf.reasons.map(function(r){return '<div class="ta-body-sm" style="margin-top:8px"><span style="font-weight:500">'+esc(r.name)+'</span> <span class="ta-muted">('+esc(r.tier)+' evidence)</span>: '+esc(r.text)+'</div>';}).join('');
  return '<div class="ta-entry" style="max-width:720px">'+
-  '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="ta-btn ta-btn--text" style="padding:0" data-nav="plan">Back to the week</button><span style="display:flex;gap:8px"><button class="ta-btn ta-btn--quiet" data-act="undo"'+(undoStack.length?'':' disabled')+'>Undo</button><button class="ta-btn ta-btn--quiet" data-act="print">Print or save as PDF</button></span></div>'+
+  '<div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><button class="ta-btn ta-btn--text" style="padding:0" data-nav="plan">Back to the week</button><span style="display:flex;gap:8px"><button class="ta-btn ta-btn--quiet" data-act="undo"'+(S.undoStack.length?'':' disabled')+'>Undo</button><button class="ta-btn ta-btn--quiet" data-act="print">Print or save as PDF</button></span></div>'+
   '<h1 class="ta-display" style="font-size:28px;margin:14px 0 4px">Plan review</h1>'+
   '<div style="display:flex;align-items:baseline;gap:10px"><span class="ta-display" style="font-size:56px;line-height:1">'+rv.score+'</span><span class="ta-muted">out of 100</span></div>'+
   '<p class="ta-muted ta-body-sm" style="margin:6px 0 0">How well this week fits your goals, on paper. It is a guide, not a grade. Evidence strength does not lower it. That shows up in Confidence below.</p>'+
@@ -1139,8 +1130,8 @@ var BASE_ORDER=BASE_TESTS.filter(function(t){return t.order;}).sort(function(a,b
 function howText(t){ return t.how||t.why||''; }
 function variantLabel(t,v){ if(!t||!t.variants) return ''; var f=t.variants.filter(function(x){return x[0]===v;})[0]; return f?f[1]:(v==='legacy'?'Earlier format':''); }
 function entryVariant(e){ if(e.variant) return e.variant; return e.test==='pushups'?'legacy':'std'; }
-function loadTests(){ try{ var t=JSON.parse(LS.getItem(TESTS_KEY)||'null'); if(t&&Array.isArray(t.entries)){ t.custom=Array.isArray(t.custom)?t.custom:[]; return t; } }catch(e){} return {custom:[],entries:[]}; }
-function saveTests(t){ LS.setItem(TESTS_KEY,JSON.stringify(t)); }
+function loadTests(){ try{ var t=JSON.parse(ctx.LS.getItem(TESTS_KEY)||'null'); if(t&&Array.isArray(t.entries)){ t.custom=Array.isArray(t.custom)?t.custom:[]; return t; } }catch(e){} return {custom:[],entries:[]}; }
+function saveTests(t){ ctx.LS.setItem(TESTS_KEY,JSON.stringify(t)); }
 function allTests(){ return BASE_TESTS.concat(loadTests().custom.map(function(c){return {id:c.id,name:c.name,unit:c.unit,custom:true,how:'Your own test. Measure it the same way each time.'};})); }
 function testById(id){ return allTests().filter(function(t){return t.id===id;})[0]||null; }
 function testUnit(t){ return (t&&t.unit&&typeof t.unit==='object')?t.unit[unitPref()]:(t?t.unit:''); }
@@ -1251,21 +1242,18 @@ function blockEvidenceHTML(pp,blk){
 }
 
 /* ===== Guided baseline tests ===== */
-var tRun={id:null,phase:'brief',variant:null,leg:null,timer:null,err:'',count:null,value:null,olsTries:0,olsPass:null,seq:false,saved:null};
-var tSafetyOpen=false, tSafetyThen=null;
 var TEST_Q={pushups:['Maximal strength','Hypertrophy','Work capacity'],'sit-stand':['Maximal strength','Power','Work capacity'],'single-leg':['Balance','Proprioception','Coordination'],walk12:['Aerobic endurance','Work capacity'],rhr:['Aerobic endurance','Vagal tone / HRV'],whtr:[]};
 var T_RANGE={pushups:[0,80,1],'sit-stand':[0,60,1],rhr:[25,220,1],'single-leg':[0,60,0.1]};
-var actx=null;
-function soundOn(){ return LS.getItem('ta2-test-sound')!=='0'; }
-function beep(f,d){ if(!soundOn()) return; try{ if(!actx){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; actx=new AC(); } if(actx.state==='suspended'&&actx.resume) actx.resume(); var o=actx.createOscillator(), g=actx.createGain(); o.frequency.value=f||880; g.gain.value=0.15; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+(d||0.1)); }catch(e){} }
+function soundOn(){ return ctx.LS.getItem('ta2-test-sound')!=='0'; }
+function beep(f,d){ if(!soundOn()) return; try{ if(!S.actx){ var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; S.actx=new AC(); } if(S.actx.state==='suspended'&&S.actx.resume) S.actx.resume(); var o=S.actx.createOscillator(), g=S.actx.createGain(); o.frequency.value=f||880; g.gain.value=0.15; o.connect(g); g.connect(S.actx.destination); o.start(); o.stop(S.actx.currentTime+(d||0.1)); }catch(e){} }
 function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms||60); }catch(e){} }
 function setTxt(id,v){ var el=document.getElementById(id); if(el&&el.textContent!==v) el.textContent=v; }
 function fmtClock(ms){ var sec=Math.max(0,Math.ceil(ms/1000)); return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'); }
-function clearT(){ if(tRun.timer){ clearInterval(tRun.timer); tRun.timer=null; } }
-function isLiveTestPhase(){ return ['ready','run','ols10','olsmax'].indexOf(tRun.phase)>-1||tRun.phase==='olsask'; }
+function clearT(){ if(S.tRun.timer){ clearInterval(S.tRun.timer); S.tRun.timer=null; } }
+function isLiveTestPhase(){ return ['ready','run','ols10','olsmax'].indexOf(S.tRun.phase)>-1||S.tRun.phase==='olsask'; }
 function latestEntry(tid){ var es=testEntries(tid); return es.length?es[es.length-1]:null; }
-function initTest(id){ clearT(); var keepSeq=tRun.seq; tRun={id:id,phase:'brief',variant:null,leg:LS.getItem('ta2-ols-leg')||null,timer:null,err:'',count:null,value:null,olsTries:0,olsPass:null,seq:keepSeq,saved:null};
- var last=latestEntry(id); if(last&&last.variant&&last.variant!=='legacy') tRun.variant=last.variant; }
+function initTest(id){ clearT(); var keepSeq=S.tRun.seq; S.tRun={id:id,phase:'brief',variant:null,leg:ctx.LS.getItem('ta2-ols-leg')||null,timer:null,err:'',count:null,value:null,olsTries:0,olsPass:null,seq:keepSeq,saved:null};
+ var last=latestEntry(id); if(last&&last.variant&&last.variant!=='legacy') S.tRun.variant=last.variant; }
 function keyTests(){
  var gs=goalPlates().slice(0,2).map(function(p){return p.name;}), qs={}, out={};
  gs.forEach(function(g){ (GOAL_FOCUS[g]||[]).forEach(function(q){ qs[q]=g; }); });
@@ -1295,9 +1283,7 @@ function applyBaselineStrength(s,p){
  return s;
 }
 var _buildStrength0=buildStrength;
-buildStrength=function(d,goal,mins,alt){ return applyBaselineStrength(_buildStrength0(d,goal,mins,alt),baselineProfile()); };
 var _buildCardio0=buildCardio;
-buildCardio=function(d,mins,hard){ var p=baselineProfile(); if(p.cardio&&!hard&&(!d||!(d.likes||[]).length)){ d=Object.assign({},d||{},{likes:[p.cardio==='run'?'Running':'Walking or hiking']}); } return _buildCardio0(d,mins,hard); };
 function baselineInsights(p){
  var out=[];
  if(p.push) out.push('Push-ups in your plan start as '+({full:'full push-ups',knee:'knee push-ups',incline:'incline push-ups, hands on a counter or bench'})[p.push.level]+', '+p.push.reps+' reps a set.');
@@ -1321,53 +1307,53 @@ function fmtResult(tid,e){
 }
 function durFor(t,phase){ if(phase==='ols10') return 10; if(phase==='olsmax') return 60; if(t.guided==='paced') return t.dur; if(t.guided==='timer') return t.dur; if(t.guided==='count60') return 60; return 0; }
 function tBegin(phase,ready){
- var t=testById(tRun.id); if(!t) return;
- tRun.phase=phase; var now=Date.now(); tRun.readyUntil=now+ready*1000; tRun.startedAt=tRun.readyUntil; tRun.dur=durFor(t,phase)*1000;
- tRun.lastBeat=-1; tRun.lastSec=-1; tRun.lastMin=0; tRun.started=false; clearT(); tRun.timer=setInterval(tTick,100); requestWake(); render();
+ var t=testById(S.tRun.id); if(!t) return;
+ S.tRun.phase=phase; var now=Date.now(); S.tRun.readyUntil=now+ready*1000; S.tRun.startedAt=S.tRun.readyUntil; S.tRun.dur=durFor(t,phase)*1000;
+ S.tRun.lastBeat=-1; S.tRun.lastSec=-1; S.tRun.lastMin=0; S.tRun.started=false; clearT(); S.tRun.timer=setInterval(tTick,100); requestWake(); render();
 }
 function tStart(){
- var t=testById(tRun.id); if(!t) return;
- if(t.variants&&!tRun.variant){ tRun.err='Choose a version first.'; render(); return; }
- if(t.guided==='ols'&&!tRun.leg){ tRun.err='Choose a leg first.'; render(); return; }
- if(!LS.getItem('ta2-test-safety')){ tSafetyOpen=true; tSafetyThen='start'; render(); return; }
- beep(1,0.001); tRun.err=''; tRun.count=null; tRun.value=null;
- if(t.guided==='ols'){ tRun.olsTries=0; tRun.olsPass=null; LS.setItem('ta2-ols-leg',tRun.leg); tBegin('ols10',3); }
+ var t=testById(S.tRun.id); if(!t) return;
+ if(t.variants&&!S.tRun.variant){ S.tRun.err='Choose a version first.'; render(); return; }
+ if(t.guided==='ols'&&!S.tRun.leg){ S.tRun.err='Choose a leg first.'; render(); return; }
+ if(!ctx.LS.getItem('ta2-test-safety')){ S.tSafetyOpen=true; S.tSafetyThen='start'; render(); return; }
+ beep(1,0.001); S.tRun.err=''; S.tRun.count=null; S.tRun.value=null;
+ if(t.guided==='ols'){ S.tRun.olsTries=0; S.tRun.olsPass=null; ctx.LS.setItem('ta2-ols-leg',S.tRun.leg); tBegin('ols10',3); }
  else tBegin('run',t.guided==='paced'?5:3);
 }
-function tFinish(count){ clearT(); releaseWake(); beep(990,0.4); buzz(300); tRun.count=count; tRun.phase='enter'; render(); }
+function tFinish(count){ clearT(); releaseWake(); beep(990,0.4); buzz(300); S.tRun.count=count; S.tRun.phase='enter'; render(); }
 function tTick(){
- var t=testById(tRun.id); if(!t||current.view!=='test'){ clearT(); return; }
+ var t=testById(S.tRun.id); if(!t||S.current.view!=='test'){ clearT(); return; }
  var now=Date.now();
- if(now<tRun.readyUntil){ var r=Math.ceil((tRun.readyUntil-now)/1000); setTxt('t-clock',String(r)); setTxt('t-cue','Get ready'); if(r!==tRun.lastSec){ tRun.lastSec=r; beep(440,0.08); } return; }
- var el=now-tRun.startedAt, left=Math.max(0,tRun.dur-el);
- if(!tRun.started){ tRun.started=true; tRun.lastSec=-1; beep(990,0.25); buzz(150); setTxt('t-cue',(tRun.phase==='ols10'||tRun.phase==='olsmax')?'Hold':'Go'); var sb=document.getElementById('t-stop'); if(sb) sb.hidden=false; }
- if(tRun.phase==='olsmax'){ setTxt('t-clock',(Math.floor(el/100)/10).toFixed(1)); if(el>=60000){ tFinishOls(60); } return; }
- if(t.guided==='paced'&&tRun.phase==='run'){
-  var beat=Math.floor(el/750); if(beat!==tRun.lastBeat){ tRun.lastBeat=beat; var down=beat%2===0; setTxt('t-cue',down?'Down':'Up'); beep(down?520:780,0.07); buzz(40); }
+ if(now<S.tRun.readyUntil){ var r=Math.ceil((S.tRun.readyUntil-now)/1000); setTxt('t-clock',String(r)); setTxt('t-cue','Get ready'); if(r!==S.tRun.lastSec){ S.tRun.lastSec=r; beep(440,0.08); } return; }
+ var el=now-S.tRun.startedAt, left=Math.max(0,S.tRun.dur-el);
+ if(!S.tRun.started){ S.tRun.started=true; S.tRun.lastSec=-1; beep(990,0.25); buzz(150); setTxt('t-cue',(S.tRun.phase==='ols10'||S.tRun.phase==='olsmax')?'Hold':'Go'); var sb=document.getElementById('t-stop'); if(sb) sb.hidden=false; }
+ if(S.tRun.phase==='olsmax'){ setTxt('t-clock',(Math.floor(el/100)/10).toFixed(1)); if(el>=60000){ tFinishOls(60); } return; }
+ if(t.guided==='paced'&&S.tRun.phase==='run'){
+  var beat=Math.floor(el/750); if(beat!==S.tRun.lastBeat){ S.tRun.lastBeat=beat; var down=beat%2===0; setTxt('t-cue',down?'Down':'Up'); beep(down?520:780,0.07); buzz(40); }
   var reps=Math.min(t.cap,Math.floor(el/1500)); setTxt('t-count',String(reps));
   setTxt('t-clock',fmtClock(left));
   if(reps>=t.cap||left<=0){ tFinish(reps); }
   return;
  }
  setTxt('t-clock',fmtClock(left));
- if(t.id==='walk12'){ var m=Math.floor(el/60000); if(m>tRun.lastMin&&left>0){ tRun.lastMin=m; beep(880,0.2); buzz(200); setTxt('t-cue',(12-m)+' minute'+(12-m===1?'':'s')+' left'); } }
- if(left<=10000&&left>0){ var s10=Math.ceil(left/1000); if(s10!==tRun.lastSec){ tRun.lastSec=s10; beep(660,0.05); } }
+ if(t.id==='walk12'){ var m=Math.floor(el/60000); if(m>S.tRun.lastMin&&left>0){ S.tRun.lastMin=m; beep(880,0.2); buzz(200); setTxt('t-cue',(12-m)+' minute'+(12-m===1?'':'s')+' left'); } }
+ if(left<=10000&&left>0){ var s10=Math.ceil(left/1000); if(s10!==S.tRun.lastSec){ S.tRun.lastSec=s10; beep(660,0.05); } }
  if(left<=0){
-  if(tRun.phase==='ols10'){ clearT(); beep(990,0.3); buzz(300); tRun.phase='olsask'; render(); return; }
+  if(S.tRun.phase==='ols10'){ clearT(); beep(990,0.3); buzz(300); S.tRun.phase='olsask'; render(); return; }
   tFinish(null);
  }
 }
-function tFinishOls(sec){ clearT(); releaseWake(); beep(990,0.3); buzz(200); tRun.value=Math.round(sec*10)/10; tRun.phase='enter'; render(); }
+function tFinishOls(sec){ clearT(); releaseWake(); beep(990,0.3); buzz(200); S.tRun.value=Math.round(sec*10)/10; S.tRun.phase='enter'; render(); }
 function testLinksHTML(t){ return (t.see||[]).map(function(l){ return '<p style="margin:6px 0 0"><a class="ta-btn ta-btn--text" style="padding:0" href="'+esc(l[1])+'" target="_blank" rel="noopener noreferrer">'+esc(l[0])+' \u2197</a></p>'; }).join(''); }
-function tBackNav(){ return tRun.seq?'baseline':'progress'; }
+function tBackNav(){ return S.tRun.seq?'baseline':'progress'; }
 function testBriefHTML(t){
  var last=latestEntry(t.id), key=keyTests()[t.id];
  var chips='';
- if(t.variants) chips+='<div class="ta-label" style="margin:18px 0 8px">Version</div><div class="ta-lenses" style="flex-wrap:wrap">'+t.variants.map(function(v){return '<button class="ta-lens" data-act="t-variant" data-v="'+v[0]+'" aria-pressed="'+(tRun.variant===v[0])+'">'+esc(v[1])+'</button>';}).join('')+'</div>'+(last&&last.variant&&last.variant!=='legacy'&&tRun.variant&&tRun.variant!==last.variant?'<p class="ta-muted ta-body-sm" style="margin:8px 0 0">Last time you did '+esc(variantLabel(t,last.variant).toLowerCase())+'. A different version is tracked separately.</p>':'');
- if(t.guided==='ols') chips+='<div class="ta-label" style="margin:18px 0 8px">Standing leg</div><div class="ta-lenses">'+[['left','Left'],['right','Right']].map(function(v){return '<button class="ta-lens" data-act="t-leg" data-v="'+v[0]+'" aria-pressed="'+(tRun.leg===v[0])+'">'+v[1]+'</button>';}).join('')+'</div>';
+ if(t.variants) chips+='<div class="ta-label" style="margin:18px 0 8px">Version</div><div class="ta-lenses" style="flex-wrap:wrap">'+t.variants.map(function(v){return '<button class="ta-lens" data-act="t-variant" data-v="'+v[0]+'" aria-pressed="'+(S.tRun.variant===v[0])+'">'+esc(v[1])+'</button>';}).join('')+'</div>'+(last&&last.variant&&last.variant!=='legacy'&&S.tRun.variant&&S.tRun.variant!==last.variant?'<p class="ta-muted ta-body-sm" style="margin:8px 0 0">Last time you did '+esc(variantLabel(t,last.variant).toLowerCase())+'. A different version is tracked separately.</p>':'');
+ if(t.guided==='ols') chips+='<div class="ta-label" style="margin:18px 0 8px">Standing leg</div><div class="ta-lenses">'+[['left','Left'],['right','Right']].map(function(v){return '<button class="ta-lens" data-act="t-leg" data-v="'+v[0]+'" aria-pressed="'+(S.tRun.leg===v[0])+'">'+v[1]+'</button>';}).join('')+'</div>';
  var form='';
  if(t.guided==='whtr'){
-  var u=unitPref()==='kg'?'cm':'in', h=LS.getItem('ta2-height-'+u)||'';
+  var u=unitPref()==='kg'?'cm':'in', h=ctx.LS.getItem('ta2-height-'+u)||'';
   form='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px"><label class="ta-body-sm ta-muted">Waist ('+u+')<input id="t-waist" class="ta-in" inputmode="decimal"></label><label class="ta-body-sm ta-muted">Height ('+u+')<input id="t-height" class="ta-in" inputmode="decimal" value="'+esc(h)+'"></label></div>';
  }
  return '<div class="ta-entry" style="max-width:640px"><button class="ta-btn ta-btn--text" style="padding:0" data-nav="'+tBackNav()+'">Back</button>'+
@@ -1380,16 +1366,16 @@ function testBriefHTML(t){
   testLinksHTML(t)+form+
   '<p class="ta-muted ta-body-sm" style="margin:16px 0 0">Stop right away if you feel chest pain, dizziness, faintness, or unusual shortness of breath. <button class="ta-btn ta-btn--text" style="padding:0;min-height:0" data-act="t-safety">Safety notes</button></p>'+
   (t.guided!=='whtr'?'<div class="ta-lenses" style="margin-top:14px"><button class="ta-lens" data-act="t-sound" aria-pressed="'+soundOn()+'">Sound cues</button></div>':'')+
-  (tRun.err?'<p class="ta-body-sm" role="alert" style="margin:14px 0 0;color:var(--danger)">'+esc(tRun.err)+'</p>':'')+
+  (S.tRun.err?'<p class="ta-body-sm" role="alert" style="margin:14px 0 0;color:var(--danger)">'+esc(S.tRun.err)+'</p>':'')+
   '<div style="margin-top:20px"><button class="ta-btn ta-btn--commit ta-btn--block" data-act="'+(t.guided==='whtr'?'t-savewhtr':'t-start')+'">'+(t.guided==='whtr'?'Save':'Start')+'</button></div>'+
   (t.guided!=='whtr'?'<p style="margin:10px 0 0;text-align:center"><button class="ta-btn ta-btn--text" data-act="mt-add" data-test="'+t.id+'">Already did it? Enter a result</button></p>':'')+
   '</div>';
 }
 function testLiveHTML(t){
- var ph=tRun.phase, gym='min-height:100vh;padding:24px 18px;display:flex;flex-direction:column;gap:12px';
- var title='<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:var(--gym-muted);font-size:14px">'+esc(t.name)+(tRun.variant?' \u00b7 '+esc(variantLabel(t,tRun.variant)):'')+(tRun.leg&&t.guided==='ols'?' \u00b7 '+esc(tRun.leg)+' leg':'')+'</span><button class="ta-btn ta-btn--text" style="color:var(--gym-muted);padding:0;min-height:44px" data-act="t-cancel">Cancel</button></div>';
+ var ph=S.tRun.phase, gym='min-height:100vh;padding:24px 18px;display:flex;flex-direction:column;gap:12px';
+ var title='<div style="display:flex;justify-content:space-between;align-items:center"><span style="color:var(--gym-muted);font-size:14px">'+esc(t.name)+(S.tRun.variant?' \u00b7 '+esc(variantLabel(t,S.tRun.variant)):'')+(S.tRun.leg&&t.guided==='ols'?' \u00b7 '+esc(S.tRun.leg)+' leg':'')+'</span><button class="ta-btn ta-btn--text" style="color:var(--gym-muted);padding:0;min-height:44px" data-act="t-cancel">Cancel</button></div>';
  if(ph==='olsask'){
-  var left=3-tRun.olsTries-1;
+  var left=3-S.tRun.olsTries-1;
   return '<div class="ta-gym" style="'+gym+'">'+title+'<h1 class="ta-display" style="font-size:28px;margin:24px 0 4px">Did you hold it for the full 10 seconds?</h1><p style="color:var(--gym-muted);font-size:15px;margin:0 0 16px">No touching down with the other foot, and no grabbing support.</p><div style="flex:1"></div>'+
    '<button class="ta-btn ta-btn--commit ta-btn--xl" data-act="t-olsyes">Yes, I held it</button>'+
    (left>0?'<button class="ta-btn ta-btn--xl" style="background:transparent;color:var(--gym-text);border-color:var(--gym-muted)" data-act="t-olsretry">No, try again ('+left+' '+(left===1?'try':'tries')+' left)</button>':'<button class="ta-btn ta-btn--xl" style="background:transparent;color:var(--gym-text);border-color:var(--gym-muted)" data-act="t-olsno">Not this time, go to part 2</button>')+'</div>';
@@ -1404,26 +1390,26 @@ function testLiveHTML(t){
   '<div id="t-clock" class="ta-data-hero" style="margin:12px 0" aria-live="off"></div>'+
   (paced?'<div style="color:var(--gym-muted);font-size:15px">Paced push-ups counted</div><div id="t-count" class="ta-display" style="font-size:40px">0</div>':'')+
   '<p style="color:var(--gym-muted);font-size:15px;margin:8px 0 0">'+esc(hint)+'</p><div style="flex:1"></div>'+
-  '<button id="t-stop" class="ta-btn ta-btn--commit ta-btn--xl" data-act="t-stop"'+(tRun.started?'':' hidden')+'>'+(holding?'Stop':(paced?'Stop, I am done':'Stop early'))+'</button></div>';
+  '<button id="t-stop" class="ta-btn ta-btn--commit ta-btn--xl" data-act="t-stop"'+(S.tRun.started?'':' hidden')+'>'+(holding?'Stop':(paced?'Stop, I am done':'Stop early'))+'</button></div>';
 }
 function testEnterHTML(t){
  var u=testUnit(t), val='', msg='';
- if(t.id==='pushups'){ val=tRun.count!=null?String(tRun.count):''; msg='The app counted '+(tRun.count||0)+' paced push-ups. If you stopped keeping pace earlier, lower the number to the last one you did in time with good form.'; }
+ if(t.id==='pushups'){ val=S.tRun.count!=null?String(S.tRun.count):''; msg='The app counted '+(S.tRun.count||0)+' paced push-ups. If you stopped keeping pace earlier, lower the number to the last one you did in time with good form.'; }
  else if(t.id==='sit-stand'){ msg='How many times did you stand all the way up?'; }
  else if(t.id==='walk12'){ msg='How far did you go in 12 minutes, in '+u+'?'; }
  else if(t.id==='rhr'){ msg='How many beats did you count in 60 seconds?'; }
- else if(t.id==='single-leg'){ val=tRun.value!=null?String(tRun.value):''; msg='You held part 2 for '+(tRun.value||0)+' seconds. Adjust it if you tapped Stop late.'; }
- var extra=t.id==='walk12'?'<label class="ta-body-sm ta-muted" style="display:block;margin-top:10px">Route or treadmill (so you can repeat it)<input id="t-route" class="ta-in" maxlength="60" value="'+esc(LS.getItem('ta2-walk-route')||'')+'" placeholder="For example, school track, 4 laps"></label>':'';
+ else if(t.id==='single-leg'){ val=S.tRun.value!=null?String(S.tRun.value):''; msg='You held part 2 for '+(S.tRun.value||0)+' seconds. Adjust it if you tapped Stop late.'; }
+ var extra=t.id==='walk12'?'<label class="ta-body-sm ta-muted" style="display:block;margin-top:10px">Route or treadmill (so you can repeat it)<input id="t-route" class="ta-in" maxlength="60" value="'+esc(ctx.LS.getItem('ta2-walk-route')||'')+'" placeholder="For example, school track, 4 laps"></label>':'';
  return '<div class="ta-entry" style="max-width:560px"><h1 class="ta-display" style="font-size:28px;margin:8px 0 6px">'+esc(t.name)+'</h1><p class="ta-body-sm" style="margin:0 0 14px">'+esc(msg)+'</p>'+
   '<label class="ta-body-sm ta-muted" style="display:block">Result'+(u&&u!=='ratio'?' ('+esc(u)+')':'')+'<input id="t-val" class="ta-in" style="height:52px;font-size:24px" inputmode="'+(t.id==='walk12'||t.id==='single-leg'?'decimal':'numeric')+'" value="'+esc(val)+'"></label>'+extra+
   '<label class="ta-body-sm ta-muted" style="display:block;margin-top:10px">Note (optional)<input id="t-note" class="ta-in" maxlength="80" placeholder="For example, tired after a poor night"></label>'+
-  (tRun.err?'<p class="ta-body-sm" role="alert" style="margin:12px 0 0;color:var(--danger)">'+esc(tRun.err)+'</p>':'')+
+  (S.tRun.err?'<p class="ta-body-sm" role="alert" style="margin:12px 0 0;color:var(--danger)">'+esc(S.tRun.err)+'</p>':'')+
   '<div style="display:flex;gap:8px;margin-top:18px"><button class="ta-btn ta-btn--quiet" data-act="t-discard">Discard</button><button class="ta-btn ta-btn--commit" style="flex:1" data-act="t-save">Save result</button></div></div>';
 }
 function prevEntry(tid,e){ var es=testEntries(tid).filter(function(x){return x.id!==e.id&&entryVariant(x)===entryVariant(e)&&x.unit===e.unit;}); return es.length?es[es.length-1]:null; }
 function nextBaselineTest(afterId){ var ids=BASE_ORDER.map(function(t){return t.id;}), i=ids.indexOf(afterId); return i>-1&&i<ids.length-1?testById(ids[i+1]):null; }
 function testDoneHTML(t){
- var e=tRun.saved, prev=e?prevEntry(t.id,e):null, hl=healthLine(t.id,e), ins=baselineInsights(baselineProfile()), next=tRun.seq?nextBaselineTest(t.id):null;
+ var e=S.tRun.saved, prev=e?prevEntry(t.id,e):null, hl=healthLine(t.id,e), ins=baselineInsights(baselineProfile()), next=S.tRun.seq?nextBaselineTest(t.id):null;
  var ch='';
  if(prev){ var d=Math.round((e.value-prev.value)*100)/100; ch='<p class="ta-body-sm" style="margin:8px 0 0">Last time ('+esc(pgDate(prev.date))+'): '+fmtNum(prev.value)+'. Change: '+(d===0?'no change':signedNum(d))+'.</p>'; }
  var affects={pushups:1,'sit-stand':1,'single-leg':1,walk12:1}[t.id];
@@ -1434,9 +1420,9 @@ function testDoneHTML(t){
   '<div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">'+(next?'<button class="ta-btn ta-btn--commit ta-btn--block" data-act="t-next" data-id="'+next.id+'">Next: '+esc(next.name)+(next.opt?' (optional)':'')+'</button><button class="ta-btn ta-btn--text ta-btn--block" data-nav="baseline">Finish for now</button>':'<button class="ta-btn ta-btn--commit ta-btn--block" data-nav="'+tBackNav()+'">Done</button>')+'</div></div>';
 }
 function testViewHTML(){
- var t=testById(tRun.id);
+ var t=testById(S.tRun.id);
  if(!t||!t.guided) return {full:false,html:'<div class="ta-entry"><h1 class="ta-display" style="font-size:28px">Test not found</h1><p><button class="ta-btn" data-nav="baseline">Back to your baseline</button></p></div>'};
- var ph=tRun.phase;
+ var ph=S.tRun.phase;
  if(ph==='brief') return {full:false,html:testBriefHTML(t)};
  if(ph==='enter') return {full:false,html:testEnterHTML(t)};
  if(ph==='done') return {full:false,html:testDoneHTML(t)};
@@ -1495,7 +1481,7 @@ function gymSession(){
  var s=pp.sessions[gym.sid]; if(!s) return null;
  return gym.light?lighten(s):s;
 }
-function unitPref(){ return LS.getItem('ta2-units')==='kg'?'kg':'lb'; }
+function unitPref(){ return ctx.LS.getItem('ta2-units')==='kg'?'kg':'lb'; }
 function setKind(it){ return /\d+\s*(min|sec|s)\b/i.test(it.reps||'')?'time':'reps'; }
 function repsTarget(it){ var m=/(\d+)/.exec(it.reps||''); return m?+m[1]:''; }
 function itemKey(it){ return it.ex?('ex:'+it.ex):('nm:'+String(it.name||'').trim().toLowerCase()); }
@@ -1557,12 +1543,11 @@ function gymHTML(){
   '</div>';
 }
 var GYM_KEY='ta2-gym-state';
-var wakeSentinel=null;
-function requestWake(){ try{ if(navigator.wakeLock&&navigator.wakeLock.request){ navigator.wakeLock.request('screen').then(function(x){ wakeSentinel=x; }).catch(function(){}); } }catch(e){} }
-function releaseWake(){ try{ if(wakeSentinel){ wakeSentinel.release(); wakeSentinel=null; } }catch(e){} }
+function requestWake(){ try{ if(navigator.wakeLock&&navigator.wakeLock.request){ navigator.wakeLock.request('screen').then(function(x){ S.wakeSentinel=x; }).catch(function(){}); } }catch(e){} }
+function releaseWake(){ try{ if(S.wakeSentinel){ S.wakeSentinel.release(); S.wakeSentinel=null; } }catch(e){} }
 function saveGym(){
- if(!gym.sid){ LS.removeItem(GYM_KEY); return; }
- LS.setItem(GYM_KEY,JSON.stringify({sid:gym.sid,dayIdx:gym.dayIdx,light:gym.light,i:gym.i,setNo:gym.setNo,resting:gym.resting,restEndsAt:gym.restEndsAt,startedAt:gym.startedAt,done:gym.done,load:gym.load,reps:gym.reps,allDone:gym.allDone,savedAt:Date.now()}));
+ if(!gym.sid){ ctx.LS.removeItem(GYM_KEY); return; }
+ ctx.LS.setItem(GYM_KEY,JSON.stringify({sid:gym.sid,dayIdx:gym.dayIdx,light:gym.light,i:gym.i,setNo:gym.setNo,resting:gym.resting,restEndsAt:gym.restEndsAt,startedAt:gym.startedAt,done:gym.done,load:gym.load,reps:gym.reps,allDone:gym.allDone,savedAt:Date.now()}));
 }
 /* Timers are computed from timestamps, so a locked phone or a backgrounded tab cannot freeze them. */
 function gymSync(){
@@ -1592,27 +1577,26 @@ function stopGymTimers(){
  releaseWake();
 }
 function endGym(){ stopGymTimers(); gym.sid=null; gym.leaving=false; gym.resting=false; gym.allDone=false; gym.done=[]; gym.load=''; gym.reps=''; saveGym(); location.hash='today'; }
-var loggedSets=0;
 function finishGym(){
- loggedSets=0; gymSync();
+ S.loggedSets=0; gymSync();
  var pp=loadPractice();
  if(pp){
   var sn=pp.sessions[gym.sid];
   pp.log.unshift({sessionId:gym.sid,dayIdx:gym.dayIdx,date:new Date().toISOString(),week:weekNumber(pp),block:pp.block||1,name:sn?sn.name:'Session',dur:gym.elapsed,sets:gym.done.slice()});
-  loggedSets=gym.done.length;
+  S.loggedSets=gym.done.length;
   if(isRot(pp)){ var ri=rotIds(pp), ix=ri.indexOf(gym.sid); if(ix>-1) pp.cursor=(ix+1)%ri.length; }
   savePractice(pp);
  }
  endGym();
- if(loggedSets>0) location.hash='summary';
+ if(S.loggedSets>0) location.hash='summary';
 }
 /* A session in progress survives a reload, a phone lock, or a closed tab for up to 8 hours. */
 function restoreGym(){
- var raw=LS.getItem(GYM_KEY); if(!raw) return;
+ var raw=ctx.LS.getItem(GYM_KEY); if(!raw) return;
  try{
   var g=JSON.parse(raw), pp=loadPractice();
   var fresh=g&&g.savedAt&&(Date.now()-g.savedAt)<8*3600*1000;
-  if(!g||!g.sid||!fresh||!pp||!pp.sessions||!pp.sessions[g.sid]){ LS.removeItem(GYM_KEY); return; }
+  if(!g||!g.sid||!fresh||!pp||!pp.sessions||!pp.sessions[g.sid]){ ctx.LS.removeItem(GYM_KEY); return; }
   gym.sid=g.sid; gym.dayIdx=+g.dayIdx; gym.light=!!g.light; gym.i=+g.i||0; gym.setNo=+g.setNo||1;
   gym.startedAt=+g.startedAt||Date.now(); gym.resting=!!g.resting; gym.restEndsAt=+g.restEndsAt||0; gym.editing=false; gym.leaving=false;
   gym.done=Array.isArray(g.done)?g.done:[]; gym.load=g.load==null?'':String(g.load); gym.reps=g.reps==null?'':String(g.reps); gym.allDone=!!g.allDone&&gym.done.length>0;
@@ -1620,32 +1604,31 @@ function restoreGym(){
   if(gym.resting){ gym.timer=setInterval(gymTick,1000); }
   startGymTimers();
   if(location.hash.indexOf('#plate:')!==0) location.hash='gym:'+gym.sid;
- }catch(e){ LS.removeItem(GYM_KEY); gym.sid=null; }
+ }catch(e){ ctx.LS.removeItem(GYM_KEY); gym.sid=null; }
 }
 
 /* ===== Backup and restore ===== */
 var BACKUP_KEYS=['ta2-draft-plan','ta2-committed','ta2-last-visit','ta2-lens-chosen','ta2-plan-prefs','ta2-practice-plan','ta2-start-choice','ta2-theme','ta2-dismissed','ta2-previous-week','ta2-units','ta2-tests','ta2-height-in','ta2-height-cm','ta2-ols-leg','ta2-walk-route','ta2-test-sound','ta2-test-safety','ta2-baseline-dismissed'];
 var LASTBACKUP_KEY='ta2-last-backup';
-var dataOpen=false, restoreArmed=false;
 function exportPayload(){
- return exportBackup(store.db,{now:new Date().toISOString(),theme:LS.getItem('ta2-theme')});
+ return exportBackup(ctx.store.db,{now:new Date().toISOString(),theme:ctx.LS.getItem('ta2-theme')});
 }
 function parseBackup(text){
- return readBackup(text,{now:function(){return new Date().toISOString();},newId:newId,exerciseIndex:deps.exerciseIndex,isGoalPlate:deps.isGoalPlate});
+ return readBackup(text,{now:function(){return new Date().toISOString();},newId:newId,exerciseIndex:ctx.deps.exerciseIndex,isGoalPlate:ctx.deps.isGoalPlate});
 }
 function applyBackup(b){
- store.setDb(b.db,{persist:true}); LS.invalidate();
- if(b.theme) LS.setItem('ta2-theme',b.theme);
+ ctx.store.setDb(b.db,{persist:true}); ctx.LS.invalidate();
+ if(b.theme) ctx.LS.setItem('ta2-theme',b.theme);
  stopGymTimers(); gym.sid=null; gym.leaving=false; gym.resting=false;
- PLAN=loadPlan(); sessionBackCached=null; startMode=null;
- try{ var t=LS.getItem('ta2-theme'); if(t) document.documentElement.setAttribute('data-theme',t); }catch(e){}
+ S.PLAN=loadPlan(); S.sessionBackCached=null; S.startMode=null;
+ try{ var t=ctx.LS.getItem('ta2-theme'); if(t) document.documentElement.setAttribute('data-theme',t); }catch(e){}
 }
 function fmtBackup(){
- var v=LS.getItem(LASTBACKUP_KEY); if(!v) return 'You have not backed up yet.';
+ var v=ctx.LS.getItem(LASTBACKUP_KEY); if(!v) return 'You have not backed up yet.';
  var d=new Date(+v); return 'Last backup: '+d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'.';
 }
 function savedLineText(){
- var st=store.status();
+ var st=ctx.store.status();
  if(st.kind==='memory') return 'Not saved on this device. ';
  if(st.error) return 'Could not save just now. Your changes are kept while this page is open. ';
  var when=st.lastSavedAt?' Last saved '+new Date(st.lastSavedAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+'.':'';
@@ -1678,10 +1661,10 @@ function backupStatus(msg,bad){ var el=document.getElementById('backup-status');
    ========================================================================= */
 var PREFS_KEY='ta2-plan-prefs';
 var STARTCHOICE_KEY='ta2-start-choice';
-function loadPrefs(){ try{ var s=LS.getItem(PREFS_KEY); return s?JSON.parse(s):{days:3,minutes:40}; }catch(e){ return {days:3,minutes:40}; } }
-function savePrefs(p){ try{ LS.setItem(PREFS_KEY,JSON.stringify(p)); }catch(e){} }
-function hasStartChoice(){ try{ return !!LS.getItem(STARTCHOICE_KEY); }catch(e){ return false; } }
-function markStartChoice(){ try{ LS.setItem(STARTCHOICE_KEY,'1'); }catch(e){} }
+function loadPrefs(){ try{ var s=ctx.LS.getItem(PREFS_KEY); return s?JSON.parse(s):{days:3,minutes:40}; }catch(e){ return {days:3,minutes:40}; } }
+function savePrefs(p){ try{ ctx.LS.setItem(PREFS_KEY,JSON.stringify(p)); }catch(e){} }
+function hasStartChoice(){ try{ return !!ctx.LS.getItem(STARTCHOICE_KEY); }catch(e){ return false; } }
+function markStartChoice(){ try{ ctx.LS.setItem(STARTCHOICE_KEY,'1'); }catch(e){} }
 
 var GOAL_HINTS=[
  [/lose weight|weight loss|lean out|drop (some )?(weight|pounds|fat)|cut fat|slim down|get leaner/i,'Weight management'],
@@ -1742,18 +1725,18 @@ function parseFreeText(raw){
 
 /* ===== Applying parsed or answered signals to the draft plan ===== */
 function addPlatesByName(names){
- names.forEach(function(n){ var p=byName[n]; if(p && PLAN.indexOf(p.no)<0) PLAN.push(p.no); });
- savePlan(PLAN);
+ names.forEach(function(n){ var p=byName[n]; if(p && S.PLAN.indexOf(p.no)<0) S.PLAN.push(p.no); });
+ savePlan(S.PLAN);
 }
 function applyIntake(result){
- var added=[]; lastIntakeSkipped=0;
+ var added=[]; S.lastIntakeSkipped=0;
  if(result.ranked){
   setGoalRanking(result.goals||[]);
   (result.goals||[]).forEach(function(n){ if(byName[n]) added.push(n); });
-  PLAN=PLAN.filter(function(no){ var p=byNo[no]; return !(p&&p.group==='how'&&p.cat==='modality'); }); savePlan(PLAN);
+  S.PLAN=S.PLAN.filter(function(no){ var p=byNo[no]; return !(p&&p.group==='how'&&p.cat==='modality'); }); savePlan(S.PLAN);
  } else {
   var cur=goalPlates().length;
-  (result.goals||[]).forEach(function(n){ var p=byName[n]; if(!p) return; var already=PLAN.indexOf(p.no)>-1; if(already||cur<5){ added.push(n); if(!already) cur++; } else lastIntakeSkipped++; });
+  (result.goals||[]).forEach(function(n){ var p=byName[n]; if(!p) return; var already=S.PLAN.indexOf(p.no)>-1; if(already||cur<5){ added.push(n); if(!already) cur++; } else S.lastIntakeSkipped++; });
  }
  (result.equip||[]).forEach(function(n){ if(byName[n]) added.push(n); });
  if(result.intensity && byName[result.intensity]) added.push(result.intensity);
@@ -1766,9 +1749,7 @@ function applyIntake(result){
  return added;
 }
 
-/* ===== Screens ===== */
-var startMode=null; /* null | 'describe' | 'questions' */
-var qState={goals:[],days:3,minutes:40,equip:[]};
+/* ===== Screens ===== */ /* null | 'describe' | 'questions' */
 function startOptionsHTML(){
  var card='cursor:pointer;text-align:left;width:100%;display:block;font:inherit;color:inherit';
  return '<button class="ta-panel" style="margin-bottom:14px;'+card+'" data-act="start-describe"><span class="ta-display" style="display:block;font-size:19px">Describe what you want</span><span class="ta-muted ta-body-sm" style="display:block;margin:6px 0 0">Write a sentence or two. We will pick a starting set of plates for you.</span></button>'+
@@ -1776,13 +1757,13 @@ function startOptionsHTML(){
   '<button class="ta-panel" style="'+card+'" data-act="start-blank"><span class="ta-display" style="display:block;font-size:19px">Start from scratch</span><span class="ta-muted ta-body-sm" style="display:block;margin:6px 0 0">Start with a blank week and build it session by session.</span></button>';
 }
 function startChoiceHTML(){
- if(startMode==='describe') return describeHTML();
- if(startMode==='questions') return questionsHTML();
+ if(S.startMode==='describe') return describeHTML();
+ if(S.startMode==='questions') return questionsHTML();
  return '<div class="ta-entry" style="max-width:560px">'+
   '<h1 class="ta-display" style="font-size:32px;margin:0 0 10px">What do you want from training?</h1>'+
-  '<p class="ta-muted ta-body-sm" style="margin:0 0 24px">'+(PLAN.length?'Anything you pick here is added to the '+PLAN.length+' plate'+(PLAN.length===1?'':'s')+' already in your draft.':'Pick whichever gets you moving fastest. Nothing here is final, you can change everything by hand afterward.')+'</p>'+
+  '<p class="ta-muted ta-body-sm" style="margin:0 0 24px">'+(S.PLAN.length?'Anything you pick here is added to the '+S.PLAN.length+' plate'+(S.PLAN.length===1?'':'s')+' already in your draft.':'Pick whichever gets you moving fastest. Nothing here is final, you can change everything by hand afterward.')+'</p>'+
   startOptionsHTML()+
-  (PLAN.length?'<p style="margin:20px 0 0"><button class="ta-btn ta-btn--text" data-nav="plan">Back to your plan</button></p>':'')+
+  (S.PLAN.length?'<p style="margin:20px 0 0"><button class="ta-btn ta-btn--text" data-nav="plan">Back to your plan</button></p>':'')+
   '</div>';
 }
 function describeHTML(){
@@ -1806,44 +1787,43 @@ function rankRowsHTML(names){
 function questionsHTML(){
  var goalPl=PLATES.filter(function(p){return p.group==='why';});
  var equipPlates=PLATES.filter(function(p){return p.group==='how' && p.cat==='modality';});
- if((qState.step||1)===1){
+ if((S.qState.step||1)===1){
   return '<div class="ta-entry" style="max-width:560px">'+
    '<h1 class="ta-display" style="font-size:28px;margin:0 0 4px">What matters most right now?</h1>'+
    '<p class="ta-muted ta-body-sm" style="margin:0 0 18px">Pick up to five, then put them in order. Your first goal shapes most of your plan. The rest add flavor.</p>'+
-   (qState.goals.length?'<div class="ta-label" style="margin-bottom:8px">Your ranking</div>'+rankRowsHTML(qState.goals)+'<div style="height:10px"></div>':'<p class="ta-body-sm" style="margin:0 0 14px">No goals chosen yet. You can skip this, and the plan will aim at general fitness.</p>')+
-   '<div class="ta-label" style="margin-bottom:8px">'+(qState.goals.length?'Add or remove goals':'Choose goals')+' <span class="ta-muted">('+qState.goals.length+' of 5)</span></div>'+
-   '<div class="ta-lenses" style="flex-wrap:wrap;margin-bottom:24px">'+goalPl.map(function(p){var i=qState.goals.indexOf(p.name); return '<button class="ta-lens" data-q-goal="'+esc(p.name)+'" aria-pressed="'+(i>-1)+'">'+(i>-1?(i+1)+'. ':'')+esc(p.name)+'</button>';}).join('')+'</div>'+
+   (S.qState.goals.length?'<div class="ta-label" style="margin-bottom:8px">Your ranking</div>'+rankRowsHTML(S.qState.goals)+'<div style="height:10px"></div>':'<p class="ta-body-sm" style="margin:0 0 14px">No goals chosen yet. You can skip this, and the plan will aim at general fitness.</p>')+
+   '<div class="ta-label" style="margin-bottom:8px">'+(S.qState.goals.length?'Add or remove goals':'Choose goals')+' <span class="ta-muted">('+S.qState.goals.length+' of 5)</span></div>'+
+   '<div class="ta-lenses" style="flex-wrap:wrap;margin-bottom:24px">'+goalPl.map(function(p){var i=S.qState.goals.indexOf(p.name); return '<button class="ta-lens" data-q-goal="'+esc(p.name)+'" aria-pressed="'+(i>-1)+'">'+(i>-1?(i+1)+'. ':'')+esc(p.name)+'</button>';}).join('')+'</div>'+
    '<div style="display:flex;gap:10px"><button class="ta-btn ta-btn--quiet" data-act="start-back">Back</button><button class="ta-btn ta-btn--commit" style="flex:1" data-act="q-next">Next: time and equipment</button></div>'+
    '</div>';
  }
  return '<div class="ta-entry" style="max-width:560px">'+
   '<h1 class="ta-display" style="font-size:28px;margin:0 0 4px">Time and equipment</h1>'+
   '<p class="ta-muted ta-body-sm" style="margin:0 0 20px">How often you can train, how long, and what you have.</p>'+
-  '<div style="margin-bottom:16px"><div class="ta-label" style="margin-bottom:8px">Days a week</div><div class="ta-lenses">'+[1,2,3,4,5,6].map(function(n){return '<button class="ta-lens" data-q-days="'+n+'" aria-pressed="'+(qState.days===n)+'">'+n+'</button>';}).join('')+'</div></div>'+
-  '<div style="margin-bottom:16px"><div class="ta-label" style="margin-bottom:8px">Minutes a session</div><div class="ta-lenses">'+[15,30,45,60,90].map(function(n){return '<button class="ta-lens" data-q-min="'+n+'" aria-pressed="'+(qState.minutes===n)+'">'+n+'</button>';}).join('')+'</div></div>'+
-  '<div style="margin-bottom:8px"><div class="ta-label" style="margin-bottom:8px">Equipment</div><div class="ta-lenses" style="flex-wrap:wrap">'+equipPlates.map(function(p){return '<button class="ta-lens" data-q-equip="'+esc(p.name)+'" aria-pressed="'+(qState.equip.indexOf(p.name)>-1)+'">'+esc(p.name)+'</button>';}).join('')+'</div></div>'+
-  starterPreviewHTML(qState.goals,qState.days,qState.minutes,'Updates as you change your answers.')+
+  '<div style="margin-bottom:16px"><div class="ta-label" style="margin-bottom:8px">Days a week</div><div class="ta-lenses">'+[1,2,3,4,5,6].map(function(n){return '<button class="ta-lens" data-q-days="'+n+'" aria-pressed="'+(S.qState.days===n)+'">'+n+'</button>';}).join('')+'</div></div>'+
+  '<div style="margin-bottom:16px"><div class="ta-label" style="margin-bottom:8px">Minutes a session</div><div class="ta-lenses">'+[15,30,45,60,90].map(function(n){return '<button class="ta-lens" data-q-min="'+n+'" aria-pressed="'+(S.qState.minutes===n)+'">'+n+'</button>';}).join('')+'</div></div>'+
+  '<div style="margin-bottom:8px"><div class="ta-label" style="margin-bottom:8px">Equipment</div><div class="ta-lenses" style="flex-wrap:wrap">'+equipPlates.map(function(p){return '<button class="ta-lens" data-q-equip="'+esc(p.name)+'" aria-pressed="'+(S.qState.equip.indexOf(p.name)>-1)+'">'+esc(p.name)+'</button>';}).join('')+'</div></div>'+
+  starterPreviewHTML(S.qState.goals,S.qState.days,S.qState.minutes,'Updates as you change your answers.')+
   '<div style="display:flex;gap:10px;margin-top:24px"><button class="ta-btn ta-btn--quiet" data-act="q-back">Back</button><button class="ta-btn ta-btn--commit" style="flex:1" data-act="questions-go">Show my starting plan</button></div>'+
   '</div>';
 }
 function headerHTML(){
  return '<header class="ta-header ta-desktop-only"><span class="ta-display" style="font-size:20px">Training Atlas</span>'+
-  '<nav><a data-nav="atlas" aria-current="'+(current.view==='atlas'?'page':'false')+'">Atlas</a>'+
-  '<a data-nav="plan" aria-current="'+((current.view==='plan'||current.view==='week'||current.view==='review')?'page':'false')+'">Plan</a>'+
-  '<a data-nav="today" aria-current="'+((current.view==='today'||current.view==='summary'||current.view==='progress'||current.view==='baseline'||current.view==='test')?'page':'false')+'">Today</a></nav>'+
+  '<nav><a data-nav="atlas" aria-current="'+(S.current.view==='atlas'?'page':'false')+'">Atlas</a>'+
+  '<a data-nav="plan" aria-current="'+((S.current.view==='plan'||S.current.view==='week'||S.current.view==='review')?'page':'false')+'">Plan</a>'+
+  '<a data-nav="today" aria-current="'+((S.current.view==='today'||S.current.view==='summary'||S.current.view==='progress'||S.current.view==='baseline'||S.current.view==='test')?'page':'false')+'">Today</a></nav>'+
   '<button class="ta-theme-toggle" data-act="theme" aria-label="Switch theme">'+(currentTheme()==='dark'?'\u2600':'\u263D')+'</button></header>';
 }
-var testFull=false;
 function navHTML(){
- if(current.view==='gym'||(current.view==='test'&&testFull)) return '';
- return '<nav class="ta-nav"><a data-nav="atlas" aria-current="'+(current.view==='atlas'?'page':'false')+'">Atlas</a>'+
-  '<a data-nav="plan" aria-current="'+((current.view==='plan'||current.view==='week'||current.view==='review')?'page':'false')+'">Plan</a>'+
-  '<a data-nav="today" aria-current="'+((current.view==='today'||current.view==='summary'||current.view==='progress'||current.view==='baseline'||current.view==='test')?'page':'false')+'">Today</a></nav>';
+ if(S.current.view==='gym'||(S.current.view==='test'&&S.testFull)) return '';
+ return '<nav class="ta-nav"><a data-nav="atlas" aria-current="'+(S.current.view==='atlas'?'page':'false')+'">Atlas</a>'+
+  '<a data-nav="plan" aria-current="'+((S.current.view==='plan'||S.current.view==='week'||S.current.view==='review')?'page':'false')+'">Plan</a>'+
+  '<a data-nav="today" aria-current="'+((S.current.view==='today'||S.current.view==='summary'||S.current.view==='progress'||S.current.view==='baseline'||S.current.view==='test')?'page':'false')+'">Today</a></nav>';
 }
 function reviewIsDue(){ var pp=loadPractice(); return pp && weekNumber(pp)>=pp.weeks; }
 function replanPromptHTML(){
  var pp=loadPractice(), blk=pp.block||1;
- var plates=PLAN.map(function(no){return byNo[no];}).filter(Boolean);
+ var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean);
  var done=pp.log.filter(function(l){return (l.block||1)===blk;}).length;
  var per=isRot(pp)?perWeek(pp):(function(){ var n=0; for(var i=0;i<7;i++) n+=(pp.days[i]||[]).length; return n; })();
  var opt=function(act,title,body,cls){ return '<button class="ta-panel" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:12px;'+(cls||'')+'" data-act="'+act+'"><span class="ta-display" style="display:block;font-size:19px">'+title+'</span><span class="ta-muted ta-body-sm" style="display:block;margin:6px 0 0">'+body+'</span></button>'; };
@@ -1863,444 +1843,486 @@ function planRouteHTML(){
  return weekBoardHTML();
 }
 
-document.addEventListener('click',function(e){
- var qgoal=e.target.closest('[data-q-goal]');
- if(qgoal){ var n=qgoal.dataset.qGoal, i=qState.goals.indexOf(n); if(i>-1) qState.goals.splice(i,1); else if(qState.goals.length<5) qState.goals.push(n); else { toast('Five is the most. Remove one first.'); return; } render(); return; }
- var qdays=e.target.closest('[data-q-days]');
- if(qdays){ qState.days=+qdays.dataset.qDays; render(); return; }
- var qmin=e.target.closest('[data-q-min]');
- if(qmin){ qState.minutes=+qmin.dataset.qMin; render(); return; }
- var qequip=e.target.closest('[data-q-equip]');
- if(qequip){ var en=qequip.dataset.qEquip, ei=qState.equip.indexOf(en); if(ei>-1) qState.equip.splice(ei,1); else qState.equip.push(en); render(); return; }
- var nav=e.target.closest('[data-nav]');
- if(nav){ e.preventDefault(); startMode=null; location.hash=nav.dataset.nav; render(); window.scrollTo(0,0); return; }
- var open=e.target.closest('[data-open]');
- if(open){ location.hash='plate:'+open.dataset.open; render(); window.scrollTo(0,0); return; }
- var showall=e.target.closest('[data-showall]');
- if(showall){ atlasState.shown[showall.dataset.showall]=!atlasState.shown[showall.dataset.showall]; render(); return; }
- var tab=e.target.closest('[data-tab]');
- if(tab){ atlasState.tab=tab.dataset.tab; render(); return; }
- var lens=e.target.closest('[data-lens]');
- if(lens){ atlasState.lens=lens.dataset.lens; markLensChosen(); render(); return; }
- var act=e.target.closest('[data-act]');
- if(act){
-  var a=act.dataset.act;
-  if(a==='theme'){ setTheme(currentTheme()==='dark'?'light':'dark'); render(); return; }
-  if(a==='toggleplan'){
-   var no=act.dataset.no, added=toggleFocused(no);
-   render();
-   if(added){ stampQueue=no; toast('Added to your draft plan.'); }
-   else toast('Removed from your draft plan.');
-   return;
-  }
-  if(a==='share'){
-   var url=location.origin+location.pathname+'#plate:'+act.dataset.no;
-   if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){toast('Link copied.');});
-   else toast(url);
-   return;
-  }
-  if(a==='set-mode'){
-   var mv=act.dataset.v;
-   mutate(function(pp){
-    if(mv==='rotation'){
-     if(!Array.isArray(pp.cycle)||!rotIds(pp).length){ pp.cycle=[]; for(var d=0;d<7;d++){ (pp.days[d]||[]).forEach(function(id){ if(pp.sessions[id]) pp.cycle.push(id); }); } }
-     if(!pp.perWeek){ var nd=0; for(var e=0;e<7;e++){ if((pp.days[e]||[]).length) nd++; } pp.perWeek=Math.max(1,Math.min(7,nd||3)); }
-     pp.cursor=pp.cursor||0;
-    }
-    pp.mode=mv;
-   });
-   render(); return;
-  }
-  if(a==='rot-up'||a==='rot-down'){
-   var rid=act.dataset.id;
-   mutate(function(pp){ var ids=rotIds(pp), i=ids.indexOf(rid), j=i+(a==='rot-up'?-1:1); if(i<0||j<0||j>=ids.length) return; var cur=ids[(pp.cursor||0)%ids.length]; var t=ids[j]; ids[j]=ids[i]; ids[i]=t; pp.cycle=ids; pp.cursor=ids.indexOf(cur); });
-   render(); return;
-  }
-  if(a==='rot-remove'){ var rr=act.dataset.id; mutate(function(pp){ var ids=rotIds(pp), cur=ids[(pp.cursor||0)%Math.max(1,ids.length)]; rotRemove(pp,rr); var ni=rotIds(pp); pp.cursor=Math.max(0,ni.indexOf(cur)); }); render(); return; }
-  if(a==='rot-add'){ var ra=act.dataset.id; mutate(function(pp){ rotAdd(pp,ra); }); render(); return; }
-  if(a==='pw-inc'||a==='pw-dec'){ mutate(function(pp){ pp.perWeek=Math.max(1,Math.min(7,perWeek(pp)+(a==='pw-inc'?1:-1))); }); render(); return; }
-  if(a==='rot-skip'){ mutate(function(pp){ var ids=rotIds(pp); if(ids.length) pp.cursor=((pp.cursor||0)+1)%ids.length; }); render(); return; }
-  if(a==='s-rot'){ var sr2=sheet.id, want=act.dataset.v==='1'; mutate(function(pp){ if(want) rotAdd(pp,sr2); else rotRemove(pp,sr2); }); render(); return; }
-  if(a==='q-next'){ qState.step=2; render(); window.scrollTo(0,0); return; }
-  if(a==='q-back'){ qState.step=1; render(); window.scrollTo(0,0); return; }
-  if(a==='q-up'||a==='q-down'){ var qi=qState.goals.indexOf(act.dataset.name), qj=qi+(a==='q-up'?-1:1); if(qi>-1&&qj>=0&&qj<qState.goals.length){ var qt=qState.goals[qj]; qState.goals[qj]=qState.goals[qi]; qState.goals[qi]=qt; } render(); return; }
-  if(a==='q-remove'){ var qr=qState.goals.indexOf(act.dataset.name); if(qr>-1) qState.goals.splice(qr,1); render(); return; }
-  if(a==='goalrm'){ var gno=act.dataset.no; PLAN=PLAN.filter(function(n){return n!==gno;}); savePlan(PLAN); render(); return; }
-  if(a==='goalup'||a==='goaldown'){ if(moveGoal(act.dataset.no,a==='goalup'?-1:1)) render(); return; }
-  if(a==='replan-keep'){
-   var blk=0;
-   mutate(function(pp){ pp.block=(pp.block||1)+1; blk=pp.block; pp.createdAt=new Date().toISOString(); pp.cursor=0; });
-   sessionBackCached=null; location.hash='today'; render(); toast('Block '+blk+' started. Your sessions are unchanged.'); return;
-  }
-  if(a==='replan-rebuild'){
-   var old=loadPractice(), np=buildPracticePlan(PLAN.slice());
-   if(old){
-    LS.setItem('ta2-previous-week',JSON.stringify({days:old.days,sessions:old.sessions,tray:old.tray||[],mode:old.mode||'week',cycle:old.cycle||[],perWeek:old.perWeek||0}));
-    np.log=old.log||[]; np.block=(old.block||1)+1;
-   }
-   savePractice(np); sessionBackCached=null; location.hash='today'; render(); toast('New block built from your plates. Your old week is saved.'); return;
-  }
-  if(a==='restore-prev'){
-   var raw=LS.getItem('ta2-previous-week'), pv=null; try{ pv=JSON.parse(raw); }catch(err){}
-   if(pv&&pv.sessions&&pv.days){ mutate(function(pp){ pp.days=pv.days; pp.sessions=pv.sessions; pp.tray=pv.tray||[]; pp.mode=pv.mode||'week'; pp.cycle=pv.cycle||[]; pp.perWeek=pv.perWeek||0; pp.cursor=0; }); LS.removeItem('ta2-previous-week'); render(); toast('Previous week restored.'); }
-   else { LS.removeItem('ta2-previous-week'); render(); }
-   return;
-  }
-  if(a==='drop-prev'){ LS.removeItem('ta2-previous-week'); render(); return; }
-  if(a==='baseline-dismiss'){ LS.setItem('ta2-baseline-dismissed','1'); render(); return; }
-  if(a==='mt-add'){ if(act.dataset.test==='whtr'){ initTest('whtr'); location.hash='test:whtr'; render(); return; } mSheet.open=true; mSheet.mode='add'; mSheet.test=act.dataset.test||null; mSheet.err=''; var lt=mSheet.test&&latestEntry(mSheet.test); mSheet.variant=lt&&lt.variant&&lt.variant!=='legacy'?lt.variant:null; mSheet.pass=null; render(); return; }
-  if(a==='mt-variant'){ mSheet.variant=act.dataset.v; render(); return; }
-  if(a==='mt-pass'){ mSheet.pass=act.dataset.v==='1'; render(); return; }
-  if(a==='mt-new'){ mSheet.open=true; mSheet.mode='custom'; mSheet.err=''; render(); return; }
-  if(a==='mt-close'){ mSheet.open=false; mSheet.err=''; render(); return; }
-  if(a==='mt-pick'){ if(act.dataset.test==='whtr'){ mSheet.open=false; initTest('whtr'); location.hash='test:whtr'; render(); return; } mSheet.test=act.dataset.test; mSheet.err=''; mSheet.variant=null; mSheet.pass=null; render(); return; }
-  if(a==='mt-save'){
-   var mt=testById(mSheet.test); if(!mt) return;
-   var vv=(document.getElementById('mt-value').value||'').trim(), dd=(document.getElementById('mt-date').value||'').trim(), nn=(document.getElementById('mt-note').value||'').trim().slice(0,80);
-   var num=parseFloat(vv), err='';
-   if(!vv||isNaN(num)||!/^-?\d*\.?\d+$/.test(vv)) err='Enter the number you measured.';
-   else if(num<0||num>100000) err='That number is outside what makes sense. Check it and try again.';
-   else if(!/^\d{4}-\d{2}-\d{2}$/.test(dd)||isNaN(new Date(dd+'T00:00:00').getTime())) err='Pick a date.';
-   else if(dd>todayStr()) err='The date cannot be in the future.';
-   else if(dd<'2000-01-01') err='That date is too far back.';
-   else if(mt.variants&&!mSheet.variant) err='Choose which version you did.';
-   else if(mt.guided==='ols'&&mSheet.pass===null) err='Say whether you held one leg for 10 seconds.';
-   else if(T_RANGE[mt.id]&&(num<T_RANGE[mt.id][0]||num>T_RANGE[mt.id][1])) err='That number is outside what this test allows ('+T_RANGE[mt.id][0]+' to '+T_RANGE[mt.id][1]+').';
-   if(err){ mSheet.err=err; var er=document.getElementById('mt-err'); if(er) er.textContent=err; return; }
-   var tt=loadTests(); var ne={id:uid(),test:mt.id,date:dd,value:Math.round(num*100)/100,unit:testUnit(mt),note:nn}; if(mt.variants) ne.variant=mSheet.variant; if(mt.guided==='ols') ne.pass=mSheet.pass; tt.entries.push(ne); saveTests(tt);
-   mSheet.open=false; mSheet.err=''; render(); toast('Saved.'); return;
-  }
-  if(a==='mt-create'){
-   var cn=(document.getElementById('mt-cname').value||'').trim(), cu=(document.getElementById('mt-cunit').value||'').trim(), cerr='';
-   if(!cn) cerr='Give the test a name.'; else if(!cu) cerr='Say what it is measured in.'; else if(allTests().some(function(x){return x.name.toLowerCase()===cn.toLowerCase();})) cerr='You already have a test with that name.';
-   if(cerr){ mSheet.err=cerr; var ce=document.getElementById('mt-err'); if(ce) ce.textContent=cerr; return; }
-   var t2=loadTests(); var nid='c-'+uid(); t2.custom.push({id:nid,name:cn.slice(0,40),unit:cu.slice(0,12)}); saveTests(t2);
-   mSheet.mode='add'; mSheet.test=nid; mSheet.err=''; render(); return;
-  }
-  if(a==='mt-del'){
-   var did=act.dataset.id;
-   if(mSheet.delId!==did){ mSheet.delId=did; render(); return; }
-   var t3=loadTests(); t3.entries=t3.entries.filter(function(e){return e.id!==did;}); saveTests(t3); mSheet.delId=null; render(); toast('Removed.'); return;
-  }
-  if(a==='mt-rmtest'){
-   var rid=act.dataset.test;
-   if(mSheet.delTest!==rid){ mSheet.delTest=rid; render(); return; }
-   var t4=loadTests(); t4.custom=t4.custom.filter(function(c){return c.id!==rid;}); t4.entries=t4.entries.filter(function(e){return e.test!==rid;}); saveTests(t4); mSheet.delTest=null; render(); toast('Test deleted.'); return;
-  }
-  if(a==='t-open'){ tRun.seq=current.view==='baseline'||tRun.seq; initTest(act.dataset.id); location.hash='test:'+act.dataset.id; render(); window.scrollTo(0,0); return; }
-  if(a==='t-next'){ tRun.seq=true; initTest(act.dataset.id); location.hash='test:'+act.dataset.id; render(); window.scrollTo(0,0); return; }
-  if(a==='t-variant'){ tRun.variant=act.dataset.v; tRun.err=''; render(); return; }
-  if(a==='t-leg'){ tRun.leg=act.dataset.v; tRun.err=''; render(); return; }
-  if(a==='t-sound'){ LS.setItem('ta2-test-sound',soundOn()?'0':'1'); render(); return; }
-  if(a==='t-safety'){ tSafetyOpen=true; tSafetyThen=null; render(); return; }
-  if(a==='t-safety-close'){ tSafetyOpen=false; tSafetyThen=null; render(); return; }
-  if(a==='t-safety-ok'){ LS.setItem('ta2-test-safety',new Date().toISOString()); tSafetyOpen=false; var then=tSafetyThen; tSafetyThen=null; if(then==='start') tStart(); else render(); return; }
-  if(a==='t-start'){ tStart(); return; }
-  if(a==='t-cancel'){ clearT(); releaseWake(); tRun.phase='brief'; render(); toast('Test cancelled. Nothing was saved.'); return; }
-  if(a==='t-stop'){
-   var tt=testById(tRun.id); if(!tRun.started) return;
-   if(tRun.phase==='olsmax'){ tFinishOls((Date.now()-tRun.startedAt)/1000); return; }
-   if(tt&&tt.guided==='paced'){ tFinish(Math.min(tt.cap,Math.floor((Date.now()-tRun.startedAt)/1500))); return; }
-   tFinish(null); return;
-  }
-  if(a==='t-olsyes'){ tRun.olsPass=true; tRun.phase='olspart2'; render(); return; }
-  if(a==='t-olsretry'){ tRun.olsTries++; tBegin('ols10',3); return; }
-  if(a==='t-olsno'){ tRun.olsPass=false; tRun.phase='olspart2'; render(); return; }
-  if(a==='t-olsgo'){ tBegin('olsmax',3); return; }
-  if(a==='t-discard'){ tRun.phase='brief'; tRun.err=''; render(); toast('Result discarded.'); return; }
-  if(a==='t-save'||a==='t-savewhtr'){
-   var t5=testById(tRun.id); if(!t5) return;
-   var entry={id:uid(),test:t5.id,date:todayStr(),unit:testUnit(t5),note:'',cond:{when:(function(h){return h<12?'morning':(h<17?'afternoon':'evening');})(new Date().getHours())}};
-   var err='';
-   if(a==='t-savewhtr'){
-    var wv=parseFloat((document.getElementById('t-waist').value||'').trim()), hv=parseFloat((document.getElementById('t-height').value||'').trim()), cmU=unitPref()==='kg';
-    var wr=cmU?[38,203]:[15,80], hr=cmU?[120,245]:[48,96];
-    if(isNaN(wv)||wv<wr[0]||wv>wr[1]) err='Enter your waist in '+(cmU?'cm':'inches')+' (between '+wr[0]+' and '+wr[1]+').';
-    else if(isNaN(hv)||hv<hr[0]||hv>hr[1]) err='Enter your height in '+(cmU?'cm':'inches')+' (between '+hr[0]+' and '+hr[1]+').';
-    if(err){ tRun.err=err; render(); return; }
-    LS.setItem('ta2-height-'+(cmU?'cm':'in'),String(hv));
-    entry.value=Math.round(wv/hv*100)/100; entry.unit='ratio'; entry.extra={waist:Math.round(wv*10)/10,height:Math.round(hv*10)/10,unit:cmU?'cm':'in'};
-   } else {
-    var raw=(document.getElementById('t-val').value||'').trim(), num=parseFloat(raw), rg=T_RANGE[t5.id];
-    if(t5.id==='walk12') rg=unitPref()==='kg'?[0.2,5,0.01]:[0.1,3,0.01];
-    if(!raw||isNaN(num)||!/^\d*\.?\d+$/.test(raw)) err='Enter the number from your test.';
-    else if(num<rg[0]||num>rg[1]) err='That number is outside what this test allows ('+rg[0]+' to '+rg[1]+'). Check it and try again.';
-    else if(rg[2]===1&&Math.round(num)!==num) err='Use a whole number.';
-    if(err){ tRun.err=err; render(); return; }
-    entry.value=rg[2]===1?num:Math.round(num*100)/100;
-    entry.note=((document.getElementById('t-note')||{}).value||'').trim().slice(0,80);
-    if(t5.variants) entry.variant=tRun.variant;
-    if(t5.guided==='ols'){ entry.leg=tRun.leg; entry.pass=tRun.olsPass===true; }
-    if(t5.id==='walk12'){ var rt=((document.getElementById('t-route')||{}).value||'').trim().slice(0,60); entry.cond.route=rt; if(rt) LS.setItem('ta2-walk-route',rt); }
-   }
-   var tsx=loadTests(); tsx.entries.push(entry); saveTests(tsx);
-   tRun.saved=entry; tRun.err=''; tRun.phase='done'; render(); window.scrollTo(0,0); return;
-  }
-  if(a==='bl-apply'){
-   var prof=baselineProfile(), nS=0;
-   mutate(function(pp){ Object.keys(pp.sessions).forEach(function(id){ var x=pp.sessions[id]; if(x.type==='strength'){ applyBaselineStrength(x,prof); nS++; } }); });
-   render(); toast(nS?'Applied to '+nS+' strength session'+(nS===1?'':'s')+'. Undo is on the week board.':'No strength sessions to update.'); return;
-  }
-  if(a==='print'){ try{ window.print(); }catch(err){ toast('Printing is not available here.'); } return; }
-  if(a==='rv-apply'){
-   var key=act.dataset.key, done=false;
-   mutate(function(pp){ var sg=buildSuggestions(pp).filter(function(x){return x.key===key;})[0]; if(sg&&sg.apply){ sg.apply(pp); done=true; } });
-   render(); if(done) toast('Applied. Undo is on the week board and here.'); return;
-  }
-  if(a==='rv-dismiss'){ var dm=loadDismissed(); if(dm.indexOf(act.dataset.key)<0) dm.push(act.dataset.key); LS.setItem('ta2-dismissed',JSON.stringify(dm)); render(); return; }
-  if(a==='rv-restore'){ LS.removeItem('ta2-dismissed'); render(); return; }
-  if(a==='opensession'){ sheet.id=act.dataset.id; sheet.q=''; sheet.all=false; sheet.mine=true; openSheet('edit'); render(); return; }
-  if(a==='closesession'){ sheet.open=false; sheet.confirmDelete=false; render(); return; }
-  if(a==='addsession'){ openSheet('new'); render(); return; }
-  if(a==='undo'){ if(undoLast()){ render(); toast('Undone.'); } return; }
-  if(a==='newsess'){
-   var ty=act.dataset.type, how=act.dataset.how;
-   mutate(function(pp){
-    var ns=(how==='suggest')?suggestSession(ty,pp):newSession({name:TYPES[ty].label,type:ty,int:(ty==='recovery'||ty==='mobility')?'easy':'moderate',min:40});
-    pp.sessions[ns.id]=ns; pp.tray=pp.tray||[]; pp.tray.push(ns.id); if(isRot(pp)) rotAdd(pp,ns.id); sheet.id=ns.id;
-   });
-   openSheet('edit'); render(); return;
-  }
-  if(a==='s-type'||a==='s-int'||a==='s-day'){
-   var v=act.dataset.v, sid=sheet.id;
-   mutate(function(pp){ var ss=pp.sessions[sid]; if(!ss) return; if(a==='s-type') ss.type=v; else if(a==='s-int') ss.int=v; else placeSession(pp,sid,+v); });
-   render(); return;
-  }
-  if(a==='itemup'||a==='itemdown'||a==='itemrm'){
-   var iid=act.dataset.item, sid2=sheet.id;
-   mutate(function(pp){ var ss=pp.sessions[sid2]; if(!ss) return; var f=findItem(ss,iid); if(!f) return;
-    if(a==='itemrm') f.arr.splice(f.idx,1);
-    else { var j=f.idx+(a==='itemup'?-1:1); if(j<0||j>=f.arr.length) return; var t=f.arr[j]; f.arr[j]=f.arr[f.idx]; f.arr[f.idx]=t; }
-   });
-   render(); return;
-  }
-  if(a==='pickex'){ sheet.sec=act.dataset.sec; sheet.q=''; sheet.all=false; openSheet('pick'); render(); return; }
-  if(a==='pickback'){ sheet.mode='edit'; render(); return; }
-  if(a==='pick-all'){ sheet.all=!sheet.all; render(); return; }
-  if(a==='pick-mine'){ sheet.mine=!sheet.mine; render(); return; }
-  if(a==='pick-add'||a==='pick-free'){
-   var nm=null, exid=null;
-   if(a==='pick-add'){ exid=act.dataset.ex; nm=LIBMAP[exid]&&LIBMAP[exid].n; }
-   else { var pf=document.getElementById('pick-free'); nm=(pf&&pf.value||'').trim(); if(!nm){ toast('Type a name first.'); return; } }
-   var sid3=sheet.id, sec3=sheet.sec;
-   mutate(function(pp){ var ss=pp.sessions[sid3]; if(!ss) return; ss.items[sec3].push(newItem(exid,nm)); });
-   sheet.mode='edit'; sheetAnim=true; render(); toast((nm||'Exercise')+' added.'); return;
-  }
-  if(a==='s-dup'){
-   var sid4=sheet.id;
-   mutate(function(pp){ var src=pp.sessions[sid4]; if(!src) return; var cp=JSON.parse(JSON.stringify(src)); cp.id=uid(); cp.name=src.name+' copy';
-    SECTIONS.forEach(function(sc){ cp.items[sc.k].forEach(function(it){ it.id=uid(); }); });
-    pp.sessions[cp.id]=cp; pp.tray=pp.tray||[]; pp.tray.push(cp.id); sheet.id=cp.id; });
-   sheetAnim=true; render(); toast('Duplicated. The copy is in Not scheduled.'); return;
-  }
-  if(a==='s-del'){
-   if(!sheet.confirmDelete){ sheet.confirmDelete=true; render(); return; }
-   var sid5=sheet.id;
-   mutate(function(pp){ detach(pp,sid5); rotRemove(pp,sid5); delete pp.sessions[sid5]; });
-   sheet.open=false; sheet.confirmDelete=false; render(); toast('Session deleted. Undo is on the week board.'); return;
-  }
-  if(a==='opendata'){ dataOpen=true; restoreArmed=false; render(); return; }
-  if(a==='closedata'){ dataOpen=false; restoreArmed=false; render(); return; }
-  if(a==='export-file'||a==='export-copy'){
-   var json=exportPayload(), tb=document.getElementById('backup-text');
-   if(tb){ tb.value=json; }
-   if(a==='export-file'){
-    try{
-     var blob=new Blob([json],{type:'application/json'}), url=URL.createObjectURL(blob), lk=document.createElement('a');
-     lk.href=url; lk.download='training-atlas-backup-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(lk); lk.click(); lk.remove();
-     setTimeout(function(){ URL.revokeObjectURL(url); },1000);
-     LS.setItem(LASTBACKUP_KEY,String(Date.now()));
-     backupStatus('Download started. If no file appears, use Copy as text instead.');
-    }catch(err){ backupStatus('This browser blocked the download. Copy the text above and save it somewhere safe.',true); }
+/* Everything that happens once, at start, in the order the original file ran it. */
+export function startApp(LS, store, deps, reload){
+ ctx.LS=LS; ctx.store=store; ctx.deps=deps; ctx.reload=reload;
+
+ window.TrainingAtlas={enso:enso,coverage:coverage,seal:seal,evidenceWords:WORDS};
+  PLATES.forEach(function(p){byNo[p.no]=p;});
+  PLATES.forEach(function(p){byName[p.name]=p;});
+ S.PLAN=loadPlan();
+ S.lastIntakeSkipped=0;
+ S.current={view:'atlas'};
+ S.gateOpen=false; S.gateMode=null;
+ S.stampQueue=null;
+  LIB.forEach(x=>{LIBMAP[x.id]=x;});
+  SECTIONS.forEach(s=>{SECMAP[s.k]=s;});
+ S.sessionBackCached=null;
+ S.sheetAnim=false;
+ S.undoStack=[];
+ S.tRun={id:null,phase:'brief',variant:null,leg:null,timer:null,err:'',count:null,value:null,olsTries:0,olsPass:null,seq:false,saved:null};
+ S.tSafetyOpen=false; S.tSafetyThen=null;
+ S.actx=null;
+
+ buildStrength=function(d,goal,mins,alt){ return applyBaselineStrength(_buildStrength0(d,goal,mins,alt),baselineProfile()); };
+
+ buildCardio=function(d,mins,hard){ var p=baselineProfile(); if(p.cardio&&!hard&&(!d||!(d.likes||[]).length)){ d=Object.assign({},d||{},{likes:[p.cardio==='run'?'Running':'Walking or hiking']}); } return _buildCardio0(d,mins,hard); };
+ S.wakeSentinel=null;
+ S.loggedSets=0;
+ S.dataOpen=false; S.restoreArmed=false;
+ S.startMode=null;
+ S.qState={goals:[],days:3,minutes:40,equip:[]};
+ S.testFull=false;
+
+ document.addEventListener('click',function(e){
+  var qgoal=e.target.closest('[data-q-goal]');
+  if(qgoal){ var n=qgoal.dataset.qGoal, i=S.qState.goals.indexOf(n); if(i>-1) S.qState.goals.splice(i,1); else if(S.qState.goals.length<5) S.qState.goals.push(n); else { toast('Five is the most. Remove one first.'); return; } render(); return; }
+  var qdays=e.target.closest('[data-q-days]');
+  if(qdays){ S.qState.days=+qdays.dataset.qDays; render(); return; }
+  var qmin=e.target.closest('[data-q-min]');
+  if(qmin){ S.qState.minutes=+qmin.dataset.qMin; render(); return; }
+  var qequip=e.target.closest('[data-q-equip]');
+  if(qequip){ var en=qequip.dataset.qEquip, ei=S.qState.equip.indexOf(en); if(ei>-1) S.qState.equip.splice(ei,1); else S.qState.equip.push(en); render(); return; }
+  var nav=e.target.closest('[data-nav]');
+  if(nav){ e.preventDefault(); S.startMode=null; location.hash=nav.dataset.nav; render(); window.scrollTo(0,0); return; }
+  var open=e.target.closest('[data-open]');
+  if(open){ location.hash='plate:'+open.dataset.open; render(); window.scrollTo(0,0); return; }
+  var showall=e.target.closest('[data-showall]');
+  if(showall){ atlasState.shown[showall.dataset.showall]=!atlasState.shown[showall.dataset.showall]; render(); return; }
+  var tab=e.target.closest('[data-tab]');
+  if(tab){ atlasState.tab=tab.dataset.tab; render(); return; }
+  var lens=e.target.closest('[data-lens]');
+  if(lens){ atlasState.lens=lens.dataset.lens; markLensChosen(); render(); return; }
+  var act=e.target.closest('[data-act]');
+  if(act){
+   var a=act.dataset.act;
+   if(a==='theme'){ setTheme(currentTheme()==='dark'?'light':'dark'); render(); return; }
+   if(a==='toggleplan'){
+    var no=act.dataset.no, added=toggleFocused(no);
+    render();
+    if(added){ S.stampQueue=no; toast('Added to your draft plan.'); }
+    else toast('Removed from your draft plan.');
     return;
    }
-   if(tb){ tb.focus(); tb.select(); }
-   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(json).then(function(){ LS.setItem(LASTBACKUP_KEY,String(Date.now())); backupStatus('Copied. Paste it into a note to yourself.'); }).catch(function(){ backupStatus('Could not copy automatically. Select the text above and copy it.',true); });
-   } else { backupStatus('Select the text above and copy it.',true); }
-   return;
-  }
-  if(a==='restore-text'){
-   var rt=document.getElementById('backup-text'), txt2=(rt&&rt.value||'').trim();
-   if(!txt2){ backupStatus('Paste a backup into the box first.',true); return; }
-   var pr=parseBackup(txt2);
-   if(pr.error){ restoreArmed=false; backupStatus(pr.error,true); return; }
-   if(!restoreArmed){ restoreArmed=true; backupStatus('This replaces the plan on this device. Tap Restore from text again to continue.'); return; }
-   applyBackup(pr); restoreArmed=false; dataOpen=false;
-   location.hash=isCommitted()?'today':(PLAN.length?'plan':'atlas'); render(); toast('Backup restored.');
-   return;
-  }
-  if(a==='opengate'){ gateMode=null; gateOpen=true; render(); return; }
-  if(a==='closegate'){ gateOpen=false; gateMode=null; render(); return; }
-  if(a==='commitblank'){
-   var bp={createdAt:new Date().toISOString(),weeks:BLOCK_WEEKS,days:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]},sessions:{},tray:[],log:[],mode:'week',block:1};
-   savePractice(bp); undoStack=[]; sessionBackCached=null;
-   try{ LS.setItem(COMMIT_KEY,'1'); }catch(err){}
-   markStartChoice(); gateOpen=false; gateMode=null; sheet.open=false;
-   location.hash='plan'; render(); toast('Blank plan ready. Add your first session.');
-   return;
-  }
-  if(a==='start-describe'){ startMode='describe'; if(current.view!=='startchoice') location.hash='start'; render(); window.scrollTo(0,0); return; }
-  if(a==='start-questions'){ startMode='questions'; qState={goals:goalPlates().map(function(p){return p.name;}).slice(0,5),days:(loadPrefs().days||3),minutes:(loadPrefs().minutes||40),equip:PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='how'&&p.cat==='modality';}).map(function(p){return p.name;}),step:1}; if(current.view!=='startchoice') location.hash='start'; render(); window.scrollTo(0,0); return; }
-  if(a==='start-back'){ startMode=null; render(); return; }
-  if(a==='start-blank'){ startMode=null; gateMode='blank'; gateOpen=true; render(); return; }
-  if(a==='describe-go'){
-   var ta=document.getElementById('describe-text'), txt=(ta&&ta.value||'').trim();
-   if(!txt){ toast('Write a sentence or two first.'); return; }
-   var result=parseFreeText(txt);
-   var added=applyIntake(result);
-   startMode=null;
-   location.hash='plan';
-   render();
-   toast(added.length?added.length+' plate'+(added.length===1?'':'s')+' added from what you wrote.'+(lastIntakeSkipped?' Five goals is the most, so '+lastIntakeSkipped+' '+(lastIntakeSkipped===1?'was':'were')+' left out.':'')+(isCommitted()&&!reviewIsDue()?' They join your plan at your next block review.':''):'Nothing matched yet. Add plates by hand below.');
-   return;
-  }
-  if(a==='questions-go'){
-   var added2=applyIntake({ranked:true,goals:qState.goals.slice(),days:qState.days,minutes:qState.minutes,equip:qState.equip.slice()});
-   startMode=null;
-   location.hash='plan';
-   render();
-   toast(added2.length?(qState.goals.length?'Goals ranked. ':'')+added2.length+' plate'+(added2.length===1?'':'s')+' in your draft.'+(isCommitted()&&!reviewIsDue()?' They join your plan at your next block review.':''):'Nothing selected. Add plates by hand below.');
-   return;
-  }
-  if(a==='commitgate'){
-   var pp=buildPracticePlan(PLAN.slice());
-   savePractice(pp);
-   try{ LS.setItem(COMMIT_KEY,'1'); }catch(err){}
-   gateOpen=false;
-   location.hash='today';
-   render();
-   toast('Plan saved. Your week is scheduled.');
-   return;
-  }
-  if(a==='blockreview'){ location.hash='atlas'; markLensChosen(); render(); toast('Your plan is sealed in the Atlas. Add or remove plates, then update your plan from the Plan tab when ready.'); return; }
-  if(a==='startsession'){
-   var pp0=loadPractice(), s0=pp0&&pp0.sessions[act.dataset.id];
-   if(!s0||!itemCount(s0)){ toast('Add an exercise to this session first.'); return; }
-   sheet.open=false;
-   gym.sid=act.dataset.id; gym.dayIdx=+act.dataset.day; gym.light=act.dataset.light==='1';
-   gym.i=0; gym.setNo=1; gym.resting=false; gym.restLeft=0; gym.elapsed=0; gym.editing=false;
-   location.hash='gym:'+gym.sid;
-   gym.startedAt=Date.now(); gym.restEndsAt=0; gym.leaving=false; gym.done=[]; gym.allDone=false; if(gym.timer){ clearInterval(gym.timer); gym.timer=null; }
-   resetPrefill();
-   saveGym();
-   render();
-   startGymTimers();
-   return;
-  }
-  if(a==='gymedit'){
-   if(gym.editing){
-    var s=gymSession(), flat=flatItems(s), cur=flat[gym.i];
-    var se=document.getElementById('gym-sets'), re=document.getElementById('gym-reps');
-    if(se) cur.item.sets=se.value; if(re) cur.item.reps=re.value;
-    var pp=loadPractice(); if(pp){ savePractice(pp); }
+   if(a==='share'){
+    var url=location.origin+location.pathname+'#plate:'+act.dataset.no;
+    if(navigator.clipboard) navigator.clipboard.writeText(url).then(function(){toast('Link copied.');});
+    else toast(url);
+    return;
    }
-   gym.editing=!gym.editing; render(); return;
+   if(a==='set-mode'){
+    var mv=act.dataset.v;
+    mutate(function(pp){
+     if(mv==='rotation'){
+      if(!Array.isArray(pp.cycle)||!rotIds(pp).length){ pp.cycle=[]; for(var d=0;d<7;d++){ (pp.days[d]||[]).forEach(function(id){ if(pp.sessions[id]) pp.cycle.push(id); }); } }
+      if(!pp.perWeek){ var nd=0; for(var e=0;e<7;e++){ if((pp.days[e]||[]).length) nd++; } pp.perWeek=Math.max(1,Math.min(7,nd||3)); }
+      pp.cursor=pp.cursor||0;
+     }
+     pp.mode=mv;
+    });
+    render(); return;
+   }
+   if(a==='rot-up'||a==='rot-down'){
+    var rid=act.dataset.id;
+    mutate(function(pp){ var ids=rotIds(pp), i=ids.indexOf(rid), j=i+(a==='rot-up'?-1:1); if(i<0||j<0||j>=ids.length) return; var cur=ids[(pp.cursor||0)%ids.length]; var t=ids[j]; ids[j]=ids[i]; ids[i]=t; pp.cycle=ids; pp.cursor=ids.indexOf(cur); });
+    render(); return;
+   }
+   if(a==='rot-remove'){ var rr=act.dataset.id; mutate(function(pp){ var ids=rotIds(pp), cur=ids[(pp.cursor||0)%Math.max(1,ids.length)]; rotRemove(pp,rr); var ni=rotIds(pp); pp.cursor=Math.max(0,ni.indexOf(cur)); }); render(); return; }
+   if(a==='rot-add'){ var ra=act.dataset.id; mutate(function(pp){ rotAdd(pp,ra); }); render(); return; }
+   if(a==='pw-inc'||a==='pw-dec'){ mutate(function(pp){ pp.perWeek=Math.max(1,Math.min(7,perWeek(pp)+(a==='pw-inc'?1:-1))); }); render(); return; }
+   if(a==='rot-skip'){ mutate(function(pp){ var ids=rotIds(pp); if(ids.length) pp.cursor=((pp.cursor||0)+1)%ids.length; }); render(); return; }
+   if(a==='s-rot'){ var sr2=sheet.id, want=act.dataset.v==='1'; mutate(function(pp){ if(want) rotAdd(pp,sr2); else rotRemove(pp,sr2); }); render(); return; }
+   if(a==='q-next'){ S.qState.step=2; render(); window.scrollTo(0,0); return; }
+   if(a==='q-back'){ S.qState.step=1; render(); window.scrollTo(0,0); return; }
+   if(a==='q-up'||a==='q-down'){ var qi=S.qState.goals.indexOf(act.dataset.name), qj=qi+(a==='q-up'?-1:1); if(qi>-1&&qj>=0&&qj<S.qState.goals.length){ var qt=S.qState.goals[qj]; S.qState.goals[qj]=S.qState.goals[qi]; S.qState.goals[qi]=qt; } render(); return; }
+   if(a==='q-remove'){ var qr=S.qState.goals.indexOf(act.dataset.name); if(qr>-1) S.qState.goals.splice(qr,1); render(); return; }
+   if(a==='goalrm'){ var gno=act.dataset.no; S.PLAN=S.PLAN.filter(function(n){return n!==gno;}); savePlan(S.PLAN); render(); return; }
+   if(a==='goalup'||a==='goaldown'){ if(moveGoal(act.dataset.no,a==='goalup'?-1:1)) render(); return; }
+   if(a==='replan-keep'){
+    var blk=0;
+    mutate(function(pp){ pp.block=(pp.block||1)+1; blk=pp.block; pp.createdAt=new Date().toISOString(); pp.cursor=0; });
+    S.sessionBackCached=null; location.hash='today'; render(); toast('Block '+blk+' started. Your sessions are unchanged.'); return;
+   }
+   if(a==='replan-rebuild'){
+    var old=loadPractice(), np=buildPracticePlan(S.PLAN.slice());
+    if(old){
+     ctx.LS.setItem('ta2-previous-week',JSON.stringify({days:old.days,sessions:old.sessions,tray:old.tray||[],mode:old.mode||'week',cycle:old.cycle||[],perWeek:old.perWeek||0}));
+     np.log=old.log||[]; np.block=(old.block||1)+1;
+    }
+    savePractice(np); S.sessionBackCached=null; location.hash='today'; render(); toast('New block built from your plates. Your old week is saved.'); return;
+   }
+   if(a==='restore-prev'){
+    var raw=ctx.LS.getItem('ta2-previous-week'), pv=null; try{ pv=JSON.parse(raw); }catch(err){}
+    if(pv&&pv.sessions&&pv.days){ mutate(function(pp){ pp.days=pv.days; pp.sessions=pv.sessions; pp.tray=pv.tray||[]; pp.mode=pv.mode||'week'; pp.cycle=pv.cycle||[]; pp.perWeek=pv.perWeek||0; pp.cursor=0; }); ctx.LS.removeItem('ta2-previous-week'); render(); toast('Previous week restored.'); }
+    else { ctx.LS.removeItem('ta2-previous-week'); render(); }
+    return;
+   }
+   if(a==='drop-prev'){ ctx.LS.removeItem('ta2-previous-week'); render(); return; }
+   if(a==='baseline-dismiss'){ ctx.LS.setItem('ta2-baseline-dismissed','1'); render(); return; }
+   if(a==='mt-add'){ if(act.dataset.test==='whtr'){ initTest('whtr'); location.hash='test:whtr'; render(); return; } mSheet.open=true; mSheet.mode='add'; mSheet.test=act.dataset.test||null; mSheet.err=''; var lt=mSheet.test&&latestEntry(mSheet.test); mSheet.variant=lt&&lt.variant&&lt.variant!=='legacy'?lt.variant:null; mSheet.pass=null; render(); return; }
+   if(a==='mt-variant'){ mSheet.variant=act.dataset.v; render(); return; }
+   if(a==='mt-pass'){ mSheet.pass=act.dataset.v==='1'; render(); return; }
+   if(a==='mt-new'){ mSheet.open=true; mSheet.mode='custom'; mSheet.err=''; render(); return; }
+   if(a==='mt-close'){ mSheet.open=false; mSheet.err=''; render(); return; }
+   if(a==='mt-pick'){ if(act.dataset.test==='whtr'){ mSheet.open=false; initTest('whtr'); location.hash='test:whtr'; render(); return; } mSheet.test=act.dataset.test; mSheet.err=''; mSheet.variant=null; mSheet.pass=null; render(); return; }
+   if(a==='mt-save'){
+    var mt=testById(mSheet.test); if(!mt) return;
+    var vv=(document.getElementById('mt-value').value||'').trim(), dd=(document.getElementById('mt-date').value||'').trim(), nn=(document.getElementById('mt-note').value||'').trim().slice(0,80);
+    var num=parseFloat(vv), err='';
+    if(!vv||isNaN(num)||!/^-?\d*\.?\d+$/.test(vv)) err='Enter the number you measured.';
+    else if(num<0||num>100000) err='That number is outside what makes sense. Check it and try again.';
+    else if(!/^\d{4}-\d{2}-\d{2}$/.test(dd)||isNaN(new Date(dd+'T00:00:00').getTime())) err='Pick a date.';
+    else if(dd>todayStr()) err='The date cannot be in the future.';
+    else if(dd<'2000-01-01') err='That date is too far back.';
+    else if(mt.variants&&!mSheet.variant) err='Choose which version you did.';
+    else if(mt.guided==='ols'&&mSheet.pass===null) err='Say whether you held one leg for 10 seconds.';
+    else if(T_RANGE[mt.id]&&(num<T_RANGE[mt.id][0]||num>T_RANGE[mt.id][1])) err='That number is outside what this test allows ('+T_RANGE[mt.id][0]+' to '+T_RANGE[mt.id][1]+').';
+    if(err){ mSheet.err=err; var er=document.getElementById('mt-err'); if(er) er.textContent=err; return; }
+    var tt=loadTests(); var ne={id:uid(),test:mt.id,date:dd,value:Math.round(num*100)/100,unit:testUnit(mt),note:nn}; if(mt.variants) ne.variant=mSheet.variant; if(mt.guided==='ols') ne.pass=mSheet.pass; tt.entries.push(ne); saveTests(tt);
+    mSheet.open=false; mSheet.err=''; render(); toast('Saved.'); return;
+   }
+   if(a==='mt-create'){
+    var cn=(document.getElementById('mt-cname').value||'').trim(), cu=(document.getElementById('mt-cunit').value||'').trim(), cerr='';
+    if(!cn) cerr='Give the test a name.'; else if(!cu) cerr='Say what it is measured in.'; else if(allTests().some(function(x){return x.name.toLowerCase()===cn.toLowerCase();})) cerr='You already have a test with that name.';
+    if(cerr){ mSheet.err=cerr; var ce=document.getElementById('mt-err'); if(ce) ce.textContent=cerr; return; }
+    var t2=loadTests(); var nid='c-'+uid(); t2.custom.push({id:nid,name:cn.slice(0,40),unit:cu.slice(0,12)}); saveTests(t2);
+    mSheet.mode='add'; mSheet.test=nid; mSheet.err=''; render(); return;
+   }
+   if(a==='mt-del'){
+    var did=act.dataset.id;
+    if(mSheet.delId!==did){ mSheet.delId=did; render(); return; }
+    var t3=loadTests(); t3.entries=t3.entries.filter(function(e){return e.id!==did;}); saveTests(t3); mSheet.delId=null; render(); toast('Removed.'); return;
+   }
+   if(a==='mt-rmtest'){
+    var rid=act.dataset.test;
+    if(mSheet.delTest!==rid){ mSheet.delTest=rid; render(); return; }
+    var t4=loadTests(); t4.custom=t4.custom.filter(function(c){return c.id!==rid;}); t4.entries=t4.entries.filter(function(e){return e.test!==rid;}); saveTests(t4); mSheet.delTest=null; render(); toast('Test deleted.'); return;
+   }
+   if(a==='t-open'){ S.tRun.seq=S.current.view==='baseline'||S.tRun.seq; initTest(act.dataset.id); location.hash='test:'+act.dataset.id; render(); window.scrollTo(0,0); return; }
+   if(a==='t-next'){ S.tRun.seq=true; initTest(act.dataset.id); location.hash='test:'+act.dataset.id; render(); window.scrollTo(0,0); return; }
+   if(a==='t-variant'){ S.tRun.variant=act.dataset.v; S.tRun.err=''; render(); return; }
+   if(a==='t-leg'){ S.tRun.leg=act.dataset.v; S.tRun.err=''; render(); return; }
+   if(a==='t-sound'){ ctx.LS.setItem('ta2-test-sound',soundOn()?'0':'1'); render(); return; }
+   if(a==='t-safety'){ S.tSafetyOpen=true; S.tSafetyThen=null; render(); return; }
+   if(a==='t-safety-close'){ S.tSafetyOpen=false; S.tSafetyThen=null; render(); return; }
+   if(a==='t-safety-ok'){ ctx.LS.setItem('ta2-test-safety',new Date().toISOString()); S.tSafetyOpen=false; var then=S.tSafetyThen; S.tSafetyThen=null; if(then==='start') tStart(); else render(); return; }
+   if(a==='t-start'){ tStart(); return; }
+   if(a==='t-cancel'){ clearT(); releaseWake(); S.tRun.phase='brief'; render(); toast('Test cancelled. Nothing was saved.'); return; }
+   if(a==='t-stop'){
+    var tt=testById(S.tRun.id); if(!S.tRun.started) return;
+    if(S.tRun.phase==='olsmax'){ tFinishOls((Date.now()-S.tRun.startedAt)/1000); return; }
+    if(tt&&tt.guided==='paced'){ tFinish(Math.min(tt.cap,Math.floor((Date.now()-S.tRun.startedAt)/1500))); return; }
+    tFinish(null); return;
+   }
+   if(a==='t-olsyes'){ S.tRun.olsPass=true; S.tRun.phase='olspart2'; render(); return; }
+   if(a==='t-olsretry'){ S.tRun.olsTries++; tBegin('ols10',3); return; }
+   if(a==='t-olsno'){ S.tRun.olsPass=false; S.tRun.phase='olspart2'; render(); return; }
+   if(a==='t-olsgo'){ tBegin('olsmax',3); return; }
+   if(a==='t-discard'){ S.tRun.phase='brief'; S.tRun.err=''; render(); toast('Result discarded.'); return; }
+   if(a==='t-save'||a==='t-savewhtr'){
+    var t5=testById(S.tRun.id); if(!t5) return;
+    var entry={id:uid(),test:t5.id,date:todayStr(),unit:testUnit(t5),note:'',cond:{when:(function(h){return h<12?'morning':(h<17?'afternoon':'evening');})(new Date().getHours())}};
+    var err='';
+    if(a==='t-savewhtr'){
+     var wv=parseFloat((document.getElementById('t-waist').value||'').trim()), hv=parseFloat((document.getElementById('t-height').value||'').trim()), cmU=unitPref()==='kg';
+     var wr=cmU?[38,203]:[15,80], hr=cmU?[120,245]:[48,96];
+     if(isNaN(wv)||wv<wr[0]||wv>wr[1]) err='Enter your waist in '+(cmU?'cm':'inches')+' (between '+wr[0]+' and '+wr[1]+').';
+     else if(isNaN(hv)||hv<hr[0]||hv>hr[1]) err='Enter your height in '+(cmU?'cm':'inches')+' (between '+hr[0]+' and '+hr[1]+').';
+     if(err){ S.tRun.err=err; render(); return; }
+     ctx.LS.setItem('ta2-height-'+(cmU?'cm':'in'),String(hv));
+     entry.value=Math.round(wv/hv*100)/100; entry.unit='ratio'; entry.extra={waist:Math.round(wv*10)/10,height:Math.round(hv*10)/10,unit:cmU?'cm':'in'};
+    } else {
+     var raw=(document.getElementById('t-val').value||'').trim(), num=parseFloat(raw), rg=T_RANGE[t5.id];
+     if(t5.id==='walk12') rg=unitPref()==='kg'?[0.2,5,0.01]:[0.1,3,0.01];
+     if(!raw||isNaN(num)||!/^\d*\.?\d+$/.test(raw)) err='Enter the number from your test.';
+     else if(num<rg[0]||num>rg[1]) err='That number is outside what this test allows ('+rg[0]+' to '+rg[1]+'). Check it and try again.';
+     else if(rg[2]===1&&Math.round(num)!==num) err='Use a whole number.';
+     if(err){ S.tRun.err=err; render(); return; }
+     entry.value=rg[2]===1?num:Math.round(num*100)/100;
+     entry.note=((document.getElementById('t-note')||{}).value||'').trim().slice(0,80);
+     if(t5.variants) entry.variant=S.tRun.variant;
+     if(t5.guided==='ols'){ entry.leg=S.tRun.leg; entry.pass=S.tRun.olsPass===true; }
+     if(t5.id==='walk12'){ var rt=((document.getElementById('t-route')||{}).value||'').trim().slice(0,60); entry.cond.route=rt; if(rt) ctx.LS.setItem('ta2-walk-route',rt); }
+    }
+    var tsx=loadTests(); tsx.entries.push(entry); saveTests(tsx);
+    S.tRun.saved=entry; S.tRun.err=''; S.tRun.phase='done'; render(); window.scrollTo(0,0); return;
+   }
+   if(a==='bl-apply'){
+    var prof=baselineProfile(), nS=0;
+    mutate(function(pp){ Object.keys(pp.sessions).forEach(function(id){ var x=pp.sessions[id]; if(x.type==='strength'){ applyBaselineStrength(x,prof); nS++; } }); });
+    render(); toast(nS?'Applied to '+nS+' strength session'+(nS===1?'':'s')+'. Undo is on the week board.':'No strength sessions to update.'); return;
+   }
+   if(a==='print'){ try{ window.print(); }catch(err){ toast('Printing is not available here.'); } return; }
+   if(a==='rv-apply'){
+    var key=act.dataset.key, done=false;
+    mutate(function(pp){ var sg=buildSuggestions(pp).filter(function(x){return x.key===key;})[0]; if(sg&&sg.apply){ sg.apply(pp); done=true; } });
+    render(); if(done) toast('Applied. Undo is on the week board and here.'); return;
+   }
+   if(a==='rv-dismiss'){ var dm=loadDismissed(); if(dm.indexOf(act.dataset.key)<0) dm.push(act.dataset.key); ctx.LS.setItem('ta2-dismissed',JSON.stringify(dm)); render(); return; }
+   if(a==='rv-restore'){ ctx.LS.removeItem('ta2-dismissed'); render(); return; }
+   if(a==='opensession'){ sheet.id=act.dataset.id; sheet.q=''; sheet.all=false; sheet.mine=true; openSheet('edit'); render(); return; }
+   if(a==='closesession'){ sheet.open=false; sheet.confirmDelete=false; render(); return; }
+   if(a==='addsession'){ openSheet('new'); render(); return; }
+   if(a==='undo'){ if(undoLast()){ render(); toast('Undone.'); } return; }
+   if(a==='newsess'){
+    var ty=act.dataset.type, how=act.dataset.how;
+    mutate(function(pp){
+     var ns=(how==='suggest')?suggestSession(ty,pp):newSession({name:TYPES[ty].label,type:ty,int:(ty==='recovery'||ty==='mobility')?'easy':'moderate',min:40});
+     pp.sessions[ns.id]=ns; pp.tray=pp.tray||[]; pp.tray.push(ns.id); if(isRot(pp)) rotAdd(pp,ns.id); sheet.id=ns.id;
+    });
+    openSheet('edit'); render(); return;
+   }
+   if(a==='s-type'||a==='s-int'||a==='s-day'){
+    var v=act.dataset.v, sid=sheet.id;
+    mutate(function(pp){ var ss=pp.sessions[sid]; if(!ss) return; if(a==='s-type') ss.type=v; else if(a==='s-int') ss.int=v; else placeSession(pp,sid,+v); });
+    render(); return;
+   }
+   if(a==='itemup'||a==='itemdown'||a==='itemrm'){
+    var iid=act.dataset.item, sid2=sheet.id;
+    mutate(function(pp){ var ss=pp.sessions[sid2]; if(!ss) return; var f=findItem(ss,iid); if(!f) return;
+     if(a==='itemrm') f.arr.splice(f.idx,1);
+     else { var j=f.idx+(a==='itemup'?-1:1); if(j<0||j>=f.arr.length) return; var t=f.arr[j]; f.arr[j]=f.arr[f.idx]; f.arr[f.idx]=t; }
+    });
+    render(); return;
+   }
+   if(a==='pickex'){ sheet.sec=act.dataset.sec; sheet.q=''; sheet.all=false; openSheet('pick'); render(); return; }
+   if(a==='pickback'){ sheet.mode='edit'; render(); return; }
+   if(a==='pick-all'){ sheet.all=!sheet.all; render(); return; }
+   if(a==='pick-mine'){ sheet.mine=!sheet.mine; render(); return; }
+   if(a==='pick-add'||a==='pick-free'){
+    var nm=null, exid=null;
+    if(a==='pick-add'){ exid=act.dataset.ex; nm=LIBMAP[exid]&&LIBMAP[exid].n; }
+    else { var pf=document.getElementById('pick-free'); nm=(pf&&pf.value||'').trim(); if(!nm){ toast('Type a name first.'); return; } }
+    var sid3=sheet.id, sec3=sheet.sec;
+    mutate(function(pp){ var ss=pp.sessions[sid3]; if(!ss) return; ss.items[sec3].push(newItem(exid,nm)); });
+    sheet.mode='edit'; S.sheetAnim=true; render(); toast((nm||'Exercise')+' added.'); return;
+   }
+   if(a==='s-dup'){
+    var sid4=sheet.id;
+    mutate(function(pp){ var src=pp.sessions[sid4]; if(!src) return; var cp=JSON.parse(JSON.stringify(src)); cp.id=uid(); cp.name=src.name+' copy';
+     SECTIONS.forEach(function(sc){ cp.items[sc.k].forEach(function(it){ it.id=uid(); }); });
+     pp.sessions[cp.id]=cp; pp.tray=pp.tray||[]; pp.tray.push(cp.id); sheet.id=cp.id; });
+    S.sheetAnim=true; render(); toast('Duplicated. The copy is in Not scheduled.'); return;
+   }
+   if(a==='s-del'){
+    if(!sheet.confirmDelete){ sheet.confirmDelete=true; render(); return; }
+    var sid5=sheet.id;
+    mutate(function(pp){ detach(pp,sid5); rotRemove(pp,sid5); delete pp.sessions[sid5]; });
+    sheet.open=false; sheet.confirmDelete=false; render(); toast('Session deleted. Undo is on the week board.'); return;
+   }
+   if(a==='opendata'){ S.dataOpen=true; S.restoreArmed=false; render(); return; }
+   if(a==='closedata'){ S.dataOpen=false; S.restoreArmed=false; render(); return; }
+   if(a==='export-file'||a==='export-copy'){
+    var json=exportPayload(), tb=document.getElementById('backup-text');
+    if(tb){ tb.value=json; }
+    if(a==='export-file'){
+     try{
+      var blob=new Blob([json],{type:'application/json'}), url=URL.createObjectURL(blob), lk=document.createElement('a');
+      lk.href=url; lk.download='training-atlas-backup-'+new Date().toISOString().slice(0,10)+'.json'; document.body.appendChild(lk); lk.click(); lk.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+      ctx.LS.setItem(LASTBACKUP_KEY,String(Date.now()));
+      backupStatus('Download started. If no file appears, use Copy as text instead.');
+     }catch(err){ backupStatus('This browser blocked the download. Copy the text above and save it somewhere safe.',true); }
+     return;
+    }
+    if(tb){ tb.focus(); tb.select(); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+     navigator.clipboard.writeText(json).then(function(){ ctx.LS.setItem(LASTBACKUP_KEY,String(Date.now())); backupStatus('Copied. Paste it into a note to yourself.'); }).catch(function(){ backupStatus('Could not copy automatically. Select the text above and copy it.',true); });
+    } else { backupStatus('Select the text above and copy it.',true); }
+    return;
+   }
+   if(a==='restore-text'){
+    var rt=document.getElementById('backup-text'), txt2=(rt&&rt.value||'').trim();
+    if(!txt2){ backupStatus('Paste a backup into the box first.',true); return; }
+    var pr=parseBackup(txt2);
+    if(pr.error){ S.restoreArmed=false; backupStatus(pr.error,true); return; }
+    if(!S.restoreArmed){ S.restoreArmed=true; backupStatus('This replaces the plan on this device. Tap Restore from text again to continue.'); return; }
+    applyBackup(pr); S.restoreArmed=false; S.dataOpen=false;
+    location.hash=isCommitted()?'today':(S.PLAN.length?'plan':'atlas'); render(); toast('Backup restored.');
+    return;
+   }
+   if(a==='opengate'){ S.gateMode=null; S.gateOpen=true; render(); return; }
+   if(a==='closegate'){ S.gateOpen=false; S.gateMode=null; render(); return; }
+   if(a==='commitblank'){
+    var bp={createdAt:new Date().toISOString(),weeks:BLOCK_WEEKS,days:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]},sessions:{},tray:[],log:[],mode:'week',block:1};
+    savePractice(bp); S.undoStack=[]; S.sessionBackCached=null;
+    try{ ctx.LS.setItem(COMMIT_KEY,'1'); }catch(err){}
+    markStartChoice(); S.gateOpen=false; S.gateMode=null; sheet.open=false;
+    location.hash='plan'; render(); toast('Blank plan ready. Add your first session.');
+    return;
+   }
+   if(a==='start-describe'){ S.startMode='describe'; if(S.current.view!=='startchoice') location.hash='start'; render(); window.scrollTo(0,0); return; }
+   if(a==='start-questions'){ S.startMode='questions'; S.qState={goals:goalPlates().map(function(p){return p.name;}).slice(0,5),days:(loadPrefs().days||3),minutes:(loadPrefs().minutes||40),equip:S.PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='how'&&p.cat==='modality';}).map(function(p){return p.name;}),step:1}; if(S.current.view!=='startchoice') location.hash='start'; render(); window.scrollTo(0,0); return; }
+   if(a==='start-back'){ S.startMode=null; render(); return; }
+   if(a==='start-blank'){ S.startMode=null; S.gateMode='blank'; S.gateOpen=true; render(); return; }
+   if(a==='describe-go'){
+    var ta=document.getElementById('describe-text'), txt=(ta&&ta.value||'').trim();
+    if(!txt){ toast('Write a sentence or two first.'); return; }
+    var result=parseFreeText(txt);
+    var added=applyIntake(result);
+    S.startMode=null;
+    location.hash='plan';
+    render();
+    toast(added.length?added.length+' plate'+(added.length===1?'':'s')+' added from what you wrote.'+(S.lastIntakeSkipped?' Five goals is the most, so '+S.lastIntakeSkipped+' '+(S.lastIntakeSkipped===1?'was':'were')+' left out.':'')+(isCommitted()&&!reviewIsDue()?' They join your plan at your next block review.':''):'Nothing matched yet. Add plates by hand below.');
+    return;
+   }
+   if(a==='questions-go'){
+    var added2=applyIntake({ranked:true,goals:S.qState.goals.slice(),days:S.qState.days,minutes:S.qState.minutes,equip:S.qState.equip.slice()});
+    S.startMode=null;
+    location.hash='plan';
+    render();
+    toast(added2.length?(S.qState.goals.length?'Goals ranked. ':'')+added2.length+' plate'+(added2.length===1?'':'s')+' in your draft.'+(isCommitted()&&!reviewIsDue()?' They join your plan at your next block review.':''):'Nothing selected. Add plates by hand below.');
+    return;
+   }
+   if(a==='commitgate'){
+    var pp=buildPracticePlan(S.PLAN.slice());
+    savePractice(pp);
+    try{ ctx.LS.setItem(COMMIT_KEY,'1'); }catch(err){}
+    S.gateOpen=false;
+    location.hash='today';
+    render();
+    toast('Plan saved. Your week is scheduled.');
+    return;
+   }
+   if(a==='blockreview'){ location.hash='atlas'; markLensChosen(); render(); toast('Your plan is sealed in the Atlas. Add or remove plates, then update your plan from the Plan tab when ready.'); return; }
+   if(a==='startsession'){
+    var pp0=loadPractice(), s0=pp0&&pp0.sessions[act.dataset.id];
+    if(!s0||!itemCount(s0)){ toast('Add an exercise to this session first.'); return; }
+    sheet.open=false;
+    gym.sid=act.dataset.id; gym.dayIdx=+act.dataset.day; gym.light=act.dataset.light==='1';
+    gym.i=0; gym.setNo=1; gym.resting=false; gym.restLeft=0; gym.elapsed=0; gym.editing=false;
+    location.hash='gym:'+gym.sid;
+    gym.startedAt=Date.now(); gym.restEndsAt=0; gym.leaving=false; gym.done=[]; gym.allDone=false; if(gym.timer){ clearInterval(gym.timer); gym.timer=null; }
+    resetPrefill();
+    saveGym();
+    render();
+    startGymTimers();
+    return;
+   }
+   if(a==='gymedit'){
+    if(gym.editing){
+     var s=gymSession(), flat=flatItems(s), cur=flat[gym.i];
+     var se=document.getElementById('gym-sets'), re=document.getElementById('gym-reps');
+     if(se) cur.item.sets=se.value; if(re) cur.item.reps=re.value;
+     var pp=loadPractice(); if(pp){ savePractice(pp); }
+    }
+    gym.editing=!gym.editing; render(); return;
+   }
+   if(a==='gymleave'){ gym.leaving=true; render(); return; }
+   if(a==='gymkeep'){ gym.leaving=false; render(); return; }
+   if(a==='gymfinish'){ var nset=gym.done.length; toast('Session logged. '+nset+' set'+(nset===1?'':'s')+'.'); finishGym(); render(); return; }
+   if(a==='gymdiscard'){ endGym(); render(); toast('Session discarded.'); return; }
+   if(a==='gymdone'){
+    var s=gymSession(); if(!s) return;
+    var flat=flatItems(s), cur=flat[gym.i], total=setsOf(cur.item);
+    if(gym.resting){ gym.resting=false; if(gym.timer){ clearInterval(gym.timer); gym.timer=null; } saveGym(); render(); return; }
+    var kind=setKind(cur.item), en={key:itemKey(cur.item),name:cur.item.name,ex:cur.item.ex||null,i:gym.i,set:gym.setNo,kind:kind,t:Date.now()};
+    if(kind==='reps'){ en.load=numOrNull(gym.load,0,2000); en.reps=numOrNull(gym.reps,0,999); en.unit=unitPref(); } else { en.target=cur.item.reps||''; }
+    gym.done.push(en);
+    if(gym.setNo<total){ gym.setNo++; gym.resting=true; gym.restLeft=restSeconds(cur.item.rest); gym.restEndsAt=Date.now()+gym.restLeft*1000; if(gym.timer) clearInterval(gym.timer); gym.timer=setInterval(gymTick,1000); saveGym(); render(); return; }
+    if(gym.i<flat.length-1){ gym.i++; gym.setNo=1; resetPrefill(); saveGym(); render(); return; }
+    gym.allDone=true; saveGym(); render(); return;
+   }
+   if(a==='gymundo'){
+    if(!gym.done.length) return;
+    var last=gym.done.pop(); gym.allDone=false; gym.leaving=false; gym.resting=false;
+    if(gym.timer){ clearInterval(gym.timer); gym.timer=null; }
+    gym.i=last.i; gym.setNo=last.set; gym.load=last.load==null?'':String(last.load); gym.reps=last.reps==null?'':String(last.reps);
+    saveGym(); render(); toast('Last set removed.'); return;
+   }
+   if(a==='gym-load-inc'||a==='gym-load-dec'||a==='gym-reps-inc'||a==='gym-reps-dec'){
+    var isLoad=a.indexOf('load')>-1, dir=a.slice(-3)==='inc'?1:-1, step=isLoad?(unitPref()==='kg'?2.5:5):1;
+    var cv=parseFloat(isLoad?gym.load:gym.reps); if(isNaN(cv)) cv=0;
+    var nv=Math.max(0,Math.round((cv+dir*step)*100)/100); nv=Math.min(isLoad?2000:999,nv);
+    if(isLoad) gym.load=String(nv); else gym.reps=String(nv);
+    var inp=document.getElementById(isLoad?'gym-load':'gym-reps'); if(inp) inp.value=isLoad?gym.load:gym.reps;
+    saveGym(); return;
+   }
+   if(a==='gym-unit'){ ctx.LS.setItem('ta2-units',unitPref()==='kg'?'lb':'kg'); render(); return; }
   }
-  if(a==='gymleave'){ gym.leaving=true; render(); return; }
-  if(a==='gymkeep'){ gym.leaving=false; render(); return; }
-  if(a==='gymfinish'){ var nset=gym.done.length; toast('Session logged. '+nset+' set'+(nset===1?'':'s')+'.'); finishGym(); render(); return; }
-  if(a==='gymdiscard'){ endGym(); render(); toast('Session discarded.'); return; }
-  if(a==='gymdone'){
-   var s=gymSession(); if(!s) return;
-   var flat=flatItems(s), cur=flat[gym.i], total=setsOf(cur.item);
-   if(gym.resting){ gym.resting=false; if(gym.timer){ clearInterval(gym.timer); gym.timer=null; } saveGym(); render(); return; }
-   var kind=setKind(cur.item), en={key:itemKey(cur.item),name:cur.item.name,ex:cur.item.ex||null,i:gym.i,set:gym.setNo,kind:kind,t:Date.now()};
-   if(kind==='reps'){ en.load=numOrNull(gym.load,0,2000); en.reps=numOrNull(gym.reps,0,999); en.unit=unitPref(); } else { en.target=cur.item.reps||''; }
-   gym.done.push(en);
-   if(gym.setNo<total){ gym.setNo++; gym.resting=true; gym.restLeft=restSeconds(cur.item.rest); gym.restEndsAt=Date.now()+gym.restLeft*1000; if(gym.timer) clearInterval(gym.timer); gym.timer=setInterval(gymTick,1000); saveGym(); render(); return; }
-   if(gym.i<flat.length-1){ gym.i++; gym.setNo=1; resetPrefill(); saveGym(); render(); return; }
-   gym.allDone=true; saveGym(); render(); return;
-  }
-  if(a==='gymundo'){
-   if(!gym.done.length) return;
-   var last=gym.done.pop(); gym.allDone=false; gym.leaving=false; gym.resting=false;
-   if(gym.timer){ clearInterval(gym.timer); gym.timer=null; }
-   gym.i=last.i; gym.setNo=last.set; gym.load=last.load==null?'':String(last.load); gym.reps=last.reps==null?'':String(last.reps);
-   saveGym(); render(); toast('Last set removed.'); return;
-  }
-  if(a==='gym-load-inc'||a==='gym-load-dec'||a==='gym-reps-inc'||a==='gym-reps-dec'){
-   var isLoad=a.indexOf('load')>-1, dir=a.slice(-3)==='inc'?1:-1, step=isLoad?(unitPref()==='kg'?2.5:5):1;
-   var cv=parseFloat(isLoad?gym.load:gym.reps); if(isNaN(cv)) cv=0;
-   var nv=Math.max(0,Math.round((cv+dir*step)*100)/100); nv=Math.min(isLoad?2000:999,nv);
-   if(isLoad) gym.load=String(nv); else gym.reps=String(nv);
-   var inp=document.getElementById(isLoad?'gym-load':'gym-reps'); if(inp) inp.value=isLoad?gym.load:gym.reps;
-   saveGym(); return;
-  }
-  if(a==='gym-unit'){ LS.setItem('ta2-units',unitPref()==='kg'?'lb':'kg'); render(); return; }
- }
-});
-document.addEventListener('change',function(e){
- var t=e.target; if(!t||!t.dataset) return;
- if(t.dataset.f){
-  var f=t.dataset.f, v=t.value, sid=sheet.id;
-  if(f==='name'){ v=v.trim(); if(!v){ toast('A session needs a name.'); t.value=(ppLoad().sessions[sid]||{}).name||''; return; } }
-  if(f==='min'){ var n=parseInt(v,10); if(isNaN(n)||n<5||n>240){ toast('Minutes must be between 5 and 240.'); t.value=(ppLoad().sessions[sid]||{}).min||''; return; } v=n; }
-  mutate(function(pp){ var ss=pp.sessions[sid]; if(ss) ss[f]=v; }); return;
- }
- if(t.dataset.itf){
-  var k=t.dataset.itf, val=t.value, iid=t.dataset.item, sid2=sheet.id;
-  if(k==='sets'){ var m=parseInt(val,10); if(isNaN(m)||m<1||m>20){ toast('Sets must be a whole number from 1 to 20.'); var cur=findItem(ppLoad().sessions[sid2],iid); t.value=cur?cur.item.sets:''; return; } val=String(m); t.value=val; }
-  if(k==='name'){ val=val.trim(); if(!val){ toast('An exercise needs a name.'); var cur2=findItem(ppLoad().sessions[sid2],iid); t.value=cur2?cur2.item.name:''; return; } }
-  mutate(function(pp){ var ss=pp.sessions[sid2]; if(!ss) return; var fi=findItem(ss,iid); if(fi) fi.item[k]=val; }); return;
- }
- if(e.target&&e.target.id==='backup-file'){
-  var f=e.target.files&&e.target.files[0]; if(!f) return;
-  if(f.size>3000000){ backupStatus('That file is too large to be a backup.',true); return; }
-  var fr=new FileReader();
-  fr.onload=function(){ var tb=document.getElementById('backup-text'); if(tb) tb.value=String(fr.result||''); restoreArmed=false; backupStatus('Backup loaded. Tap Restore from text to replace the plan on this device.'); };
-  fr.onerror=function(){ backupStatus('Could not read that file.',true); };
-  fr.readAsText(f);
- }
-});
-document.addEventListener('input',function(e){
- if(e.target.id==='gym-load'){ gym.load=e.target.value; saveGym(); return; }
- if(e.target.id==='gym-reps'){ gym.reps=e.target.value; saveGym(); return; }
- if(e.target.id==='backup-text'){ restoreArmed=false; return; }
- if(e.target.id==='pick-q'){ sheet.q=e.target.value; var pl=document.getElementById('pick-list'); if(pl) pl.innerHTML=pickListHTML(); return; }
- if(e.target.id==='q-desktop'||e.target.id==='q-phone'){
-  atlasState.q=e.target.value;
-  var tbl=document.getElementById('atlas-table');
-  if(tbl) tbl.innerHTML=atlasTableHTML();
- }
-});
-window.addEventListener('hashchange',render);
-document.addEventListener('keydown',function(e){
- if(e.key==='Escape'){
-  if(dataOpen){ dataOpen=false; render(); return; }
-  if(tSafetyOpen){ tSafetyOpen=false; tSafetyThen=null; render(); return; }
-  if(mSheet.open){ mSheet.open=false; render(); return; }
-  if(sheet.open){ if(sheet.mode==='pick') sheet.mode='edit'; else sheet.open=false; render(); return; }
-  if(gateOpen){ gateOpen=false; gateMode=null; render(); return; }
- }
- if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[role="button"][data-act]')){ e.preventDefault(); e.target.click(); }
-});
-document.addEventListener('visibilitychange',function(){
- if(document.visibilityState==='visible'&&gym.sid){ gymSync(); requestWake(); var ap=document.getElementById('app'); if(ap&&ap.querySelector('.ta-gym')) render(); }
-});
-wireWeekDrag();
-restoreGym();
-render();
-store.onChange(function(){ var el=document.getElementById('save-line'); if(el){ var t=savedLineText(); if(el.textContent!==t) el.textContent=t; } });
-document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') store.flush(); });
-window.addEventListener('pagehide',function(){ store.flush(); });
-watchOtherTabs(window,store,function(){ if(reload) reload().then(function(){ PLAN=loadPlan(); render(); }); });
+ });
 
+ document.addEventListener('change',function(e){
+  var t=e.target; if(!t||!t.dataset) return;
+  if(t.dataset.f){
+   var f=t.dataset.f, v=t.value, sid=sheet.id;
+   if(f==='name'){ v=v.trim(); if(!v){ toast('A session needs a name.'); t.value=(ppLoad().sessions[sid]||{}).name||''; return; } }
+   if(f==='min'){ var n=parseInt(v,10); if(isNaN(n)||n<5||n>240){ toast('Minutes must be between 5 and 240.'); t.value=(ppLoad().sessions[sid]||{}).min||''; return; } v=n; }
+   mutate(function(pp){ var ss=pp.sessions[sid]; if(ss) ss[f]=v; }); return;
+  }
+  if(t.dataset.itf){
+   var k=t.dataset.itf, val=t.value, iid=t.dataset.item, sid2=sheet.id;
+   if(k==='sets'){ var m=parseInt(val,10); if(isNaN(m)||m<1||m>20){ toast('Sets must be a whole number from 1 to 20.'); var cur=findItem(ppLoad().sessions[sid2],iid); t.value=cur?cur.item.sets:''; return; } val=String(m); t.value=val; }
+   if(k==='name'){ val=val.trim(); if(!val){ toast('An exercise needs a name.'); var cur2=findItem(ppLoad().sessions[sid2],iid); t.value=cur2?cur2.item.name:''; return; } }
+   mutate(function(pp){ var ss=pp.sessions[sid2]; if(!ss) return; var fi=findItem(ss,iid); if(fi) fi.item[k]=val; }); return;
+  }
+  if(e.target&&e.target.id==='backup-file'){
+   var f=e.target.files&&e.target.files[0]; if(!f) return;
+   if(f.size>3000000){ backupStatus('That file is too large to be a backup.',true); return; }
+   var fr=new FileReader();
+   fr.onload=function(){ var tb=document.getElementById('backup-text'); if(tb) tb.value=String(fr.result||''); S.restoreArmed=false; backupStatus('Backup loaded. Tap Restore from text to replace the plan on this device.'); };
+   fr.onerror=function(){ backupStatus('Could not read that file.',true); };
+   fr.readAsText(f);
+  }
+ });
+
+ document.addEventListener('input',function(e){
+  if(e.target.id==='gym-load'){ gym.load=e.target.value; saveGym(); return; }
+  if(e.target.id==='gym-reps'){ gym.reps=e.target.value; saveGym(); return; }
+  if(e.target.id==='backup-text'){ S.restoreArmed=false; return; }
+  if(e.target.id==='pick-q'){ sheet.q=e.target.value; var pl=document.getElementById('pick-list'); if(pl) pl.innerHTML=pickListHTML(); return; }
+  if(e.target.id==='q-desktop'||e.target.id==='q-phone'){
+   atlasState.q=e.target.value;
+   var tbl=document.getElementById('atlas-table');
+   if(tbl) tbl.innerHTML=atlasTableHTML();
+  }
+ });
+
+ window.addEventListener('hashchange',render);
+
+ document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+   if(S.dataOpen){ S.dataOpen=false; render(); return; }
+   if(S.tSafetyOpen){ S.tSafetyOpen=false; S.tSafetyThen=null; render(); return; }
+   if(mSheet.open){ mSheet.open=false; render(); return; }
+   if(sheet.open){ if(sheet.mode==='pick') sheet.mode='edit'; else sheet.open=false; render(); return; }
+   if(S.gateOpen){ S.gateOpen=false; S.gateMode=null; render(); return; }
+  }
+  if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[role="button"][data-act]')){ e.preventDefault(); e.target.click(); }
+ });
+
+ document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&gym.sid){ gymSync(); requestWake(); var ap=document.getElementById('app'); if(ap&&ap.querySelector('.ta-gym')) render(); }
+ });
+
+ wireWeekDrag();
+
+ restoreGym();
+
+ render();
+
+ ctx.store.onChange(function(){ var el=document.getElementById('save-line'); if(el){ var t=savedLineText(); if(el.textContent!==t) el.textContent=t; } });
+
+ document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') ctx.store.flush(); });
+
+ window.addEventListener('pagehide',function(){ ctx.store.flush(); });
+
+ watchOtherTabs(window,ctx.store,function(){ if(ctx.reload) ctx.reload().then(function(){ S.PLAN=loadPlan(); render(); }); });
 
 /* ===== Test hooks (test build only; removed from the real build) ===== */
-if (typeof __TA_TEST__ !== 'undefined' && __TA_TEST__) {
-  window.__ta = { legacy: LS, store };
-  const hooks = {
-    render: [() => render], tTick: [() => tTick], gymTick: [() => gymTick], gymSession: [() => gymSession],
-    keyTests: [() => keyTests], savePlan: [() => savePlan], reviewCompute: [() => reviewCompute], ppLoad: [() => ppLoad],
-    parseFreeText: [() => parseFreeText],
-    tRun: [() => tRun], mSheet: [() => mSheet], gym: [() => gym],
-    LIB: [() => LIB], LIBMAP: [() => LIBMAP], PLATES: [() => PLATES], byNo: [() => byNo], byName: [() => byName],
-    PLAN: [() => PLAN, v => { PLAN = v; }], dataOpen: [() => dataOpen, v => { dataOpen = v; }]
-  };
-  for (const name of Object.keys(hooks)) {
-    const [get, set] = hooks[name];
-    Object.defineProperty(window, name, { configurable: true, get, set: set || (() => { throw new Error(name + ' is read-only from tests'); }) });
-  }
-}
+ if (typeof __TA_TEST__ !== 'undefined' && __TA_TEST__) {
+   window.__ta = { legacy: ctx.LS, store: ctx.store };
+   const hooks = {
+     render: [() => render], tTick: [() => tTick], gymTick: [() => gymTick], gymSession: [() => gymSession],
+     keyTests: [() => keyTests], savePlan: [() => savePlan], reviewCompute: [() => reviewCompute], ppLoad: [() => ppLoad],
+     parseFreeText: [() => parseFreeText],
+     tRun: [() => S.tRun], mSheet: [() => mSheet], gym: [() => gym],
+     LIB: [() => LIB], LIBMAP: [() => LIBMAP], PLATES: [() => PLATES], byNo: [() => byNo], byName: [() => byName],
+     PLAN: [() => S.PLAN, v => { S.PLAN = v; }], dataOpen: [() => S.dataOpen, v => { S.dataOpen = v; }]
+   };
+   for (const name of Object.keys(hooks)) {
+     const [get, set] = hooks[name];
+     Object.defineProperty(window, name, { configurable: true, get, set: set || (() => { throw new Error(name + ' is read-only from tests'); }) });
+   }
+ }
 }
