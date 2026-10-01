@@ -1,0 +1,6 @@
+<!-- @dsCard group="Atlas" height=140 subtitle="Search field and goal lenses" -->
+<div class="ta-root" style="padding:20px;display:grid;gap:12px;max-width:560px">
+<label class="ta-search"><span aria-hidden="true">⌕</span><input placeholder="Search 312 ways to train" aria-label="Search the Atlas"></label>
+<div class="ta-lenses" role="group" aria-label="Goal lens" id="l"></div>
+</div>
+<script>var L=["All","Longevity","Strength","Body composition","Endurance","Rehab","Sport"];var el=document.getElementById('l');el.innerHTML=L.map(function(x,i){return '<button class="ta-lens" aria-pressed="'+(i==1)+'">'+x+'</button>'}).join('');el.onclick=function(e){if(e.target.classList.contains('ta-lens')){el.querySelectorAll('.ta-lens').forEach(function(b){b.setAttribute('aria-pressed',b==e.target)})}};</script>

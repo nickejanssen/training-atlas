@@ -1,0 +1,6 @@
+<!-- @dsCard group="Planner" height=200 subtitle="Plan coverage glance" -->
+<div class="ta-root" style="padding:20px;display:flex;gap:20px;align-items:center">
+<div id="c"></div>
+<dl style="margin:0;display:grid;grid-template-columns:auto auto;gap:6px 16px;font-size:14px" id="d"></dl>
+</div>
+<script>var P=[{group:'what',n:'What you train',covered:5,total:12},{group:'how',n:'How you train',covered:4,total:9},{group:'why',n:'Why you train',covered:2,total:3},{group:'where',n:'Where from',covered:1,total:6}];document.getElementById('c').innerHTML=window.TrainingAtlas.coverage(P,150);document.getElementById('d').innerHTML=P.map(function(p){return '<dt data-group="'+p.group+'" style="color:var(--g)">'+p.n+'</dt><dd class="ta-data" style="margin:0">'+p.covered+' of '+p.total+'</dd>'}).join('');</script>

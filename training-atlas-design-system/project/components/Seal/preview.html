@@ -1,0 +1,6 @@
+<!-- @dsCard group="Signature" height=150 subtitle="Resting seal and the stamp on add" -->
+<div class="ta-root" style="padding:24px;display:flex;gap:24px;align-items:center">
+<span id="s1"></span><span id="s2"></span>
+<button class="ta-btn ta-btn--commit" id="add">Add to plan</button>
+</div>
+<script>var T=window.TrainingAtlas;document.getElementById('s1').innerHTML=T.seal();document.getElementById('add').onclick=function(){document.getElementById('s2').innerHTML=T.seal(null,true);this.className='ta-btn ta-btn--quiet';this.textContent='Remove'};</script>

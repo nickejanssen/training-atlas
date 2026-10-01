@@ -1,0 +1,21 @@
+<!-- @dsCard group="Screens" height=800 width=840 page subtitle="Phone, three ways to start and the questions step" -->
+<div class="ta-root" style="padding:10px 15px;display:flex;gap:20px">
+<div class="ta-phone"><div class="ta-phone__body">
+<h1 class="ta-display" style="font-size:28px;line-height:1.2;margin:8px 0 10px">What do you want from training?</h1>
+<p class="ta-muted" style="font-size:14px;margin:0 0 20px">Pick whichever gets you moving fastest. You can change everything by hand afterward.</p>
+<button class="ta-panel" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;margin-bottom:12px"><span class="ta-display" style="display:block;font-size:19px">Describe what you want</span><span class="ta-muted" style="display:block;font-size:14px;margin-top:6px">Write a sentence or two. We will pick a starting set of plates for you.</span></button>
+<button class="ta-panel" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;margin-bottom:12px"><span class="ta-display" style="display:block;font-size:19px">Answer a few questions</span><span class="ta-muted" style="display:block;font-size:14px;margin-top:6px">Goal, days a week, time, and equipment. About a minute.</span></button>
+<button class="ta-panel" style="display:block;width:100%;text-align:left;font:inherit;color:inherit"><span class="ta-display" style="display:block;font-size:19px">Start from scratch</span><span class="ta-muted" style="display:block;font-size:14px;margin-top:6px">Start with a blank week and build it session by session.</span></button>
+</div></div>
+<div class="ta-phone"><div class="ta-phone__body">
+<h1 class="ta-display" style="font-size:26px;margin:8px 0 4px">A few questions</h1>
+<p class="ta-muted" style="font-size:14px;margin:0 0 18px">Rank up to five goals, then your time and equipment.</p>
+<div class="ta-lenses" style="flex-wrap:wrap;margin-bottom:18px" id="g"></div>
+<div class="ta-muted" style="font-size:13px;margin-bottom:8px">Days a week</div><div class="ta-lenses" style="margin-bottom:16px" id="d"></div>
+<div class="ta-muted" style="font-size:13px;margin-bottom:8px">Minutes a session</div><div class="ta-lenses" style="margin-bottom:16px" id="m"></div>
+<div class="ta-muted" style="font-size:13px;margin-bottom:8px">Equipment</div><div class="ta-lenses" style="flex-wrap:wrap;margin-bottom:22px" id="e"></div>
+<div style="display:flex;gap:10px"><button class="ta-btn ta-btn--quiet">Back</button><button class="ta-btn ta-btn--commit" style="flex:1">Show my starting plan</button></div>
+</div></div>
+</div>
+<script>function L(id,items,on){document.getElementById(id).innerHTML=items.map(function(x){return '<button class="ta-lens" aria-pressed="'+(on.indexOf(x)>-1)+'">'+x+'</button>'}).join('')}
+L('g',['Longevity','Body composition','Mood','Performance','Pain relief'],['Longevity','Mood']);L('d',['1','2','3','4','5','6'],['4']);L('m',['15','30','45','60','90'],['45']);L('e',['Dumbbells','Bands','Bodyweight','Kettlebells'],['Dumbbells','Bands']);</script>

@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400&display=swap');
+/* Training Atlas component styles. Requires tokens.css. Motion lives here because tokens have no motion family. */
+:root{--ease-ink:cubic-bezier(.22,.61,.36,1);--dur-ink:600ms;--ease-dial:cubic-bezier(.34,1.56,.64,1);--dur-dial:200ms;--f-display:"Shippori Mincho",Georgia,serif;--f-text:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;--f-data:"DM Mono",ui-monospace,monospace}
+@media (prefers-reduced-motion:reduce){:root{--dur-ink:1ms;--dur-dial:1ms}}
+.ta-root{background:var(--paper);color:var(--ink);font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.ta-root *{box-sizing:border-box}
+.ta-root :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.ta-display{font-family:var(--f-display);font-weight:500}
+.ta-data{font-family:var(--f-data);font-weight:400;font-variant-numeric:tabular-nums}
+.ta-muted{color:var(--ink-muted)}
+.ta-rule{border:0;border-top:1px solid var(--rule);margin:0}
+[data-group=what]{--g:var(--what)}[data-group=how]{--g:var(--how)}[data-group=why]{--g:var(--why)}[data-group=where]{--g:var(--where)}
+/* Buttons: one system, three roles */
+.ta-btn{appearance:none;font:500 13px/1 var(--f-text);min-height:44px;padding:0 18px;border-radius:var(--radius-md);border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform var(--dur-dial) var(--ease-dial)}
+.ta-btn:active{transform:scale(.97)}
+.ta-btn--commit{background:var(--seal);border-color:var(--seal);color:var(--seal-ink)}
+.ta-btn--quiet{background:transparent;color:var(--ink);border-color:var(--rule-strong)}
+.ta-btn--text{background:transparent;border-color:transparent;color:var(--ink);padding:0 4px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule-strong)}
+.ta-btn--block{width:100%;justify-content:center}
+.ta-btn--xl{min-height:64px;font-size:17px;border-radius:12px}
+.ta-btn[disabled]{opacity:.4;cursor:default}
+/* Search and lenses */
+.ta-search{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:var(--radius-md);background:var(--paper-sunk);color:var(--ink-muted);font-size:15px}
+.ta-search input{all:unset;flex:1;color:var(--ink)}
+.ta-lenses{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.ta-lens{appearance:none;font:500 13px/1 var(--f-text);height:34px;padding:0 14px;border-radius:var(--radius-pill);border:1px solid var(--rule-strong);background:transparent;color:var(--ink);white-space:nowrap;cursor:pointer}
+.ta-lens[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+/* Plates (tiles) */
+.ta-tile{appearance:none;text-align:left;position:relative;display:flex;flex-direction:column;gap:4px;min-height:64px;padding:10px 10px 9px;border-radius:var(--radius-sm);border:1px solid var(--rule);background:var(--paper-raised);color:var(--ink);font:400 14px/1.3 var(--f-text);cursor:pointer;transition:opacity var(--dur-ink) var(--ease-ink),border-color var(--dur-dial)}
+.ta-tile:hover{border-color:var(--g,var(--rule-strong))}
+.ta-tile__no{font:400 11px/1 var(--f-data);color:var(--g,var(--ink-muted));letter-spacing:.02em}
+.ta-tile__mark{position:absolute;top:9px;right:9px;width:7px;height:7px;border-radius:50%}
+.ta-tile.is-suggested .ta-tile__mark{border:1.5px solid var(--g,var(--ink-muted))}
+.ta-tile.is-planned{border:1.5px solid var(--seal)}
+.ta-tile.is-planned .ta-tile__no{color:var(--seal)}
+.ta-tile.is-planned .ta-tile__mark{background:var(--seal);border-radius:1px;transform:rotate(-6deg)}
+.ta-tile.is-dim{opacity:.28}
+.ta-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:var(--space-2)}
+/* Atlas table */
+.ta-table{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-6)}
+.ta-col__head{position:sticky;top:0;background:var(--paper);padding:8px 0 10px;border-bottom:2px solid var(--g);margin-bottom:var(--space-3);display:flex;justify-content:space-between;align-items:baseline}
+.ta-col__q{font:500 18px/1.2 var(--f-display);color:var(--g)}
+.ta-cat{margin-bottom:var(--space-6)}
+.ta-cat__head{display:flex;justify-content:space-between;align-items:baseline;font:500 13px/1.3 var(--f-text);color:var(--ink);margin-bottom:var(--space-2)}
+.ta-qtabs{display:none}
+@media (max-width:760px){.ta-table{display:block}.ta-table .ta-col{display:none}.ta-table .ta-col.is-active{display:block}.ta-qtabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--rule);margin-bottom:var(--space-4)}.ta-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ta-qtab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 0;font:500 15px/1 var(--f-display);color:var(--ink-muted);cursor:pointer}
+.ta-qtab[aria-selected=true]{color:var(--g);border-bottom-color:var(--g)}
+/* Seal */
+.ta-seal{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid var(--seal);color:var(--seal);border-radius:var(--radius-sm);padding:5px 7px;font:500 13px/1.05 var(--f-display);transform:rotate(-5deg)}
+.ta-seal.is-stamping{animation:ta-stamp 260ms var(--ease-dial)}
+@keyframes ta-stamp{0%{transform:rotate(-5deg) scale(1.7);opacity:0}65%{transform:rotate(-5deg) scale(.9);opacity:1}100%{transform:rotate(-5deg) scale(1)}}
+/* Evidence */
+.ta-evidence{display:flex;gap:16px;align-items:flex-start;padding:var(--space-4);border-radius:var(--radius-lg);background:var(--paper-raised);border:1px solid var(--rule)}
+.ta-evidence__word{font:500 18px/1.3 var(--f-display)}
+.ta-evidence dl{margin:8px 0 0;display:grid;gap:8px}
+.ta-evidence dt{font:500 13px/1.3 var(--f-text);color:var(--ink-muted)}
+.ta-evidence dd{margin:0;font-size:14px;line-height:1.5}
+/* Surfaces */
+.ta-sheet{background:var(--paper-raised);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-sheet);padding:var(--space-6) var(--space-4) var(--space-4)}
+.ta-panel{background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--radius-lg);padding:var(--space-4)}
+.ta-phone{width:390px;height:780px;border-radius:32px;border:1px solid var(--rule-strong);overflow:hidden;position:relative;background:var(--paper);display:flex;flex-direction:column}
+.ta-phone__body{flex:1;overflow:hidden;padding:52px var(--space-4) var(--space-4)}
+.ta-nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding:10px 0 26px;background:var(--paper)}
+.ta-nav a{font:500 12px/1 var(--f-text);color:var(--ink-muted);text-align:center;text-decoration:none}
+.ta-nav a[aria-current=page]{color:var(--ink)}
+.ta-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--radius-sm);border:1px solid var(--rule);font:400 13px/1 var(--f-text);color:var(--ink)}
+.ta-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g,var(--ink-muted))}
+/* Gym mode is a fixed dark instrument view, independent of the app's light/dark theme,
+   so the screen never flips bright mid-workout when the device is in dark mode. */
+.ta-gym{background:var(--gym-ground);color:var(--gym-text)}
+.ta-gym .ta-muted{color:var(--gym-muted)}
+.ta-meter{height:6px;border-radius:3px;background:var(--paper-sunk);overflow:hidden}
+.ta-gym .ta-meter{background:rgba(255,255,255,.16)}
+.ta-meter>i{display:block;height:100%;background:var(--seal);border-radius:3px}
+.ta-enter{animation:ta-ink var(--dur-ink) var(--ease-ink)}
+@keyframes ta-ink{from{opacity:0}to{opacity:1}}

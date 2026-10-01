@@ -1,0 +1,19 @@
+<!-- @dsCard group="Screens" height=800 width=420 page subtitle="Phone, arrived by a shared link" -->
+<div class="ta-root" style="padding:10px 15px"><div class="ta-phone"><div class="ta-phone__body ta-enter" style="overflow:auto;padding-bottom:96px" data-group="how">
+<div class="ta-data" style="font-size:12px;color:var(--g)">114 · How you train · Intensity</div>
+<h1 class="ta-display" style="font-size:32px;line-height:1.15;margin:8px 0 10px">Zone 2</h1>
+<p style="margin:0 0 20px">Easy, steady cardio at a pace you can hold a conversation through, usually 30 to 60 minutes.</p>
+<div class="ta-evidence" id="ev"></div>
+<h2 class="ta-display" style="font-size:18px;margin:28px 0 8px">How to start</h2>
+<p class="ta-data" style="margin:0">2 × 30 min per week · conversational pace</p>
+<p class="ta-muted" style="font-size:14px;margin:6px 0 0">Bike, rower, brisk incline walk, or easy jog. If you can't speak in full sentences, slow down.</p>
+<h2 class="ta-display" style="font-size:18px;margin:28px 0 10px">What it trains</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="ta-chip" data-group="what">002 Aerobic endurance</span><span class="ta-chip" data-group="what">011 Sleep quality</span></div>
+<h2 class="ta-display" style="font-size:18px;margin:24px 0 10px">Fits these goals</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="ta-chip" data-group="why">201 Longevity</span><span class="ta-chip" data-group="why">202 Body composition</span></div>
+</div>
+<div style="position:absolute;left:0;right:0;bottom:0;padding:12px 16px 28px;background:var(--paper);border-top:1px solid var(--rule);display:flex;gap:10px;align-items:center" id="foot">
+<button class="ta-btn ta-btn--quiet">Share</button><button class="ta-btn ta-btn--commit" style="flex:1;justify-content:center" id="add">Add to plan</button></div>
+</div></div>
+<script>var T=window.TrainingAtlas;document.getElementById('ev').innerHTML=T.enso(3,64)+'<div><div class="ta-evidence__word">Moderate evidence</div><dl><div><dt>Why this rating</dt><dd>Consistent gains in aerobic fitness in small trials. Few long-term outcome studies.</dd></div><div><dt>What would change it</dt><dd>Large trials comparing it with harder intervals over a year or more.</dd></div><div><dt class="ta-data" style="font-size:11px">[n] sources · reviewed [date]</dt></div></dl></div>';
+document.getElementById('add').onclick=function(){document.getElementById('foot').innerHTML='<button class="ta-btn ta-btn--quiet">Share</button><span style="flex:1;display:flex;align-items:center;gap:12px">'+T.seal(null,true)+'<span class="ta-muted" style="font-size:14px">Added to your draft plan</span></span>'};</script>

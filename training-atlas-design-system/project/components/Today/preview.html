@@ -1,0 +1,14 @@
+<!-- @dsCard group="Screens" height=800 width=840 page subtitle="Phone, normal and returning-after-a-break states" -->
+<div class="ta-root" style="padding:10px 15px;display:flex;gap:20px" id="r"></div>
+<script>var T=window.TrainingAtlas,P=[{group:'what',covered:5,total:12},{group:'how',covered:4,total:9},{group:'why',covered:2,total:3},{group:'where',covered:1,total:6}];
+function week(done){return '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 24px">'+['M','T','W','T','F','S','S'].map(function(d,i){var st=done[i];return '<div style="text-align:center"><div class="ta-muted" style="font-size:12px">'+d+'</div><div style="height:30px;margin-top:4px;border-radius:6px;'+(st==2?'background:var(--ink)':st==1?'border:1.5px solid var(--seal)':'background:var(--paper-sunk)')+'"></div></div>'}).join('')+'</div>'}
+function phone(back){return '<div class="ta-phone"><div class="ta-phone__body">'+
+'<div class="ta-muted" style="font-size:14px">Tuesday, week 3 of 8</div>'+
+(back?'<h1 class="ta-display" style="font-size:28px;margin:6px 0 4px">Welcome back.</h1><p class="ta-muted" style="margin:0 0 20px;font-size:15px">A lighter version of today is ready. Start where you are.</p>':'<h1 class="ta-display" style="font-size:28px;margin:6px 0 20px">Lower body</h1>')+
+'<div class="ta-panel" style="margin-bottom:24px">'+(back?'<div class="ta-display" style="font-size:20px">Lower body, light</div>':'')+'<div class="ta-data" style="font-size:14px;margin:4px 0 14px">'+(back?'3 exercises · about 30 min':'5 exercises · about 45 min')+'</div>'+
+'<button class="ta-btn ta-btn--commit ta-btn--block">Start session</button></div>'+
+'<div style="font-weight:500;font-size:14px">This week</div>'+week(back?[0,1,0,0,0,0,0]:[2,1,0,0,0,0,0])+
+'<div style="display:flex;gap:16px;align-items:center;border-top:1px solid var(--rule);padding-top:18px">'+T.coverage(P,96)+'<div><div style="font-weight:500;font-size:14px">Plan coverage</div><div class="ta-muted" style="font-size:13px;line-height:1.5">Strong on what and why. Light on where it comes from.</div></div></div>'+
+(back?'':'<div style="margin-top:18px;border-top:1px solid var(--rule);padding-top:16px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:500;font-size:14px">Block review in 9 days</div><div class="ta-muted" style="font-size:13px">See what worked and what to try next.</div></div><button class="ta-btn ta-btn--quiet">Preview</button></div>')+
+'</div><nav class="ta-nav"><a>Atlas</a><a>Plan</a><a aria-current="page">Today</a></nav></div>'}
+document.getElementById('r').innerHTML=phone(false)+phone(true);</script>

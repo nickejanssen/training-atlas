@@ -1,0 +1,9 @@
+<!-- @dsCard group="Signature" height=300 subtitle="Levels 1 to 5 and the evidence panel" -->
+<div class="ta-root" style="padding:20px;display:grid;gap:20px">
+<div id="row" style="display:flex;gap:18px;flex-wrap:wrap"></div>
+<div class="ta-evidence" style="max-width:520px"><div id="big"></div><div><div class="ta-evidence__word">Moderate evidence</div>
+<dl><div><dt>Why this rating</dt><dd>Consistent results in small trials. Few studies longer than a year.</dd></div>
+<div><dt>What would change it</dt><dd>A large trial in adults over 40 lasting a year or more.</dd></div>
+<div><dt class="ta-data" style="font-size:11px">[n] sources · reviewed [date]</dt></div></dl></div></div>
+</div>
+<script>var T=window.TrainingAtlas,W=T.evidenceWords;document.getElementById('row').innerHTML=[1,2,3,4,5].map(function(n){return '<div style="text-align:center">'+T.enso(n,64)+'<div class="ta-muted" style="font-size:12px">'+W[n]+'</div></div>'}).join('');document.getElementById('big').innerHTML=T.enso(3,72);</script>

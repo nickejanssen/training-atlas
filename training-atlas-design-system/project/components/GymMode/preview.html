@@ -1,0 +1,14 @@
+<!-- @dsCard group="Screens" height=800 width=420 page subtitle="Phone, mid-session" -->
+<div class="ta-root" style="padding:10px 15px"><div class="ta-phone ta-gym"><div class="ta-phone__body" style="display:flex;flex-direction:column">
+<div style="display:flex;justify-content:space-between;font-size:14px"><span class="ta-muted">Lower body · 2 of 5</span><span class="ta-data ta-muted">18:40</span></div>
+<h1 class="ta-display" style="font-size:30px;margin:28px 0 4px">Back squat</h1>
+<div class="ta-data ta-muted" id="set" style="font-size:15px">Set 2 of 3</div>
+<div class="ta-data" style="font-size:64px;line-height:1;letter-spacing:-.03em;margin:28px 0 6px">60<span style="font-size:24px"> kg</span></div>
+<div class="ta-data" style="font-size:40px;line-height:1">× 8</div>
+<div style="margin-top:36px"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="ta-muted" style="font-size:14px">Rest</span><span class="ta-data" id="rest" style="font-size:24px">1:42</span></div>
+<div class="ta-meter" style="margin-top:8px"><i id="bar" style="width:62%"></i></div></div>
+<div style="flex:1"></div>
+<div class="ta-muted" style="font-size:13px;margin-bottom:12px">Next: Romanian deadlift · 3 × 10 @ 50 kg</div>
+<div style="display:grid;grid-template-columns:1fr 2.2fr;gap:10px"><button class="ta-btn ta-btn--xl" style="background:transparent;color:var(--gym-text);border-color:var(--gym-muted);justify-content:center">Edit</button><button class="ta-btn ta-btn--commit ta-btn--xl" id="done" style="justify-content:center">Set done</button></div>
+</div></div></div>
+<script>var s=2;document.getElementById('done').onclick=function(){s=Math.min(3,s+1);document.getElementById('set').textContent='Set '+s+' of 3';var b=document.getElementById('bar');b.style.transition='none';b.style.width='0%';b.offsetWidth;b.style.transition='width 240ms cubic-bezier(.34,1.56,.64,1)';b.style.width='100%';document.getElementById('rest').textContent='2:00'};</script>
