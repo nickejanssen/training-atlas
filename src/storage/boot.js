@@ -59,7 +59,9 @@ export function bootStorage(win, deps, start) {
       const { db } = migrateLegacy(oldValues(plain), ctx);
       store.setDb(db); store.touchAll(); store.flush();
     }
-    start(store, createLegacyLS(store, win, deps));
+    const ls = createLegacyLS(store, win, deps);
+    const reload = () => Promise.resolve(backend.load()).then(db => { if (db) { store.setDb(db); ls.invalidate(); } });
+    start(store, ls, reload);
   }
   const fallback = () => { const b = plain ? localBackend(plain) : memoryBackend(); begin(b, b.load()); };
   let factory = null; try { factory = win.indexedDB || null; } catch (e) { factory = null; }
@@ -67,4 +69,15 @@ export function bootStorage(win, deps, start) {
   const idb = idbBackend(factory);
   idb.load().then(data => begin(idb, data), fallback);
   try { if (win.navigator.storage && win.navigator.storage.persist) win.navigator.storage.persist().catch(() => {}); } catch (e) { /* optional */ }
+}
+
+/* Tell other tabs when this one has saved, and call onOtherTabSaved when another one has. */
+export function watchOtherTabs(win, store, onOtherTabSaved) {
+  if (typeof win.BroadcastChannel !== 'function') return;
+  const chan = new win.BroadcastChannel('training-atlas-store');
+  let last = null;
+  store.onChange(st => {
+    if (st.saved && st.lastSavedAt && st.lastSavedAt !== last) { last = st.lastSavedAt; chan.postMessage({ type: 'saved', at: st.lastSavedAt }); }
+  });
+  chan.onmessage = e => { if (e && e.data && e.data.type === 'saved') onOtherTabSaved(); };
 }

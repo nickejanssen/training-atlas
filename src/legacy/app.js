@@ -5,7 +5,8 @@ import GOAL_FOCUS_DATA from '../../data/atlas/goal-focus.json';
 import GOAL_HOW_DATA from '../../data/atlas/goal-how.json';
 import { exportBackup, parseBackup as readBackup } from '../storage/backup.js';
 import { newId } from '../storage/records.js';
-export function startApp(LS, store, deps){
+import { watchOtherTabs } from '../storage/boot.js';
+export function startApp(LS, store, deps, reload){
 /* ===== Motifs: enso, coverage, seal (from bundle.js, verbatim) ===== */
 var WORDS=["","Anecdotal","Emerging","Moderate","Strong","Very strong"];
 function enso(score,size){size=size||64;var r=38,C=2*Math.PI*r,f=Math.max(0,Math.min(5,score))/5;
@@ -1643,13 +1644,20 @@ function fmtBackup(){
  var v=LS.getItem(LASTBACKUP_KEY); if(!v) return 'You have not backed up yet.';
  var d=new Date(+v); return 'Last backup: '+d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+'.';
 }
+function savedLineText(){
+ var st=store.status();
+ if(st.kind==='memory') return 'Not saved on this device. ';
+ if(st.error) return 'Could not save just now. Your changes are kept while this page is open. ';
+ var when=st.lastSavedAt?' Last saved '+new Date(st.lastSavedAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})+'.':'';
+ return 'Saved on this device.'+when+' ';
+}
 function dataLinkHTML(){
- return '<p class="ta-muted ta-body-sm" style="margin:36px 0 0;text-align:center">'+(storageOK()?'Saved on this device. ':'Not saved on this device. ')+'<button class="ta-btn ta-btn--text" data-act="opendata">Back up or restore</button></p>';
+ return '<p class="ta-muted ta-body-sm" style="margin:36px 0 0;text-align:center"><span id="save-line">'+esc(savedLineText())+'</span><button class="ta-btn ta-btn--text" data-act="opendata">Back up or restore</button></p>';
 }
 function dataSheetHTML(){
  return '<div class="ta-scrim" data-act="closedata"></div><div class="ta-sheetwrap"><div class="ta-sheet ta-enter" style="max-height:88vh;overflow:auto">'+
   '<h2 class="ta-title" style="margin:0 0 6px">Your data</h2>'+
-  '<p class="ta-muted ta-body-sm" style="margin:0 0 14px">'+(storageOK()?'Your plan and sessions are saved on this device, in this browser. Clearing site data or switching browsers removes them, so keep a backup.':'This browser is not saving anything right now. Copy a backup below before you close this page.')+' '+fmtBackup()+'</p>'+
+  '<p class="ta-muted ta-body-sm" style="margin:0 0 14px">'+(storageOK()?'Your plan and your logs are kept in this browser, on this device. Nothing is sent anywhere. Clearing site data removes it, and some phones clear it by themselves if the app is not opened for a while. Adding the app to your home screen and keeping a backup file are what protect it.':'This browser is not saving anything right now. Copy a backup below before you close this page.')+' '+fmtBackup()+'</p>'+
   '<div style="display:flex;gap:10px;margin-bottom:12px"><button class="ta-btn ta-btn--commit" style="flex:1" data-act="export-file">Download backup</button><button class="ta-btn ta-btn--quiet" style="flex:1" data-act="export-copy">Copy as text</button></div>'+
   '<textarea id="backup-text" class="ta-search" style="height:96px;align-items:flex-start;padding-top:10px;width:100%" placeholder="Backup text appears here. To restore, paste a backup here." aria-label="Backup text"></textarea>'+
   '<div style="display:flex;gap:10px;margin-top:10px"><button class="ta-btn ta-btn--quiet" style="flex:1" data-act="restore-text">Restore from text</button><label class="ta-btn ta-btn--quiet" style="flex:1;cursor:pointer;justify-content:center;position:relative;overflow:hidden">Restore from file<input id="backup-file" type="file" accept=".json,application/json" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div>'+
@@ -2273,6 +2281,10 @@ document.addEventListener('visibilitychange',function(){
 wireWeekDrag();
 restoreGym();
 render();
+store.onChange(function(){ var el=document.getElementById('save-line'); if(el){ var t=savedLineText(); if(el.textContent!==t) el.textContent=t; } });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') store.flush(); });
+window.addEventListener('pagehide',function(){ store.flush(); });
+watchOtherTabs(window,store,function(){ if(reload) reload().then(function(){ PLAN=loadPlan(); render(); }); });
 
 
 /* ===== Test hooks (test build only; removed from the real build) ===== */

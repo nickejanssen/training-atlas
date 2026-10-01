@@ -6,7 +6,10 @@ const status=w=>$(w,'#backup-status').textContent;
 let w=boot();makePlan(w);
 ok('main screens carry the quiet saved line',/Saved on this device\./.test(txt(w))&&has(w,'[data-act="opendata"]'));
 click(w,'[data-act="opendata"]');
-ok('the sheet explains where data lives and that no backup exists yet',/saved on this device, in this browser/.test(sheetT(w))&&/You have not backed up yet/.test(sheetT(w)));
+ok('the sheet explains where data lives, what can remove it, and that no backup exists yet',/kept in this browser, on this device/.test(sheetT(w))&&/Clearing site data removes it/.test(sheetT(w))&&/You have not backed up yet/.test(sheetT(w)));
+w.eval('__ta.store.flush()');w.eval('render()');
+ok('once something is written the line says when',/Saved on this device\. Last saved \d/.test(txt(w)));
+click(w,'[data-act="opendata"]');
 ok('it offers download, copy, restore from text, restore from file',has(w,'[data-act="export-file"]')&&has(w,'[data-act="export-copy"]')&&has(w,'[data-act="restore-text"]')&&has(w,'#backup-file'));
 // ===== export =====
 click(w,'[data-act="export-copy"]');

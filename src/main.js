@@ -7,4 +7,4 @@ import { startApp } from './legacy/app.js';
 
 const goalPlates = new Set(PLATES.filter(p => p.group === 'why').map(p => p.no));
 const deps = { exerciseIndex: buildExerciseIndex(LIBRARY), isGoalPlate: no => goalPlates.has(no) };
-bootStorage(window, deps, (store, ls) => startApp(ls, store, deps));
+bootStorage(window, deps, (store, ls, reload) => startApp(ls, store, deps, reload));
