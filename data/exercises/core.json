@@ -1,0 +1,1312 @@
+[
+ {
+  "id": "walk-wu",
+  "name": "Brisk walk warm-up",
+  "pattern": "warm",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Aerobic endurance"
+  ],
+  "section": "warmup",
+  "defaults": {
+   "sets": 1,
+   "reps": "5 min",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "bike-wu",
+  "name": "Easy bike warm-up",
+  "pattern": "warm",
+  "equipment": [
+   "Cardio machines (ergs)"
+  ],
+  "qualities": [
+   "Aerobic endurance"
+  ],
+  "section": "warmup",
+  "defaults": {
+   "sets": 1,
+   "reps": "5 min",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "jrope",
+  "name": "Jump rope",
+  "pattern": "warm",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Coordination",
+   "Aerobic endurance"
+  ],
+  "section": "warmup",
+  "defaults": {
+   "sets": 2,
+   "reps": "45 s",
+   "effort": "Easy",
+   "rest": "30 s"
+  }
+ },
+ {
+  "id": "jacks",
+  "name": "Jumping jacks",
+  "pattern": "warm",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Coordination"
+  ],
+  "section": "warmup",
+  "defaults": {
+   "sets": 1,
+   "reps": "45 s",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "legswing",
+  "name": "Leg swings",
+  "pattern": "mob",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Mobility"
+  ],
+  "section": "warmup",
+  "defaults": {
+   "sets": 1,
+   "reps": "10 each way",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "wgs",
+  "name": "World’s greatest stretch",
+  "pattern": "mob",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Mobility",
+   "Flexibility"
+  ],
+  "section": "warmup",
+  "defaults": {
+   "sets": 1,
+   "reps": "5 each side",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "catcow",
+  "name": "Cat-cow",
+  "pattern": "mob",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Mobility"
+  ],
+  "section": "warmup",
+  "defaults": {
+   "sets": 1,
+   "reps": "10",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "cars",
+  "name": "Hip and shoulder circles",
+  "pattern": "mob",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Mobility"
+  ],
+  "section": "warmup",
+  "defaults": {
+   "sets": 1,
+   "reps": "5 each way",
+   "effort": "Slow and controlled",
+   "rest": ""
+  }
+ },
+ {
+  "id": "pullapart",
+  "name": "Band pull-apart",
+  "pattern": "mob",
+  "equipment": [
+   "Resistance bands"
+  ],
+  "qualities": [
+   "Mobility"
+  ],
+  "section": "warmup",
+  "defaults": {
+   "sets": 2,
+   "reps": "15",
+   "effort": "Easy",
+   "rest": "30 s"
+  }
+ },
+ {
+  "id": "boxjump",
+  "name": "Box jump",
+  "pattern": "power",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Power"
+  ],
+  "section": "skill",
+  "defaults": {
+   "sets": 3,
+   "reps": "5",
+   "effort": "Crisp, never tired",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "broadjump",
+  "name": "Broad jump",
+  "pattern": "power",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Power"
+  ],
+  "section": "skill",
+  "defaults": {
+   "sets": 3,
+   "reps": "4",
+   "effort": "Crisp, never tired",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "medslam",
+  "name": "Medicine ball slam",
+  "pattern": "power",
+  "equipment": [
+   "Odd objects"
+  ],
+  "qualities": [
+   "Power"
+  ],
+  "section": "skill",
+  "defaults": {
+   "sets": 3,
+   "reps": "6",
+   "effort": "Fast and hard",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "swing",
+  "name": "Kettlebell swing",
+  "pattern": "power",
+  "equipment": [
+   "Kettlebell"
+  ],
+  "qualities": [
+   "Power",
+   "Anaerobic capacity"
+  ],
+  "section": "skill",
+  "defaults": {
+   "sets": 3,
+   "reps": "10",
+   "effort": "2 reps left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "sprint",
+  "name": "Short sprint (20 m)",
+  "pattern": "power",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Speed",
+   "Power"
+  ],
+  "section": "skill",
+  "defaults": {
+   "sets": 4,
+   "reps": "20 m",
+   "effort": "Fast, full recovery",
+   "rest": "2 min"
+  }
+ },
+ {
+  "id": "slbal",
+  "name": "Single-leg balance hold",
+  "pattern": "balance",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Balance",
+   "Proprioception"
+  ],
+  "section": "skill",
+  "defaults": {
+   "sets": 2,
+   "reps": "30 s each",
+   "effort": "Steady",
+   "rest": ""
+  }
+ },
+ {
+  "id": "handstand",
+  "name": "Handstand practice",
+  "pattern": "balance",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Coordination",
+   "Balance"
+  ],
+  "section": "skill",
+  "defaults": {
+   "sets": 5,
+   "reps": "20 s",
+   "effort": "Quality holds",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "tgu",
+  "name": "Turkish get-up",
+  "pattern": "balance",
+  "equipment": [
+   "Kettlebell"
+  ],
+  "qualities": [
+   "Coordination",
+   "Mobility"
+  ],
+  "section": "skill",
+  "defaults": {
+   "sets": 3,
+   "reps": "1 each side",
+   "effort": "Smooth and slow",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "backsquat",
+  "name": "Back squat",
+  "pattern": "squat",
+  "equipment": [
+   "Barbell"
+  ],
+  "qualities": [
+   "Maximal strength",
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "5",
+   "effort": "2 reps left",
+   "rest": "3 min"
+  }
+ },
+ {
+  "id": "goblet",
+  "name": "Goblet squat",
+  "pattern": "squat",
+  "equipment": [
+   "Kettlebell",
+   "Dumbbells"
+  ],
+  "qualities": [
+   "Hypertrophy",
+   "Mobility"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-12",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "bwsquat",
+  "name": "Bodyweight squat",
+  "pattern": "squat",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Muscular endurance"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "15-20",
+   "effort": "2 reps left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "legpress",
+  "name": "Leg press",
+  "pattern": "squat",
+  "equipment": [
+   "Machines"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "10-15",
+   "effort": "2 reps left",
+   "rest": "2 min"
+  }
+ },
+ {
+  "id": "split",
+  "name": "Split squat",
+  "pattern": "single",
+  "equipment": [
+   "Dumbbells",
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Hypertrophy",
+   "Balance"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-10 each",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "stepup",
+  "name": "Step-up",
+  "pattern": "single",
+  "equipment": [
+   "Dumbbells",
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Hypertrophy",
+   "Balance"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-10 each",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "deadlift",
+  "name": "Deadlift",
+  "pattern": "hinge",
+  "equipment": [
+   "Barbell"
+  ],
+  "qualities": [
+   "Maximal strength"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "5",
+   "effort": "2 reps left",
+   "rest": "3 min"
+  }
+ },
+ {
+  "id": "rdl",
+  "name": "Romanian deadlift",
+  "pattern": "hinge",
+  "equipment": [
+   "Barbell",
+   "Dumbbells"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-10",
+   "effort": "2 reps left",
+   "rest": "2 min"
+  }
+ },
+ {
+  "id": "kbdl",
+  "name": "Kettlebell deadlift",
+  "pattern": "hinge",
+  "equipment": [
+   "Kettlebell"
+  ],
+  "qualities": [
+   "Maximal strength"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-10",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "hipthrust",
+  "name": "Hip thrust",
+  "pattern": "hinge",
+  "equipment": [
+   "Barbell",
+   "Dumbbells",
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "10-12",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "bench",
+  "name": "Bench press",
+  "pattern": "push",
+  "equipment": [
+   "Barbell"
+  ],
+  "qualities": [
+   "Maximal strength",
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "5-8",
+   "effort": "2 reps left",
+   "rest": "3 min"
+  }
+ },
+ {
+  "id": "dbbench",
+  "name": "Dumbbell bench press",
+  "pattern": "push",
+  "equipment": [
+   "Dumbbells"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-12",
+   "effort": "2 reps left",
+   "rest": "2 min"
+  }
+ },
+ {
+  "id": "pushup",
+  "name": "Push-up",
+  "pattern": "push",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Muscular endurance",
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-15",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "ohp",
+  "name": "Overhead press",
+  "pattern": "push",
+  "equipment": [
+   "Barbell"
+  ],
+  "qualities": [
+   "Maximal strength"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "5-8",
+   "effort": "2 reps left",
+   "rest": "2 min"
+  }
+ },
+ {
+  "id": "dbohp",
+  "name": "Dumbbell shoulder press",
+  "pattern": "push",
+  "equipment": [
+   "Dumbbells",
+   "Kettlebell"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-12",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "dip",
+  "name": "Dip",
+  "pattern": "push",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "6-12",
+   "effort": "2 reps left",
+   "rest": "2 min"
+  }
+ },
+ {
+  "id": "chestpress",
+  "name": "Chest press machine",
+  "pattern": "push",
+  "equipment": [
+   "Machines"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "10-12",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "pullup",
+  "name": "Pull-up",
+  "pattern": "pull",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Maximal strength",
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "3-8",
+   "effort": "2 reps left",
+   "rest": "2 min"
+  }
+ },
+ {
+  "id": "pulldown",
+  "name": "Lat pulldown",
+  "pattern": "pull",
+  "equipment": [
+   "Machines",
+   "Cables"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "10-12",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "bbrow",
+  "name": "Barbell row",
+  "pattern": "pull",
+  "equipment": [
+   "Barbell"
+  ],
+  "qualities": [
+   "Maximal strength",
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "6-10",
+   "effort": "2 reps left",
+   "rest": "2 min"
+  }
+ },
+ {
+  "id": "dbrow",
+  "name": "One-arm dumbbell row",
+  "pattern": "pull",
+  "equipment": [
+   "Dumbbells",
+   "Kettlebell"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-12 each",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "invrow",
+  "name": "Inverted row",
+  "pattern": "pull",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Muscular endurance"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-12",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "cablerow",
+  "name": "Seated cable row",
+  "pattern": "pull",
+  "equipment": [
+   "Cables",
+   "Machines"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "10-12",
+   "effort": "2 reps left",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "bandrow",
+  "name": "Band row",
+  "pattern": "pull",
+  "equipment": [
+   "Resistance bands"
+  ],
+  "qualities": [
+   "Muscular endurance"
+  ],
+  "section": "main",
+  "defaults": {
+   "sets": 3,
+   "reps": "15",
+   "effort": "2 reps left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "facepull",
+  "name": "Face pull",
+  "pattern": "pull",
+  "equipment": [
+   "Cables",
+   "Resistance bands"
+  ],
+  "qualities": [
+   "Mobility"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 2,
+   "reps": "15",
+   "effort": "2 reps left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "latraise",
+  "name": "Lateral raise",
+  "pattern": "arms",
+  "equipment": [
+   "Dumbbells",
+   "Cables"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "12-15",
+   "effort": "1 rep left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "curl",
+  "name": "Biceps curl",
+  "pattern": "arms",
+  "equipment": [
+   "Dumbbells",
+   "Cables",
+   "Resistance bands"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "10-15",
+   "effort": "1 rep left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "triext",
+  "name": "Triceps extension",
+  "pattern": "arms",
+  "equipment": [
+   "Dumbbells",
+   "Cables",
+   "Resistance bands"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "10-15",
+   "effort": "1 rep left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "legcurl",
+  "name": "Leg curl",
+  "pattern": "hinge",
+  "equipment": [
+   "Machines"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "10-15",
+   "effort": "1 rep left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "calf",
+  "name": "Calf raise",
+  "pattern": "single",
+  "equipment": [
+   "Bodyweight",
+   "Dumbbells",
+   "Machines"
+  ],
+  "qualities": [
+   "Hypertrophy"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "12-20",
+   "effort": "1 rep left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "slrdl",
+  "name": "Single-leg Romanian deadlift",
+  "pattern": "single",
+  "equipment": [
+   "Dumbbells",
+   "Kettlebell",
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Balance",
+   "Proprioception"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "8 each",
+   "effort": "2 reps left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "plank",
+  "name": "Plank",
+  "pattern": "core",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Muscular endurance"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "30-45 s",
+   "effort": "Solid position",
+   "rest": "45 s"
+  }
+ },
+ {
+  "id": "sideplank",
+  "name": "Side plank",
+  "pattern": "core",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Muscular endurance"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 2,
+   "reps": "20-30 s each",
+   "effort": "Solid position",
+   "rest": "30 s"
+  }
+ },
+ {
+  "id": "deadbug",
+  "name": "Dead bug",
+  "pattern": "core",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Coordination"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "8 each side",
+   "effort": "Slow and controlled",
+   "rest": "45 s"
+  }
+ },
+ {
+  "id": "pallof",
+  "name": "Pallof press",
+  "pattern": "core",
+  "equipment": [
+   "Cables",
+   "Resistance bands"
+  ],
+  "qualities": [
+   "Muscular endurance"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "10 each side",
+   "effort": "Controlled",
+   "rest": "45 s"
+  }
+ },
+ {
+  "id": "kneeraise",
+  "name": "Hanging knee raise",
+  "pattern": "core",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Muscular endurance"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "8-12",
+   "effort": "2 reps left",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "farmer",
+  "name": "Farmer carry",
+  "pattern": "carry",
+  "equipment": [
+   "Dumbbells",
+   "Kettlebell",
+   "Odd objects"
+  ],
+  "qualities": [
+   "Work capacity",
+   "Muscular endurance"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "40 m",
+   "effort": "Heavy but upright",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "suitcase",
+  "name": "Suitcase carry",
+  "pattern": "carry",
+  "equipment": [
+   "Dumbbells",
+   "Kettlebell"
+  ],
+  "qualities": [
+   "Muscular endurance",
+   "Balance"
+  ],
+  "section": "acc",
+  "defaults": {
+   "sets": 3,
+   "reps": "30 m each side",
+   "effort": "Stay level",
+   "rest": "60 s"
+  }
+ },
+ {
+  "id": "z2bike",
+  "name": "Zone 2 bike",
+  "pattern": "cardio",
+  "equipment": [
+   "Cardio machines (ergs)"
+  ],
+  "qualities": [
+   "Aerobic endurance"
+  ],
+  "section": "cond",
+  "defaults": {
+   "sets": 1,
+   "reps": "30-45 min",
+   "effort": "Talk pace",
+   "rest": ""
+  }
+ },
+ {
+  "id": "walk",
+  "name": "Brisk walk",
+  "pattern": "cardio",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Aerobic endurance"
+  ],
+  "section": "cond",
+  "defaults": {
+   "sets": 1,
+   "reps": "30-60 min",
+   "effort": "Talk pace",
+   "rest": ""
+  }
+ },
+ {
+  "id": "run",
+  "name": "Easy run",
+  "pattern": "cardio",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Aerobic endurance"
+  ],
+  "section": "cond",
+  "defaults": {
+   "sets": 1,
+   "reps": "20-40 min",
+   "effort": "Talk pace",
+   "rest": ""
+  }
+ },
+ {
+  "id": "ruck",
+  "name": "Ruck walk",
+  "pattern": "cardio",
+  "equipment": [
+   "Odd objects"
+  ],
+  "qualities": [
+   "Aerobic endurance",
+   "Muscular endurance"
+  ],
+  "section": "cond",
+  "defaults": {
+   "sets": 1,
+   "reps": "30-45 min",
+   "effort": "Talk pace",
+   "rest": ""
+  }
+ },
+ {
+  "id": "stairs",
+  "name": "Stair climbing intervals",
+  "pattern": "cardio",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Aerobic endurance",
+   "Anaerobic capacity"
+  ],
+  "section": "cond",
+  "defaults": {
+   "sets": 4,
+   "reps": "2 min",
+   "effort": "Hard",
+   "rest": "2 min easy"
+  }
+ },
+ {
+  "id": "rowint",
+  "name": "Rowing intervals",
+  "pattern": "cardio",
+  "equipment": [
+   "Cardio machines (ergs)"
+  ],
+  "qualities": [
+   "Anaerobic capacity",
+   "Aerobic endurance"
+  ],
+  "section": "cond",
+  "defaults": {
+   "sets": 6,
+   "reps": "1 min",
+   "effort": "Hard",
+   "rest": "1 min easy"
+  }
+ },
+ {
+  "id": "bikeint",
+  "name": "Bike intervals (4 x 4)",
+  "pattern": "cardio",
+  "equipment": [
+   "Cardio machines (ergs)"
+  ],
+  "qualities": [
+   "Aerobic endurance"
+  ],
+  "section": "cond",
+  "defaults": {
+   "sets": 4,
+   "reps": "4 min",
+   "effort": "Very hard",
+   "rest": "3 min easy"
+  }
+ },
+ {
+  "id": "bikesprint",
+  "name": "Bike sprints",
+  "pattern": "cardio",
+  "equipment": [
+   "Cardio machines (ergs)"
+  ],
+  "qualities": [
+   "Anaerobic capacity",
+   "Power"
+  ],
+  "section": "cond",
+  "defaults": {
+   "sets": 4,
+   "reps": "20-30 s",
+   "effort": "All-out",
+   "rest": "3 min easy"
+  }
+ },
+ {
+  "id": "sled",
+  "name": "Sled push",
+  "pattern": "cardio",
+  "equipment": [
+   "Sled"
+  ],
+  "qualities": [
+   "Work capacity",
+   "Anaerobic capacity"
+  ],
+  "section": "cond",
+  "defaults": {
+   "sets": 6,
+   "reps": "20 m",
+   "effort": "Hard",
+   "rest": "90 s"
+  }
+ },
+ {
+  "id": "breathe",
+  "name": "Extended-exhale breathing",
+  "pattern": "breath",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Breath control",
+   "Vagal tone / HRV"
+  ],
+  "section": "cool",
+  "defaults": {
+   "sets": 1,
+   "reps": "3-5 min",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "boxbreath",
+  "name": "Box breathing",
+  "pattern": "breath",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Breath control"
+  ],
+  "section": "cool",
+  "defaults": {
+   "sets": 1,
+   "reps": "3-5 min",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "hamstretch",
+  "name": "Hamstring stretch",
+  "pattern": "mob",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Flexibility"
+  ],
+  "section": "cool",
+  "defaults": {
+   "sets": 1,
+   "reps": "45 s each",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "hipflex",
+  "name": "Hip flexor stretch",
+  "pattern": "mob",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Flexibility"
+  ],
+  "section": "cool",
+  "defaults": {
+   "sets": 1,
+   "reps": "45 s each",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "chestopen",
+  "name": "Doorway chest stretch",
+  "pattern": "mob",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Flexibility"
+  ],
+  "section": "cool",
+  "defaults": {
+   "sets": 1,
+   "reps": "45 s",
+   "effort": "Easy",
+   "rest": ""
+  }
+ },
+ {
+  "id": "yogaflow",
+  "name": "Easy yoga flow",
+  "pattern": "mob",
+  "equipment": [
+   "Bodyweight"
+  ],
+  "qualities": [
+   "Flexibility",
+   "Mobility",
+   "Breath control"
+  ],
+  "section": "cool",
+  "defaults": {
+   "sets": 1,
+   "reps": "10-20 min",
+   "effort": "Easy",
+   "rest": ""
+  }
+ }
+]
