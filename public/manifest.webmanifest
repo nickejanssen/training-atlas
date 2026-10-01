@@ -1,0 +1,10 @@
+{
+  "name": "Training Atlas",
+  "short_name": "Atlas",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F2F1ED",
+  "theme_color": "#F2F1ED",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

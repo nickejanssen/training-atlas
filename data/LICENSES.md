@@ -17,6 +17,8 @@ Every dataset or asset brought into `data/` is listed here before it is imported
 - wger exercise database: exercise data is Creative Commons Attribution-ShareAlike (CC BY-SA 3.0 per its documentation, with per-entry variation per its repository). Share-alike conflicts with keeping `data/` under one license of our choosing. Checked 2026-09-30.
 - ExerciseDB: license not verified. Not imported.
 
-## Fonts (bundled in Part E)
+## Fonts (bundled with the app, not part of the open data)
 
-Recorded in Part E, Task E6, after each license file is read.
+- Shippori Mincho, Hanken Grotesk, DM Mono, via the @fontsource packages. Latin and Latin Extended subsets only.
+- License: SIL Open Font License 1.1, read from each package's LICENSE file and its package.json ("OFL-1.1").
+- Checked: 2026-10-01

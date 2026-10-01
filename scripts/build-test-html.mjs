@@ -14,7 +14,7 @@ const result = await build({
   outdir: 'dist-test',
   minify: false,
   legalComments: 'none',
-  loader: { '.json': 'json', '.css': 'css', '.woff2': 'dataurl' },
+  loader: { '.json': 'json', '.css': 'css', '.woff2': 'empty', '.woff': 'empty' },
   define: { __TA_TEST__: 'true' },
   logLevel: 'warning'
 });

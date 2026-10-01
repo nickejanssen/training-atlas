@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500&family=Hanken+Grotesk:wght@400;500&family=DM+Mono:wght@400&display=swap');
 /* ============ TOKENS (from tokens.json) ============ */
 :root{
  --paper:#F2F1ED; --paper-raised:#FAF9F6; --paper-sunk:#E8E6E0;
