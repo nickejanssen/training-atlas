@@ -3,7 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "test": "node tests/legacy/run-all.js"
+    "test": "node tests/legacy/run-all.js",
+    "test:prove": "node tests/legacy/prove.js"
   },
   "devDependencies": {
     "jsdom": "^30.1.1"
