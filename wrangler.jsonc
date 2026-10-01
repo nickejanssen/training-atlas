@@ -3,6 +3,7 @@
   "name": "training-atlas",
   "compatibility_date": "2026-09-30",
   "assets": { "directory": "./dist" },
-  // Lets Cloudflare build a preview for branches other than main.
-  "previews": {}
+  // Lets Cloudflare build a preview for branches other than main, and gives each one a workers.dev address.
+  "previews": {},
+  "preview_urls": true
 }
