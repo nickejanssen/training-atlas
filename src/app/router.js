@@ -1,0 +1,75 @@
+import { S } from './context.js';
+import { baselinePageHTML, clearT, initTest, safetySheetHTML, testViewHTML } from './baseline-tests.js';
+import { planRouteHTML } from './block-review.js';
+import { headerHTML, navHTML, storageBannerHTML } from './chrome.js';
+import { hasChosenLens, hasStartChoice, isCommitted } from './data-access.js';
+import { dataLinkHTML, dataSheetHTML } from './data-sheet.js';
+import { planGateHTML } from './draft-plan.js';
+import { gym, gymHTML, releaseWake, summaryHTML } from './gym.js';
+import { startChoiceHTML } from './plan-start.js';
+import { mSheet, measureSheetHTML, progressHTML } from './progress-page.js';
+import { reviewHTML } from './review-page.js';
+import { sessionSheetHTML, sheet } from './session-sheet.js';
+import { todayHTML } from './today.js';
+import { atlasHomeHTML } from '../atlas/atlas-home.js';
+import { entryHTML } from '../atlas/entry.js';
+
+export function route(){
+ var hash=location.hash.replace('#','');
+ if(hash && hash.indexOf('plate:')===0){
+  return {view:'entry',no:hash.slice(6)};
+ }
+ if(hash && hash.indexOf('gym:')===0 && gym.sid){
+  return {view:'gym'};
+ }
+ if(hash==='today') return {view:'today'};
+ if(hash==='review') return {view:'review'};
+ if(hash==='summary') return {view:'summary'};
+ if(hash==='progress') return {view:'progress'};
+ if(hash==='baseline') return {view:'baseline'};
+ if(hash&&hash.indexOf('test:')===0){ var tid=hash.slice(5); if(S.tRun.id!==tid) initTest(tid); return {view:'test'}; }
+ if(hash==='plan'||hash==='week') return {view:'plan'};
+ if(hash==='start') return {view:'startchoice'};
+ if(hash==='atlas') return {view:'atlas',firstVisit:!hasChosenLens()};
+ if(!hash && isCommitted()) return {view:'today'};
+ if(!hash && !S.PLAN.length && !isCommitted() && !hasStartChoice()) return {view:'startchoice'};
+ return {view:'atlas',firstVisit:!hasChosenLens()};
+}
+
+/* ===== Mount ===== */
+export function render(){
+ S.current=route();
+ var app=document.getElementById('app');
+ var html='';
+ if(S.current.view==='entry'){
+  html='<div class="ta-page-pad">'+storageBannerHTML()+entryHTML(S.current.no)+'</div>';
+ } else if(S.current.view==='startchoice'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+startChoiceHTML()+dataLinkHTML()+'</div>';
+ } else if(S.current.view==='plan'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+planRouteHTML()+dataLinkHTML()+'</div>';
+ } else if(S.current.view==='today'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+todayHTML()+dataLinkHTML()+'</div>';
+ } else if(S.current.view==='baseline'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+baselinePageHTML()+'</div>';
+ } else if(S.current.view==='test'){
+  var tv=testViewHTML(); S.testFull=tv.full; html=tv.full?tv.html:'<div class="ta-app ta-page-pad">'+storageBannerHTML()+tv.html+'</div>';
+ } else if(S.current.view==='progress'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+progressHTML()+'</div>';
+ } else if(S.current.view==='summary'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+summaryHTML()+'</div>';
+ } else if(S.current.view==='review'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+reviewHTML()+'</div>';
+ } else if(S.current.view==='gym'){
+  html=gymHTML();
+ } else {
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+atlasHomeHTML()+dataLinkHTML()+'</div>';
+ }
+ if(S.current.view!=='test'&&S.tRun.timer){ clearT(); if(!gym.sid) releaseWake(); }
+ app.innerHTML=((S.current.view==='gym'||(S.current.view==='test'&&S.testFull))?'':headerHTML())+html+navHTML();
+ var sr=document.getElementById('sheet-root');
+ var oldSh=sr.querySelector('.ta-sheet'), keepTop=oldSh?oldSh.scrollTop:0;
+ sr.innerHTML=S.dataOpen?dataSheetHTML():(S.tSafetyOpen?safetySheetHTML():(mSheet.open&&S.current.view!=='gym'?measureSheetHTML():(sheet.open&&S.current.view!=='gym'?sessionSheetHTML():(S.gateOpen?planGateHTML():''))));
+ var newSh=sr.querySelector('.ta-sheet'); if(newSh&&oldSh&&!S.sheetAnim) newSh.scrollTop=keepTop;
+ S.sheetAnim=false;
+ if(S.stampQueue){ var el=document.querySelector('[data-stamp="'+S.stampQueue+'"] .ta-seal'); if(el) el.classList.add('is-stamping'); S.stampQueue=null; }
+}

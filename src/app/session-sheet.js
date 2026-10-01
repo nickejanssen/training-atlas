@@ -1,0 +1,72 @@
+import { S } from './context.js';
+import { planEquipSet, ppLoad } from './data-access.js';
+import { chipRow, esc, fieldHTML } from './html.js';
+import { LIB } from '../data/library.js';
+import { DAYS, SECMAP, SECTIONS, TYPES, TYPE_ORDER } from '../engine/constants.js';
+import { sessionNotes } from '../engine/review.js';
+import { isRot, whereIs } from '../engine/schedule.js';
+
+/* ===== Planner workspace: week board, Unscheduled tray, session sheet ===== */
+export var sheet={open:false,mode:'edit',id:null,sec:null,q:'',all:false,mine:true,confirmDelete:false};
+export function itemRowHTML(sec,it,idx,len){
+ return '<div class="ta-panel" style="padding:10px 12px;margin-bottom:8px;border-radius:8px">'+
+  '<div style="display:flex;gap:6px;align-items:center"><input class="ta-in" style="font-weight:500" data-itf="name" data-item="'+it.id+'" value="'+esc(it.name)+'" aria-label="Exercise name">'+
+  '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemup" data-item="'+it.id+'" aria-label="Move up"'+(idx===0?' disabled':'')+'>\u2191</button>'+
+  '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemdown" data-item="'+it.id+'" aria-label="Move down"'+(idx===len-1?' disabled':'')+'>\u2193</button>'+
+  '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemrm" data-item="'+it.id+'" aria-label="Remove exercise">\u00d7</button></div>'+
+  '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">'+
+  fieldHTML('Sets','data-itf="sets" data-item="'+it.id+'"',it.sets)+fieldHTML('Reps or time','data-itf="reps" data-item="'+it.id+'"',it.reps)+fieldHTML('Effort','data-itf="eff" data-item="'+it.id+'"',it.eff)+fieldHTML('Rest','data-itf="rest" data-item="'+it.id+'"',it.rest)+'</div></div>';
+}
+export function newSessionHTML(){
+ var rows=TYPE_ORDER.map(function(k){
+  var can=k!=='recovery';
+  return '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)"><span class="ta-display" style="font-size:18px">'+TYPES[k].label+'</span><span style="display:flex;gap:8px"><button class="ta-btn ta-btn--quiet" data-act="newsess" data-type="'+k+'" data-how="empty">Empty</button>'+(can?'<button class="ta-btn ta-btn--quiet" data-act="newsess" data-type="'+k+'" data-how="suggest">Suggested</button>':'')+'</span></div>';
+ }).join('');
+ return '<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ta-title" style="margin:0">Add a session</h2><button class="ta-btn ta-btn--text" data-act="closesession">Cancel</button></div>'+
+  '<p class="ta-muted ta-body-sm" style="margin:6px 0 8px">Start empty and pick your own exercises, or start from a suggestion and change anything. It lands in Not scheduled until you give it a day.</p>'+rows;
+}
+export function pickListHTML(){
+ var A=planEquipSet(), q=(sheet.q||'').trim().toLowerCase();
+ var list=LIB.filter(function(x){
+  if(!sheet.all&&!q&&x.sec!==sheet.sec) return false;
+  if(sheet.mine&&!x.eq.some(function(e){return A.has(e);})) return false;
+  if(q&&x.n.toLowerCase().indexOf(q)<0) return false;
+  return true;
+ });
+ if(!list.length) return '<p class="ta-muted ta-body-sm">Nothing matches. Turn off a filter, or add your own below.</p>';
+ return list.map(function(x){ return '<button class="ta-panel" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:8px;padding:10px 12px;border-radius:8px" data-act="pick-add" data-ex="'+x.id+'"><span style="font-weight:500">'+esc(x.n)+'</span><span class="ta-muted ta-body-sm" style="display:block;margin-top:2px">'+esc(x.eq.join(', '))+' \u00b7 '+x.sets+' \u00d7 '+esc(x.reps)+'</span></button>'; }).join('');
+}
+export function pickerHTML(){
+ var sec=SECMAP[sheet.sec];
+ return '<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ta-title" style="margin:0">Add to '+esc(sec.label.toLowerCase())+'</h2><button class="ta-btn ta-btn--text" data-act="pickback">Back</button></div>'+
+  '<label class="ta-search" style="margin:12px 0 10px"><span aria-hidden="true">\u2315</span><input id="pick-q" placeholder="Search exercises" aria-label="Search exercises" value="'+esc(sheet.q)+'"></label>'+
+  '<div class="ta-lenses" style="margin-bottom:12px;flex-wrap:wrap"><button class="ta-lens" data-act="pick-all" aria-pressed="'+(!sheet.all)+'">Fits '+esc(sec.label.toLowerCase())+'</button><button class="ta-lens" data-act="pick-mine" aria-pressed="'+sheet.mine+'">My equipment</button></div>'+
+  '<div id="pick-list">'+pickListHTML()+'</div>'+
+  '<div style="border-top:1px solid var(--rule);margin-top:14px;padding-top:14px"><div class="ta-body-sm ta-muted" style="margin-bottom:6px">Not in the list?</div><div style="display:flex;gap:8px"><input id="pick-free" class="ta-in" placeholder="Name your own exercise" aria-label="Your own exercise"><button class="ta-btn ta-btn--quiet" data-act="pick-free">Add</button></div></div>';
+}
+export function sessionSheetHTML(){
+ var pp=ppLoad(); if(!pp){ sheet.open=false; return ''; }
+ var wrap0='<div class="ta-scrim" data-act="closesession"></div><div class="ta-sheetwrap" style="max-width:640px"><div class="ta-sheet'+(S.sheetAnim?' ta-enter':'')+'" style="max-height:90vh;overflow:auto" role="dialog" aria-modal="true" aria-label="Session">', wrap1='</div></div>';
+ if(sheet.mode==='new') return wrap0+newSessionHTML()+wrap1;
+ var s=pp.sessions[sheet.id]; if(!s){ sheet.open=false; return ''; }
+ if(sheet.mode==='pick') return wrap0+pickerHTML()+wrap1;
+ var d=whereIs(pp,s.id);
+ var notes=sessionNotes(pp,s);
+ var secs=SECTIONS.map(function(sec){
+  var items=s.items[sec.k]||[];
+  return '<div style="margin:18px 0 0"><div style="display:flex;justify-content:space-between;align-items:baseline"><div><span style="font-weight:500">'+esc(sec.label)+'</span> <span class="ta-muted ta-body-sm">'+esc(sec.hint)+'</span></div></div><div style="margin-top:8px">'+
+   items.map(function(it,i){return itemRowHTML(sec.k,it,i,items.length);}).join('')+
+   '<button class="ta-btn ta-btn--quiet" data-act="pickex" data-sec="'+sec.k+'">Add exercise</button></div></div>';
+ }).join('');
+ return wrap0+
+  '<div style="display:flex;gap:10px;align-items:center"><input class="ta-in" style="height:44px;font:500 20px/1.2 var(--f-display)" data-f="name" value="'+esc(s.name)+'" aria-label="Session name"><button class="ta-btn" data-act="closesession">Done</button></div>'+
+  '<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Type</div><div class="ta-lenses" style="flex-wrap:wrap">'+chipRow(TYPE_ORDER.map(function(k){return [k,TYPES[k].label];}),'s-type',s.type)+'</div>'+
+  '<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">How hard</div><div class="ta-lenses">'+chipRow([['easy','Easy'],['moderate','Moderate'],['hard','Hard']],'s-int',s.int)+'</div>'+
+  (isRot(pp)?'<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Rotation</div><div class="ta-lenses">'+chipRow([[1,'In the rotation'],[0,'Not in the rotation']],'s-rot',(pp.cycle||[]).indexOf(s.id)>-1?1:0)+'</div>':'<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Day</div><div class="ta-lenses" style="flex-wrap:wrap">'+chipRow(DAYS.map(function(x,i){return [i,x];}).concat([[-1,'Not scheduled']]),'s-day',d)+'</div>')+
+  '<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px">'+fieldHTML('Minutes','data-f="min" inputmode="numeric"',s.min||'')+fieldHTML('Notes','data-f="notes"',s.notes||'')+'</div>'+
+  (notes.length?'<div class="ta-panel" style="margin-top:16px;padding:10px 12px;border-radius:8px" role="status">'+notes.map(function(t){return '<div class="ta-body-sm" style="margin:2px 0">'+esc(t)+'</div>';}).join('')+'</div>':'')+
+  secs+
+  '<div style="display:flex;gap:8px;margin-top:22px;border-top:1px solid var(--rule);padding-top:14px"><button class="ta-btn ta-btn--quiet" data-act="s-dup">Duplicate</button><button class="ta-btn ta-btn--text" style="color:var(--danger)" data-act="s-del">'+(sheet.confirmDelete?'Tap again to delete':'Delete session')+'</button></div>'+
+  wrap1;
+}
+export function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; S.sheetAnim=true; }
