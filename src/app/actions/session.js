@@ -34,7 +34,7 @@ function act6(act, a, e){
     });
     render(); return;
    }
-function act7(act, a, e){ sheet.sec=act.dataset.sec; sheet.q=''; sheet.all=false; openSheet('pick'); render(); return; }
+function act7(act, a, e){ sheet.sec=act.dataset.sec; sheet.q=''; sheet.muscle=null; sheet.all=false; openSheet('pick'); render(); return; }
 function act8(act, a, e){ sheet.mode='edit'; render(); return; }
 function act9(act, a, e){ sheet.all=!sheet.all; render(); return; }
 function act10(act, a, e){ sheet.mine=!sheet.mine; render(); return; }
@@ -60,7 +60,10 @@ function act13(act, a, e){
     sheet.open=false; sheet.confirmDelete=false; render(); toast('Session deleted. Undo is on the week board.'); return;
    }
 
+function actMuscle(act, a, e){ sheet.muscle=sheet.muscle===act.dataset.v?null:act.dataset.v; render(); }
+
 export const actions = {
+ "pick-muscle": actMuscle,
  "s-rot": act0,
  "opensession": act1,
  "closesession": act2,

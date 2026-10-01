@@ -3,12 +3,13 @@ import { S } from './context.js';
 import { planEquipSet, ppLoad } from './data-access.js';
 import { chipRow, esc, fieldHTML } from './html.js';
 import { LIB } from '../data/library.js';
+import MUSCLES from '../../data/muscles.json';
 import { DAYS, SECMAP, SECTIONS, TYPES, TYPE_ORDER } from '../engine/constants.js';
 import { sessionNotes } from '../engine/review.js';
 import { isRot, whereIs } from '../engine/schedule.js';
 
 /* ===== Planner workspace: week board, Unscheduled tray, session sheet ===== */
-export var sheet={open:false,mode:'edit',id:null,sec:null,q:'',all:false,mine:true,confirmDelete:false};
+export var sheet={open:false,mode:'edit',id:null,sec:null,q:'',all:false,mine:true,muscle:null,confirmDelete:false};
 export function itemRowHTML(sec,it,idx,len){
  return '<div class="ta-panel" style="padding:10px 12px;margin-bottom:8px;border-radius:8px">'+
   '<div style="display:flex;gap:6px;align-items:center"><input class="ta-in" style="font-weight:500" data-itf="name" data-item="'+it.id+'" value="'+esc(it.name)+'" aria-label="Exercise name">'+
@@ -26,22 +27,31 @@ export function newSessionHTML(){
  return '<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ta-title" style="margin:0">Add a session</h2><button class="ta-btn ta-btn--text" data-act="closesession">Cancel</button></div>'+
   '<p class="ta-muted ta-body-sm" style="margin:6px 0 8px">Start empty and pick your own exercises, or start from a suggestion and change anything. It lands in Not scheduled until you give it a day.</p>'+rows;
 }
-export function pickListHTML(){
- var A=planEquipSet(), q=(sheet.q||'').trim().toLowerCase();
- var list=LIB.filter(function(x){
-  if(!sheet.all&&!q&&x.sec!==sheet.sec) return false;
+var MUSCLE_NAME={}; MUSCLES.forEach(function(m){MUSCLE_NAME[m.id]=m.name;});
+function pickMatches(){
+ var A=planEquipSet(), words=(sheet.q||'').toLowerCase().split(/\s+/).filter(Boolean);
+ return LIB.filter(function(x){
+  if(!sheet.all&&!words.length&&!sheet.muscle&&x.sec!==sheet.sec) return false;
   if(sheet.mine&&!x.eq.some(function(e){return A.has(e);})) return false;
-  if(q&&x.n.toLowerCase().indexOf(q)<0) return false;
+  if(sheet.muscle&&!(x.pm&&x.pm.indexOf(sheet.muscle)>-1)) return false;
+  if(words.length){ var hay=(x.n+' '+x.aliases.join(' ')).toLowerCase(); if(!words.every(function(w){return hay.indexOf(w)>-1;})) return false; }
   return true;
  });
+}
+export function pickListHTML(){
+ var all=pickMatches(), list=all.slice(0,60);
  if(!list.length) return '<p class="ta-muted ta-body-sm">Nothing matches. Turn off a filter, or add your own below.</p>';
- return list.map(function(x){ return '<button class="ta-panel" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:8px;padding:10px 12px;border-radius:8px" data-act="pick-add" data-ex="'+x.id+'"><span style="font-weight:500">'+esc(x.n)+'</span><span class="ta-muted ta-body-sm" style="display:block;margin-top:2px">'+esc(x.eq.join(', '))+' \u00b7 '+x.sets+' \u00d7 '+esc(x.reps)+'</span></button>'; }).join('');
+ return list.map(function(x){
+  var muscles=x.pm?x.pm.map(function(m){return MUSCLE_NAME[m]||m;}).join(', '):'Not counted yet';
+  return '<button class="ta-panel" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:8px;padding:10px 12px;border-radius:8px" data-act="pick-add" data-ex="'+x.id+'"><span style="font-weight:500">'+esc(x.n)+'</span><span class="ta-muted ta-body-sm" style="display:block;margin-top:2px">'+esc(muscles)+' · '+esc(x.eq.join(', '))+(x.reps?' · '+x.sets+' × '+esc(x.reps):'')+'</span></button>';
+ }).join('')+(all.length>60?'<p class="ta-muted ta-body-sm">Showing 60 of '+all.length+'. Search or pick a muscle to narrow it.</p>':'');
 }
 export function pickerHTML(){
  var sec=SECMAP[sheet.sec];
  return '<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="ta-title" style="margin:0">Add to '+esc(sec.label.toLowerCase())+'</h2><button class="ta-btn ta-btn--text" data-act="pickback">Back</button></div>'+
-  '<label class="ta-search" style="margin:12px 0 10px"><span aria-hidden="true">\u2315</span><input id="pick-q" placeholder="Search exercises" aria-label="Search exercises" value="'+esc(sheet.q)+'"></label>'+
-  '<div class="ta-lenses" style="margin-bottom:12px;flex-wrap:wrap"><button class="ta-lens" data-act="pick-all" aria-pressed="'+(!sheet.all)+'">Fits '+esc(sec.label.toLowerCase())+'</button><button class="ta-lens" data-act="pick-mine" aria-pressed="'+sheet.mine+'">My equipment</button></div>'+
+  '<label class="ta-search" style="margin:12px 0 10px"><span aria-hidden="true">⌕</span><input id="pick-q" placeholder="Search exercises" aria-label="Search exercises" value="'+esc(sheet.q)+'"></label>'+
+  '<div class="ta-lenses" style="margin-bottom:8px;flex-wrap:wrap"><button class="ta-lens" data-act="pick-all" aria-pressed="'+(!sheet.all)+'">Fits '+esc(sec.label.toLowerCase())+'</button><button class="ta-lens" data-act="pick-mine" aria-pressed="'+sheet.mine+'">My equipment</button></div>'+
+  '<div class="ta-lenses" style="margin-bottom:12px;flex-wrap:wrap" aria-label="Filter by muscle">'+MUSCLES.map(function(m){return '<button class="ta-lens" data-act="pick-muscle" data-v="'+m.id+'" aria-pressed="'+(sheet.muscle===m.id)+'">'+esc(m.name)+'</button>';}).join('')+'</div>'+
   '<div id="pick-list">'+pickListHTML()+'</div>'+
   '<div style="border-top:1px solid var(--rule);margin-top:14px;padding-top:14px"><div class="ta-body-sm ta-muted" style="margin-bottom:6px">Not in the list?</div><div style="display:flex;gap:8px"><input id="pick-free" class="ta-in" placeholder="Name your own exercise" aria-label="Your own exercise"><button class="ta-btn ta-btn--quiet" data-act="pick-free">Add</button></div></div>';
 }
