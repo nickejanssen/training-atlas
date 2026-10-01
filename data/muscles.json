@@ -1,0 +1,19 @@
+[
+ { "id": "chest", "name": "Chest", "region": "upper" },
+ { "id": "shoulders", "name": "Shoulders", "region": "upper" },
+ { "id": "triceps", "name": "Triceps", "region": "upper" },
+ { "id": "biceps", "name": "Biceps", "region": "upper" },
+ { "id": "forearms", "name": "Forearms", "region": "upper" },
+ { "id": "lats", "name": "Lats", "region": "upper" },
+ { "id": "upper-back", "name": "Upper back", "region": "upper" },
+ { "id": "traps", "name": "Traps", "region": "upper" },
+ { "id": "neck", "name": "Neck", "region": "upper" },
+ { "id": "abs", "name": "Abs", "region": "core" },
+ { "id": "lower-back", "name": "Lower back", "region": "core" },
+ { "id": "glutes", "name": "Glutes", "region": "lower" },
+ { "id": "quads", "name": "Quads", "region": "lower" },
+ { "id": "hamstrings", "name": "Hamstrings", "region": "lower" },
+ { "id": "calves", "name": "Calves", "region": "lower" },
+ { "id": "adductors", "name": "Inner thighs", "region": "lower" },
+ { "id": "abductors", "name": "Outer hips", "region": "lower" }
+]
