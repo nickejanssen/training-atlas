@@ -1,12 +1,12 @@
 /* Builds data/exercises/library.json from our 70 core exercises and the free-exercise-db dataset.
    Usage: node scripts/import-exercises.mjs [path-to-dataset-json]
-   Default dataset path: data/vendor/free-exercise-db/exercises.json (see data/LICENSES.md for where it comes from).
+   Default dataset path: data/vendor/free-exercise-db/exercises.facts.json (see data/LICENSES.md for where it comes from).
    Also writes data/exercises/merge-report.md, which lists what was merged and which core exercises still have no muscles. */
 import fs from 'node:fs';
 import { mapExercise, mergeLibraries } from '../src/engine/library-import.js';
 import { normName } from '../src/engine/resolve-exercise.js';
 
-const VENDOR = process.argv[2] || 'data/vendor/free-exercise-db/exercises.json';
+const VENDOR = process.argv[2] || 'data/vendor/free-exercise-db/exercises.facts.json';
 const core = JSON.parse(fs.readFileSync('data/exercises/core.json', 'utf8'));
 const aliases = fs.existsSync('data/exercises/aliases.json') ? JSON.parse(fs.readFileSync('data/exercises/aliases.json', 'utf8')) : {};
 const raw = JSON.parse(fs.readFileSync(VENDOR, 'utf8'));
