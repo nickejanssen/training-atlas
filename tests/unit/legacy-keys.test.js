@@ -306,3 +306,45 @@ describe('writing one value at a time, as the screens do', () => {
     expect(live(db.sessions).length).toBe(0);
   });
 });
+
+describe('the bridge keeps what the old interface does not show', () => {
+  it('load, notes, tempo, progression and per-week overrides survive a write through the old interface', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    const pp = legacyPlan([session('s1', 'A', [item('a', 'bwsquat', 'Bodyweight squat', '3', '8-12', '2 reps left', '90 s')])]);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    const row = db.sessions.s1.sections.main[0];
+    row.load = { value: 60, unit: 'kg' }; row.notes = 'pause at the bottom'; row.tempo = '3-1-1'; row.progression = { rule: 'double' }; row.weeks = { 4: { sets: 2 } };
+    pp.sessions.s1.name = 'A renamed';
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    const after = db.sessions.s1.sections.main[0];
+    expect(db.sessions.s1.name).toBe('A renamed');
+    expect(after.load).toEqual({ value: 60, unit: 'kg' });
+    expect(after.notes).toBe('pause at the bottom');
+    expect(after.tempo).toBe('3-1-1');
+    expect(after.progression).toEqual({ rule: 'double' });
+    expect(after.weeks).toEqual({ 4: { sets: 2 } });
+  });
+  it('a level effort is kept as a level', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(legacyPlan([session('s1', 'A', [item('a', 'bwsquat', 'Bodyweight squat', '3', '8-12', 'Hard', '90 s')])])), ctx);
+    expect(db.sessions.s1.sections.main[0].effort).toEqual({ kind: 'level', level: 'hard' });
+    expect(JSON.parse(readLegacy(db, 'ta2-practice-plan')).sessions.s1.items.main[0].eff).toBe('Hard');
+  });
+  it('a logged set keeps effort, what was prescribed, and duration; a log keeps its status', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    const set = { key: 'ex:bwsquat', name: 'Bodyweight squat', ex: 'bwsquat', i: 0, set: 1, kind: 'reps', load: 45, reps: 12, unit: 'lb', t: 1,
+      effort: 'hard', prescribed: { sets: 3, target: '8-12', load: null, effort: 'hard' }, durationSec: null };
+    const timed = { key: 'ex:plank', name: 'Plank', ex: 'plank', i: 1, set: 1, kind: 'time', target: '30-45 s', t: 2, effort: null, prescribed: null, durationSec: 41 };
+    const pp = legacyPlan([session('s1', 'A', [])], { log: [{ sessionId: 's1', dayIdx: 0, date: '2026-09-29T10:00:00.000Z', week: 1, block: 1, name: 'A', dur: 600, status: 'partial', sets: [set, timed] }] });
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    const rec = live(db.logs)[0];
+    expect(rec.status).toBe('partial');
+    expect(rec.sets[0].effort).toBe('hard');
+    expect(rec.sets[0].prescribed).toEqual({ sets: 3, target: '8-12', load: null, effort: 'hard' });
+    expect(rec.sets[1].durationSec).toBe(41);
+    const back = JSON.parse(readLegacy(db, 'ta2-practice-plan')).log[0];
+    expect(back.status).toBe('partial');
+    expect(back.sets[0].effort).toBe('hard');
+    expect(back.sets[1].durationSec).toBe(41);
+  });
+});

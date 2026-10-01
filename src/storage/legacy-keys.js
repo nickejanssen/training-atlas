@@ -86,7 +86,7 @@ function linkExercise(db, ctx, row, where) {
   }
   return { exerciseId: null, customExerciseId: customExerciseId(db, ctx, r.customName) };
 }
-function itemToPrescription(db, ctx, item, where) {
+function itemToPrescription(db, ctx, item, where, prev) {
   const link = linkExercise(db, ctx, item, where);
   const target = parseTarget(item.reps), rest = parseRest(item.rest);
   const targetRaw = target === null && item.reps ? String(item.reps) : null;
@@ -95,9 +95,10 @@ function itemToPrescription(db, ctx, item, where) {
     if (targetRaw !== null) ctx.report.unparsed.push({ where, name: item.name, field: 'reps', text: targetRaw });
     if (restRaw !== null) ctx.report.unparsed.push({ where, name: item.name, field: 'rest', text: restRaw });
   }
+  const keep = prev || {};
   const p = { id: item.id, exerciseId: link.exerciseId, customExerciseId: link.customExerciseId, name: item.name,
     sets: parseSets(item.sets), target, targetRaw, effort: parseEffort(item.eff), rest, restRaw,
-    load: null, tempo: null, progression: null, notes: '', weeks: {} };
+    load: keep.load || null, tempo: keep.tempo || null, progression: keep.progression || null, notes: keep.notes || '', weeks: keep.weeks || {} };
   if (item.baseline) p.baseline = item.baseline;
   return p;
 }
@@ -107,6 +108,7 @@ function prescriptionToItem(p) {
     eff: formatEffort(p.effort),
     rest: p.restRaw !== null && p.restRaw !== undefined ? p.restRaw : formatRest(p.rest), act: '' };
   if (p.baseline) item.baseline = p.baseline;
+  if (p.customExerciseId) item.cx = p.customExerciseId;
   return item;
 }
 
@@ -114,7 +116,7 @@ function prescriptionToItem(p) {
 function setToRecord(db, ctx, s, where) {
   const link = linkExercise(db, ctx, { ex: s.ex, name: s.name }, where);
   const r = { exerciseId: link.exerciseId, customExerciseId: link.customExerciseId, name: s.name, i: s.i, set: s.set, kind: s.kind, t: s.t,
-    prescribed: null, effort: null, durationSec: null };
+    prescribed: s.prescribed || null, effort: s.effort || null, durationSec: s.durationSec === undefined ? null : s.durationSec };
   if (s.kind === 'reps') { r.load = s.load === undefined ? null : s.load; r.reps = s.reps === undefined ? null : s.reps; r.unit = s.unit || 'lb'; }
   else r.target = s.target || '';
   return r;
@@ -123,6 +125,9 @@ function recordToSet(r) {
   const key = r.exerciseId ? 'ex:' + r.exerciseId : 'nm:' + String(r.name || '').trim().toLowerCase();
   const s = { key, name: r.name, ex: r.exerciseId || null, i: r.i, set: r.set, kind: r.kind, t: r.t };
   if (r.kind === 'reps') { s.load = r.load; s.reps = r.reps; s.unit = r.unit; } else s.target = r.target;
+  if (r.effort) s.effort = r.effort;
+  if (r.prescribed) s.prescribed = r.prescribed;
+  if (r.durationSec !== null && r.durationSec !== undefined) s.durationSec = r.durationSec;
   return s;
 }
 const logSig = l => String(l.date) + '|' + String(l.sessionId);
@@ -155,8 +160,8 @@ export function readLegacy(db, key) {
       sessions[s.id] = { id: s.id, name: s.name, type: s.type, int: s.int, min: s.min, format: s.format, rx: s.rx, notes: s.notes, items };
       if (s.plates) sessions[s.id].plates = s.plates;
     });
-    const log = live(db.logs).sort((x, y) => (x.date < y.date ? 1 : (x.date > y.date ? -1 : y.order - x.order))).map(l => ({
-      sessionId: l.sessionId, dayIdx: l.dayIdx, date: l.date, week: l.week, block: l.blockNumber, name: l.name, dur: l.dur, sets: l.sets.map(recordToSet) }));
+    const log = live(db.logs).sort((x, y) => (x.date < y.date ? 1 : (x.date > y.date ? -1 : y.order - x.order))).map(l => Object.assign({
+      sessionId: l.sessionId, dayIdx: l.dayIdx, date: l.date, week: l.week, block: l.blockNumber, name: l.name, dur: l.dur, sets: l.sets.map(recordToSet) }, l.status ? { status: l.status } : {}));
     const pp = { createdAt: b.startedAt, weeks: b.weeks, days: b.days, sessions, log, tray: b.tray, cycle: b.cycle, cursor: b.cursor, mode: p.mode, block: b.number };
     if (p.perWeek !== null && p.perWeek !== undefined) pp.perWeek = p.perWeek;
     return JSON.stringify(pp);
@@ -238,7 +243,8 @@ export function writeLegacy(db, key, text, ctx) {
     Object.keys(pp.sessions).forEach((id, order) => {
       const s = pp.sessions[id]; seen[id] = 1;
       const sections = {};
-      SECTION_KEYS.forEach(k => { sections[k] = ((s.items || {})[k] || []).map(it => itemToPrescription(db, ctx, it, s.name)); });
+      const old = {}; if (db.sessions[id]) SECTION_KEYS.forEach(k => { (db.sessions[id].sections[k] || []).forEach(r => { old[r.id] = r; }); });
+      SECTION_KEYS.forEach(k => { sections[k] = ((s.items || {})[k] || []).map(it => itemToPrescription(db, ctx, it, s.name, old[it.id])); });
       const fields = { id, blockId: b.id, order, name: s.name, type: s.type, int: s.int, min: s.min, format: s.format, rx: s.rx, notes: s.notes,
         plates: Array.isArray(s.plates) ? s.plates : null, sections, deleted: false };
       if (db.sessions[id]) change(db, ctx, 'sessions', db.sessions[id], fields);
@@ -251,7 +257,7 @@ export function writeLegacy(db, key, text, ctx) {
     list.forEach((l, i) => {
       const sig = logSig(l); kept[sig] = 1;
       const fields = { athleteId: a.id, sessionId: l.sessionId, dayIdx: l.dayIdx, date: l.date, week: l.week, blockNumber: l.block || 1, name: l.name, dur: l.dur,
-        order: list.length - i, status: null, sets: (l.sets || []).map(s => setToRecord(db, ctx, s, l.name)), deleted: false };
+        order: list.length - i, status: l.status || null, sets: (l.sets || []).map(s => setToRecord(db, ctx, s, l.name)), deleted: false };
       if (have[sig]) change(db, ctx, 'logs', have[sig], fields);
       else { const r = makeRecord(Object.assign({ id: ctx.newId('log') }, fields), now); db.logs[r.id] = r; ctx.touch('logs', r.id); }
     });

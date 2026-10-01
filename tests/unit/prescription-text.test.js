@@ -129,3 +129,27 @@ describe('rest', () => {
     for (const ex of LIB) expect(formatRest(parseRest(ex.defaults.rest)), ex.id).toBe(ex.defaults.rest);
   });
 });
+
+import { rpeLabel } from '../../src/engine/prescription-text.js';
+
+describe('effort levels', () => {
+  it('reads the three chip words as levels', () => {
+    expect(parseEffort('Easy')).toEqual({ kind: 'level', level: 'easy' });
+    expect(parseEffort('hard')).toEqual({ kind: 'level', level: 'hard' });
+    expect(parseEffort('Max')).toEqual({ kind: 'level', level: 'max' });
+  });
+  it('writes a level as its word', () => {
+    expect(formatEffort({ kind: 'level', level: 'easy' })).toBe('Easy');
+    expect(formatEffort({ kind: 'level', level: 'hard' })).toBe('Hard');
+    expect(formatEffort({ kind: 'level', level: 'max' })).toBe('Max');
+  });
+  it('gives the level back', () => {
+    expect(effortLevel({ kind: 'level', level: 'max' })).toBe('max');
+  });
+  it('offers an RPE wording for people who prefer it, from 10 minus reps left', () => {
+    expect(rpeLabel('easy')).toBe('RPE 7 or lower');
+    expect(rpeLabel('hard')).toBe('RPE 8 to 9');
+    expect(rpeLabel('max')).toBe('RPE 10');
+    expect(rpeLabel(null)).toBe('');
+  });
+});

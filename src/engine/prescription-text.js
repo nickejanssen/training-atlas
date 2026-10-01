@@ -42,10 +42,13 @@ export function parseSets(text) {
   return isNaN(n) || n < 1 ? 1 : Math.min(20, n);
 }
 
-/* "2 reps left" -> {kind:'rir', rir:2}. Any other words are kept as a cue: {kind:'cue', text:'Talk pace'}. */
+const LEVEL_WORD = { easy: 'Easy', hard: 'Hard', max: 'Max' };
+
+/* "Hard" -> {kind:'level', level:'hard'}; "2 reps left" -> {kind:'rir', rir:2}; other words are kept as a cue. */
 export function parseEffort(text) {
   const t = String(text == null ? '' : text).trim().replace(/\s+/g, ' ');
   if (!t) return null;
+  if (LEVEL_WORD[t.toLowerCase()]) return { kind: 'level', level: t.toLowerCase() };
   const m = /^(\d+)\s*reps?\s*left$/i.exec(t);
   if (m) return { kind: 'rir', rir: +m[1] };
   return { kind: 'cue', text: t };
@@ -53,17 +56,24 @@ export function parseEffort(text) {
 
 export function formatEffort(effort) {
   if (!effort) return '';
+  if (effort.kind === 'level') return LEVEL_WORD[effort.level] || '';
   if (effort.kind === 'rir') return effort.rir === 1 ? '1 rep left' : effort.rir + ' reps left';
   return effort.text || '';
 }
 
-/* The three-step effort level shown as chips: 'easy' | 'hard' | 'max', or null when the cue does not say.
-   For lifts: several reps left is easy, one or two is hard, none is max. This mapping is a convention, not a research finding. */
-const CUE_LEVEL = { 'easy': 'easy', 'talk pace': 'easy', 'hard': 'hard', 'very hard': 'hard', 'all-out': 'max', 'max': 'max' };
+/* The three-step level shown as chips: 'easy' | 'hard' | 'max', or null when a cue does not say.
+   For lifts: several reps left is easy, one or two is hard, none is max. A convention, not a research finding. */
+const CUE_LEVEL = { 'talk pace': 'easy', 'very hard': 'hard', 'all-out': 'max' };
 export function effortLevel(effort) {
   if (!effort) return null;
+  if (effort.kind === 'level') return effort.level;
   if (effort.kind === 'rir') return effort.rir >= 3 ? 'easy' : (effort.rir >= 1 ? 'hard' : 'max');
   return CUE_LEVEL[String(effort.text || '').toLowerCase()] || null;
+}
+
+/* The same three levels in RPE words, for people who think in RPE. RPE here is 10 minus reps left. */
+export function rpeLabel(level) {
+  return { easy: 'RPE 7 or lower', hard: 'RPE 8 to 9', max: 'RPE 10' }[level] || '';
 }
 
 /* "90 s" -> {sec:90, unit:'s', note:''}; "3 min easy" -> {sec:180, unit:'min', note:'easy'}; '' -> null; "5" -> null */
