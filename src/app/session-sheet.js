@@ -1,3 +1,7 @@
+import { ctx } from './context.js';
+import { unitPref } from './data-access.js';
+import { findRow, sessionRecord } from './plan-edit.js';
+import { effortLevel, formatRest, rpeLabel } from '../engine/prescription-text.js';
 import { reviewContext } from './data-access.js';
 import { S } from './context.js';
 import { planEquipSet, ppLoad } from './data-access.js';
@@ -10,14 +14,39 @@ import { isRot, whereIs } from '../engine/schedule.js';
 
 /* ===== Planner workspace: week board, Unscheduled tray, session sheet ===== */
 export var sheet={open:false,mode:'edit',id:null,sec:null,q:'',all:false,mine:true,muscle:null,confirmDelete:false};
+var MEASURES=[['reps','Reps'],['time','Time'],['distance','Distance']];
+var LEVELS=[['easy','Easy'],['hard','Hard'],['max','Max']];
+function shown(target,which){ if(!target) return ''; var v=target[which]; if(target.measure==='time'&&target.unit==='min') v=v/60; return which==='hi'&&target.hi===target.lo?'':String(Math.round(v*100)/100); }
+function stepHTML(rid,key,text,decAct,incAct,decOff,incOff,label){
+ return '<div class="ta-rx-step"><button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+decAct+'" data-row="'+rid+'" aria-label="Less '+label+'"'+(decOff?' disabled':'')+'>−</button><span class="ta-data" data-rxv="'+key+'" aria-live="polite">'+esc(text)+'</span><button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+incAct+'" data-row="'+rid+'" aria-label="More '+label+'"'+(incOff?' disabled':'')+'>+</button></div>';
+}
 export function itemRowHTML(sec,it,idx,len){
- return '<div class="ta-panel" style="padding:10px 12px;margin-bottom:8px;border-radius:8px">'+
-  '<div style="display:flex;gap:6px;align-items:center"><input class="ta-in" style="font-weight:500" data-itf="name" data-item="'+it.id+'" value="'+esc(it.name)+'" aria-label="Exercise name">'+
-  '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemup" data-item="'+it.id+'" aria-label="Move up"'+(idx===0?' disabled':'')+'>\u2191</button>'+
-  '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemdown" data-item="'+it.id+'" aria-label="Move down"'+(idx===len-1?' disabled':'')+'>\u2193</button>'+
-  '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemrm" data-item="'+it.id+'" aria-label="Remove exercise">\u00d7</button></div>'+
-  '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px">'+
-  fieldHTML('Sets','data-itf="sets" data-item="'+it.id+'"',it.sets)+fieldHTML('Reps or time','data-itf="reps" data-item="'+it.id+'"',it.reps)+fieldHTML('Effort','data-itf="eff" data-item="'+it.id+'"',it.eff)+fieldHTML('Rest','data-itf="rest" data-item="'+it.id+'"',it.rest)+'</div></div>';
+ var s=sessionRecord(sheet.id), f=s&&findRow(s,it.id), p=f?f.row:null;
+ if(!p) return '';
+ var t=p.target, measure=t?t.measure:((sheet.measure||{})[p.id]||'reps'), level=effortLevel(p.effort), rpe=ctx.LS.getItem('ta2-effort-display')==='rpe';
+ var unit=p.load?p.load.unit:unitPref();
+ var oldEffort=p.effort&&p.effort.kind!=='level'?'<div class="ta-muted ta-body-sm">From your plan: '+esc(p.effort.kind==='rir'?(p.effort.rir===1?'1 rep left':p.effort.rir+' reps left'):p.effort.text)+'</div>':'';
+ return '<div class="ta-panel ta-rx" data-row="'+p.id+'">'+
+  '<div class="ta-rx-head"><span style="font-weight:500;min-width:0">'+esc(p.name)+'</span><span style="display:flex;gap:4px">'+
+   '<button class="ta-btn ta-btn--text" data-act="rx-swap" data-row="'+p.id+'">Swap</button>'+
+   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemup" data-item="'+p.id+'" aria-label="Move up"'+(idx===0?' disabled':'')+'>↑</button>'+
+   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemdown" data-item="'+p.id+'" aria-label="Move down"'+(idx===len-1?' disabled':'')+'>↓</button>'+
+   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemrm" data-item="'+p.id+'" aria-label="Remove exercise">×</button></span></div>'+
+  '<div class="ta-rx-grid">'+
+   '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Sets</div>'+stepHTML(p.id,'sets',String(p.sets),'rx-sets-dec','rx-sets-inc',p.sets<=1,p.sets>=20,'sets')+'</div>'+
+   '<div class="ta-rx-field ta-rx-field--wide"><div class="ta-body-sm ta-muted">Target</div>'+
+    '<div class="ta-lenses">'+MEASURES.map(function(m){return '<button class="ta-lens" data-act="rx-measure" data-row="'+p.id+'" data-v="'+m[0]+'" aria-pressed="'+(measure===m[0])+'">'+m[1]+'</button>';}).join('')+'</div>'+
+    '<div class="ta-rx-range"><input class="ta-in" inputmode="decimal" data-rx="lo" data-row="'+p.id+'" value="'+esc(shown(t,'lo'))+'" aria-label="Low end"><span class="ta-muted">to</span><input class="ta-in" inputmode="decimal" data-rx="hi" data-row="'+p.id+'" value="'+esc(shown(t,'hi'))+'" aria-label="High end, optional">'+
+     (measure==='time'?'<button class="ta-btn ta-btn--quiet" data-act="rx-timeunit" data-row="'+p.id+'" aria-label="Switch between seconds and minutes">'+(t&&t.unit==='min'?'min':'s')+'</button>':'')+
+     (measure==='distance'?'<span class="ta-data ta-muted">'+esc(t?t.unit:'m')+'</span>':'')+
+     '<button class="ta-lens" data-act="rx-side" data-row="'+p.id+'" aria-pressed="'+!!(t&&t.side)+'">Each side</button></div>'+
+    (p.targetRaw?'<div class="ta-muted ta-body-sm">Written as "'+esc(p.targetRaw)+'". Set a number to replace it.</div>':'')+'</div>'+
+   '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Load</div><div class="ta-rx-range"><input class="ta-in" inputmode="decimal" data-rx="load" data-row="'+p.id+'" value="'+esc(p.load?String(p.load.value):'')+'" aria-label="Load, optional"><button class="ta-btn ta-btn--quiet" data-act="rx-loadunit" data-row="'+p.id+'" aria-label="Switch between pounds and kilograms">'+unit+'</button></div></div>'+
+   '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Effort</div><div class="ta-lenses">'+LEVELS.map(function(l){return '<button class="ta-lens" data-act="rx-effort" data-row="'+p.id+'" data-v="'+l[0]+'" aria-pressed="'+(level===l[0])+'"'+(rpe?' title="'+rpeLabel(l[0])+'"':'')+'>'+(rpe?rpeLabel(l[0]):l[1])+'</button>';}).join('')+'</div>'+oldEffort+'</div>'+
+   '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Rest</div>'+stepHTML(p.id,'rest',p.rest?formatRest(p.rest):'No rest','rx-rest-dec','rx-rest-inc',!p.rest,!!(p.rest&&p.rest.sec>=600),'rest')+
+    (p.restRaw?'<div class="ta-muted ta-body-sm">Rest written as "'+esc(p.restRaw)+'". Use the stepper to set it.</div>':'')+'</div>'+
+  '</div>'+
+  '<label class="ta-body-sm ta-muted" style="display:block;margin-top:8px">Notes<input class="ta-in" data-rx="notes" data-row="'+p.id+'" value="'+esc(p.notes||'')+'"></label></div>';
 }
 export function newSessionHTML(){
  var rows=TYPE_ORDER.map(function(k){

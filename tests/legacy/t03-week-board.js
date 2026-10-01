@@ -40,14 +40,7 @@ ok('and back onto a day',PP(w).days[0].join()===A&&PP(w).tray.length===0);
 // ===== exercise rows =====
 const mainIds=()=>S(w,A).items.main.map(i=>i.id);
 const m0=mainIds()[0], m1=mainIds()[1];
-change(w,'[data-itf="sets"][data-item="'+m0+'"]','0');
-ok('sets of 0 are refused with a plain sentence',S(w,A).items.main[0].sets==='2'&&/whole number from 1 to 20/.test(toastT(w))&&$(w,'[data-itf="sets"][data-item="'+m0+'"]').value==='2');
-change(w,'[data-itf="sets"][data-item="'+m0+'"]','25');ok('sets above 20 are refused',S(w,A).items.main[0].sets==='2');
-change(w,'[data-itf="sets"][data-item="'+m0+'"]','4.7');ok('a decimal is cut to a whole number',S(w,A).items.main[0].sets==='4'&&$(w,'[data-itf="sets"][data-item="'+m0+'"]').value==='4');
-change(w,'[data-itf="reps"][data-item="'+m0+'"]','12-15');change(w,'[data-itf="eff"][data-item="'+m0+'"]','1 rep left');change(w,'[data-itf="rest"][data-item="'+m0+'"]','2 min');
-ok('reps, effort and rest save as typed',(i=>i.reps==='12-15'&&i.eff==='1 rep left'&&i.rest==='2 min')(S(w,A).items.main[0]));
-change(w,'[data-itf="name"][data-item="'+m0+'"]','  ');
-ok('a blank exercise name is refused',S(w,A).items.main[0].name==='Bodyweight squat'&&/An exercise needs a name/.test(toastT(w)));
+// (sets, target, load, effort and rest are structured inputs now: see t13-structured-rows.js)
 ok('the first row cannot move up and the last cannot move down',$(w,'[data-act="itemup"][data-item="'+m0+'"]').disabled&&$(w,'[data-act="itemdown"][data-item="'+mainIds()[3]+'"]').disabled);
 click(w,'[data-act="itemdown"][data-item="'+m0+'"]');
 ok('move down swaps with the next row',mainIds()[0]===m1&&mainIds()[1]===m0);
@@ -99,7 +92,7 @@ S(w,A).items.warmup.map(i=>i.id).forEach(id=>click(w,'[data-act="itemrm"][data-i
 ok('a strength session with no warm-up gets a note',/No warm-up yet\. Optional/.test(sheetT(w)));
 close(w);open(w,C);click(w,'[data-act="s-int"][data-v="hard"]');click(w,'[data-act="s-day"][data-v="1"]');
 ok('two hard sessions on neighboring days get a note',/Another hard session is on a neighboring day/.test(sheetT(w)));
-ok('notes sit in one quiet status panel and disable nothing',has(w,'#sheet-root [role="status"]')&&$$(w,'#sheet-root button[disabled]').every(b=>/item(up|down)/.test(b.dataset.act)));
+ok('notes sit in one quiet status panel and disable nothing (only move buttons and steppers at their limit are off)',has(w,'#sheet-root [role="status"]')&&$$(w,'#sheet-root button[disabled]').every(b=>/^item(up|down)$|^rx-(sets|rest)-(inc|dec)$/.test(b.dataset.act)));
 click(w,'[data-act="s-day"][data-v="2"]');click(w,'[data-act="s-int"][data-v="easy"]');close(w);
 // ===== add, duplicate, delete =====
 click(w,'[data-act="addsession"]');
