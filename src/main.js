@@ -1,6 +1,6 @@
 import './styles/app.css';
 import PLATES from '../data/atlas/plates.json';
-import LIBRARY from '../data/exercises/core.json';
+import LIBRARY from '../data/exercises/library.json';
 import { buildExerciseIndex } from './engine/resolve-exercise.js';
 import { bootStorage } from './storage/boot.js';
 import { startApp } from './app/start.js';

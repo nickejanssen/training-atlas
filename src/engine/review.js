@@ -28,7 +28,7 @@ export var DOSE=[
  {k:'push',label:'Push sets',unit:'hard sets a week',min:4,lo:10,hi:20,up:20,max:32,dom:'strength',src:'Working range, to be confirmed in the evidence review',note:'Chest, shoulders, and triceps. Sweet spot around 10 to 20 hard sets a week.'},
  {k:'pull',label:'Pull sets',unit:'hard sets a week',min:4,lo:10,hi:20,up:20,max:32,dom:'strength',src:'Working range, to be confirmed in the evidence review',note:'Back and biceps. Sweet spot around 10 to 20 hard sets a week.'},
  {k:'hard',label:'Hard sessions',unit:'a week',min:1,lo:1,hi:2,up:3,max:5,dom:null,src:'Working range, to be confirmed in the evidence review',note:'One or two hard sessions drive most fitness gains. Past three, recovery is usually the limit.'}];
-export var SET_GROUP={squat:'Legs',single:'Legs',hinge:'Legs',push:'Push',pull:'Pull'};
+export var SET_GROUP={squat:'Legs',single:'Legs',hinge:'Legs',legs:'Legs',push:'Push',pull:'Pull'};
 export var SKILLQ=['Co-regulation','Team coordination','Movement vocabulary','Motor learning speed'];
 export var PART_W={coverage:.35,dose:.25,balance:.20,fit:.20};
 export function isHardSet(it){ var e=it.eff||''; var m=/(\d+)\s*reps?\s*left/i.exec(e); if(m) return +m[1]<=3; return !/easy/i.test(e); }
@@ -157,7 +157,7 @@ export function bestDayFor(pp,int){
 export function exForGroup(pp,group,rc){
  var pats={Legs:['squat','single','hinge'],Push:['push'],Pull:['pull']}[group], A=new Set(rc.equipment), used={};
  Object.keys(pp.sessions).forEach(function(id){ SECTIONS.forEach(function(sc){ pp.sessions[id].items[sc.k].forEach(function(it){ if(it.ex) used[it.ex]=1; }); }); });
- var c=LIB.filter(function(x){return pats.indexOf(x.p)>-1&&(x.sec==='main'||x.sec==='acc')&&x.eq.some(function(e){return A.has(e);});});
+ var c=LIB.filter(function(x){return x.core&&pats.indexOf(x.p)>-1&&(x.sec==='main'||x.sec==='acc')&&x.eq.some(function(e){return A.has(e);});});
  return c.filter(function(x){return !used[x.id];})[0]||c[0]||null;
 }
 export function strengthTarget(pp){

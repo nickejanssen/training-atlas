@@ -61,6 +61,10 @@ ok('it starts filtered to the section and to equipment in the plan',picks(w).joi
 click(w,'[data-act="pick-mine"]');ok('turning off My equipment shows the whole section',picks(w).join()===libMain.join());
 click(w,'[data-act="pick-all"]');ok('turning off the section chip shows every exercise',picks(w).length===w.eval('LIB.length'));
 click(w,'[data-act="pick-mine"]');click(w,'[data-act="pick-all"]');
+ok('the library has several hundred exercises',w.eval('LIB.length')>370);
+input(w,'#pick-q','leg extension');click(w,'[data-act="pick-mine"]');
+ok('search finds imported exercises by name',picks(w).some(id=>/^fx-/.test(id)));
+input(w,'#pick-q','');click(w,'[data-act="pick-mine"]');
 input(w,'#pick-q','row');
 ok('search matches names across sections, still within my equipment',picks(w).join()==='invrow');
 input(w,'#pick-q','zzzz');ok('no match says what to do next',/Nothing matches\. Turn off a filter, or add your own below/.test($(w,'#pick-list').textContent));

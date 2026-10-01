@@ -18,7 +18,7 @@ export function avail(d){ const s=new Set((d&&d.equip&&d.equip.length)?d.equip:[
 export function pickEx(pattern,sec,d,alt){
  const A=avail(d); const vet=d&&(d.exp==='steady'||d.exp==='vet');
  const pref=vet?['Barbell','Dumbbells','Kettlebell','Machines','Cables','Bodyweight','Resistance bands','Cardio machines (ergs)','Odd objects','Sled']:['Dumbbells','Kettlebell','Machines','Cables','Bodyweight','Resistance bands','Barbell','Cardio machines (ergs)','Odd objects','Sled'];
- const c=LIB.filter(x=>x.p===pattern&&(!sec||x.sec===sec)&&x.eq.some(e=>A.has(e)));
+ const c=LIB.filter(x=>x.core&&x.p===pattern&&(!sec||x.sec===sec)&&x.eq.some(e=>A.has(e)));
  const score=x=>Math.min(...x.eq.filter(e=>A.has(e)).map(e=>{ const i=pref.indexOf(e); return i<0?20:i; }));
  c.sort((a,b)=>score(a)-score(b));
  return c.length?c[Math.min(alt||0,c.length-1)]:null;
