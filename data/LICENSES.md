@@ -1,3 +1,11 @@
+# Licenses for this folder
+
+## Our own data
+
+Everything in `data/` that Training Atlas wrote is released under CC0 1.0 Universal (public domain dedication). The full text is in `data/LICENSE`, copied from creativecommons.org on 2026-10-01. Chosen by Nico on 2026-10-01.
+
+This covers only the `data/` folder. The app's code, design, and fonts are not covered by it.
+
 # Third-party data in this folder
 
 Every dataset or asset brought into `data/` is listed here before it is imported. If a license is unclear, it is not imported.
