@@ -1,3 +1,4 @@
+import { popUndo, pushUndo } from './plan-edit.js';
 import { baselineProfile } from '../engine/baseline.js';
 import { ctx, S } from './context.js';
 import { sheet } from './session-sheet.js';
@@ -51,8 +52,8 @@ export function savePractice(pp){ try{ ctx.LS.setItem(PRACTICE_KEY,JSON.stringif
 export function isReturning(){ try{ var v=ctx.LS.getItem(VISIT_KEY); if(!v) return false; var days=(Date.now()-(+v))/86400000; return days>=14; }catch(e){ return false; } }
 export function markVisit(){ try{ ctx.LS.setItem(VISIT_KEY,String(Date.now())); }catch(e){} }
 export function ppLoad(){ var pp=loadPractice(); if(pp&&!Array.isArray(pp.tray)) pp.tray=[]; return pp; }
-export function mutate(fn){ var pp=ppLoad(); if(!pp) return null; S.undoStack.push(JSON.stringify(pp)); if(S.undoStack.length>30) S.undoStack.shift(); fn(pp); savePractice(pp); return pp; }
-export function undoLast(){ if(!S.undoStack.length) return false; var pp=JSON.parse(S.undoStack.pop()); savePractice(pp); if(sheet.open&&sheet.mode==='edit'&&!pp.sessions[sheet.id]) sheet.open=false; return true; }
+export function mutate(fn){ var pp=ppLoad(); if(!pp) return null; pushUndo(); fn(pp); savePractice(pp); return pp; }
+export function undoLast(){ if(!popUndo()) return false; var pp=ppLoad(); if(sheet.open&&sheet.mode==='edit'&&!(pp&&pp.sessions[sheet.id])) sheet.open=false; return true; }
 export function planEquipSet(){
  var names=S.PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='how'&&p.cat==='modality';}).map(function(p){return p.name;});
  var set=new Set(names); set.add('Bodyweight'); return set;
