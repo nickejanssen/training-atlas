@@ -1,0 +1,5521 @@
+{
+ "capturedFrom": "training-atlas-redesign.html",
+ "reviews": [
+  {
+   "name": "default: aesthetics and mobility, bodyweight, 3 x 45",
+   "input": {
+    "pp": {
+     "createdAt": "2026-09-28T14:00:00.383Z",
+     "weeks": 8,
+     "days": {
+      "0": [
+       "w1wcxodz"
+      ],
+      "1": [],
+      "2": [
+       "mqig9hpo"
+      ],
+      "3": [],
+      "4": [
+       "a4b3m4qh"
+      ],
+      "5": [],
+      "6": []
+     },
+     "sessions": {
+      "w1wcxodz": {
+       "id": "w1wcxodz",
+       "name": "Strength A",
+       "type": "strength",
+       "int": "moderate",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "97lziza7",
+          "ex": "walk-wu",
+          "name": "Brisk walk warm-up",
+          "sets": "1",
+          "reps": "5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "ru8yp2za",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "6c6g2gcx",
+          "ex": "bwsquat",
+          "name": "Bodyweight squat",
+          "sets": "2",
+          "reps": "15-20",
+          "eff": "3 reps left",
+          "rest": "60 s",
+          "act": ""
+         },
+         {
+          "id": "x86np8ob",
+          "ex": "pushup",
+          "name": "Push-up",
+          "sets": "2",
+          "reps": "8-15",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "olw2f2wc",
+          "ex": "hipthrust",
+          "name": "Hip thrust",
+          "sets": "2",
+          "reps": "10-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "5jb9tke8",
+          "ex": "pullup",
+          "name": "Pull-up",
+          "sets": "2",
+          "reps": "3-8",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "rwcvyld0",
+          "ex": "plank",
+          "name": "Plank",
+          "sets": "2",
+          "reps": "30-45 s",
+          "eff": "Solid position",
+          "rest": "45 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": [
+         {
+          "id": "ho1l8v1a",
+          "ex": "breathe",
+          "name": "Extended-exhale breathing",
+          "sets": "1",
+          "reps": "3-5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "204",
+        "211",
+        "119"
+       ]
+      },
+      "mqig9hpo": {
+       "id": "mqig9hpo",
+       "name": "Easy cardio",
+       "type": "cardio",
+       "int": "easy",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "Zone 2 / easy steady cardio",
+       "notes": "",
+       "items": {
+        "warmup": [],
+        "skill": [],
+        "main": [],
+        "acc": [],
+        "cond": [
+         {
+          "id": "mdo8q7os",
+          "ex": "walk",
+          "name": "Brisk walk",
+          "sets": "1",
+          "reps": "45 min",
+          "eff": "Talk pace",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "cool": []
+       },
+       "plates": [
+        "204",
+        "211",
+        "119"
+       ]
+      },
+      "a4b3m4qh": {
+       "id": "a4b3m4qh",
+       "name": "Strength B",
+       "type": "strength",
+       "int": "moderate",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "wubev4xn",
+          "ex": "walk-wu",
+          "name": "Brisk walk warm-up",
+          "sets": "1",
+          "reps": "5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "ybvgze11",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "ibwjbp5o",
+          "ex": "hipthrust",
+          "name": "Hip thrust",
+          "sets": "2",
+          "reps": "10-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "0ag5rikl",
+          "ex": "dip",
+          "name": "Dip",
+          "sets": "2",
+          "reps": "6-12",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         },
+         {
+          "id": "mzf0ab0l",
+          "ex": "split",
+          "name": "Split squat",
+          "sets": "2",
+          "reps": "8-10 each",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "cxvt6yj1",
+          "ex": "invrow",
+          "name": "Inverted row",
+          "sets": "2",
+          "reps": "8-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "rhxinor7",
+          "ex": "sideplank",
+          "name": "Side plank",
+          "sets": "2",
+          "reps": "20-30 s each",
+          "eff": "Solid position",
+          "rest": "30 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": [
+         {
+          "id": "1dxm3un6",
+          "ex": "hamstretch",
+          "name": "Hamstring stretch",
+          "sets": "1",
+          "reps": "45 s each",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "204",
+        "211",
+        "119"
+       ]
+      }
+     },
+     "log": []
+    },
+    "planNos": [
+     "204",
+     "211",
+     "119"
+    ],
+    "goalNames": [
+     "Aesthetics",
+     "Mobility and movement quality"
+    ],
+    "prefs": {
+     "days": 3,
+     "minutes": 45
+    },
+    "dismissed": [],
+    "equipment": [
+     "Bodyweight"
+    ]
+   },
+   "output": {
+    "review": {
+     "score": 81,
+     "parts": [
+      {
+       "k": "coverage",
+       "weight": 0.35,
+       "value": 0.7863247863247863,
+       "lines": [
+        "Aesthetics: 100% of the qualities it depends on are trained this week.",
+        "Mobility and movement quality: 44% of the qualities it depends on are trained this week."
+       ]
+      },
+      {
+       "k": "dose",
+       "weight": 0.25,
+       "value": 0.5411111111111112,
+       "lines": [
+        "Aerobic minutes: 22.5, below the minimum.",
+        "Strength sessions: 2, in the sweet spot.",
+        "Leg sets: 8, above the minimum, still building.",
+        "Push sets: 4, above the minimum, still building.",
+        "Pull sets: 4, above the minimum, still building.",
+        "Hard sessions: 0, none this week."
+       ]
+      },
+      {
+       "k": "balance",
+       "weight": 0.2,
+       "value": 1,
+       "lines": [
+        "Hard days are spaced out, there is room to recover, and the main movement patterns are covered."
+       ]
+      },
+      {
+       "k": "fit",
+       "weight": 0.2,
+       "value": 1,
+       "lines": [
+        "You asked for 3 days a week and this week has 3.",
+        "You asked for about 45 minutes a session and sessions average 45."
+       ]
+      }
+     ],
+     "gauges": [
+      {
+       "k": "cardio",
+       "v": 22.5,
+       "s": 0.18,
+       "status": "Below the minimum",
+       "applies": true
+      },
+      {
+       "k": "strength",
+       "v": 2,
+       "s": 1,
+       "status": "In the sweet spot",
+       "applies": true
+      },
+      {
+       "k": "legs",
+       "v": 8,
+       "s": 0.8666666666666667,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "push",
+       "v": 4,
+       "s": 0.6,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "pull",
+       "v": 4,
+       "s": 0.6,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "hard",
+       "v": 0,
+       "s": 0,
+       "status": "None this week",
+       "applies": true
+      }
+     ],
+     "goals": [
+      {
+       "name": "Aesthetics",
+       "weight": 0.6153846153846154,
+       "cover": 1,
+       "qualities": [
+        {
+         "q": "Hypertrophy",
+         "c": 1
+        }
+       ]
+      },
+      {
+       "name": "Mobility and movement quality",
+       "weight": 0.3846153846153846,
+       "cover": 0.4444444444444444,
+       "qualities": [
+        {
+         "q": "Mobility",
+         "c": 0.6666666666666666
+        },
+        {
+         "q": "Flexibility",
+         "c": 0.3333333333333333
+        },
+        {
+         "q": "Balance",
+         "c": 0.3333333333333333
+        }
+       ]
+      }
+     ],
+     "goalInfo": {
+      "names": [
+       "Aesthetics",
+       "Mobility and movement quality"
+      ],
+      "defaulted": false,
+      "extra": 0
+     },
+     "m": {
+      "cardioEq": 22.5,
+      "strength": 2,
+      "hard": 0,
+      "sets": {
+       "Legs": 8,
+       "Push": 4,
+       "Pull": 4
+      },
+      "pats": {
+       "warm": true,
+       "mob": true,
+       "squat": true,
+       "push": true,
+       "hinge": true,
+       "pull": true,
+       "core": true,
+       "breath": true,
+       "cardio": true,
+       "single": true
+      },
+      "qual": {
+       "Aerobic endurance": 5,
+       "Mobility": 2,
+       "Muscular endurance": 5,
+       "Hypertrophy": 6,
+       "Maximal strength": 1,
+       "Breath control": 1,
+       "Vagal tone / HRV": 1,
+       "Balance": 1,
+       "Flexibility": 1
+      },
+      "skill": 0,
+      "scheduled": 3,
+      "scheduledDays": 3,
+      "mins": [
+       45,
+       45,
+       45
+      ],
+      "restDays": 5,
+      "hardAdj": false,
+      "unscheduled": 0,
+      "empty": 0,
+      "noWarm": [],
+      "hardDays": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ]
+     }
+    },
+    "suggestions": [
+     {
+      "key": "sets-Legs",
+      "title": "Add legs work",
+      "why": "You have 8 hard sets a week for legs. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": 2,
+      "canApply": true
+     },
+     {
+      "key": "add-cardio",
+      "title": "Add an aerobic session",
+      "why": "You have about 23 moderate-equivalent minutes. The guideline is at least 150 a week, and any amount helps.",
+      "delta": -2,
+      "canApply": true
+     },
+     {
+      "key": "sets-Push",
+      "title": "Add push work",
+      "why": "You have 4 hard sets a week for push. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": -2,
+      "canApply": true
+     },
+     {
+      "key": "sets-Pull",
+      "title": "Add pull work",
+      "why": "You have 4 hard sets a week for pull. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": -2,
+      "canApply": true
+     }
+    ],
+    "outcomes": [
+     "2 to 4 weeks|high",
+     "4 to 8 weeks|high",
+     "6 to 12 weeks|moderate",
+     "8 to 12 weeks|high",
+     "3 to 8 weeks|moderate",
+     "Months|high"
+    ],
+    "confidence": {
+     "level": "High",
+     "reasons": [
+      {
+       "name": "Mobility and movement quality",
+       "tier": "moderate",
+       "text": "Well supported for range-of-motion gains themselves; less evidence that mobility work alone prevents injury"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "default as a rotation, 5 workouts a week",
+   "input": {
+    "pp": {
+     "createdAt": "2026-09-28T14:00:00.383Z",
+     "weeks": 8,
+     "days": {
+      "0": [
+       "w1wcxodz"
+      ],
+      "1": [],
+      "2": [
+       "mqig9hpo"
+      ],
+      "3": [],
+      "4": [
+       "a4b3m4qh"
+      ],
+      "5": [],
+      "6": []
+     },
+     "sessions": {
+      "w1wcxodz": {
+       "id": "w1wcxodz",
+       "name": "Strength A",
+       "type": "strength",
+       "int": "moderate",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "97lziza7",
+          "ex": "walk-wu",
+          "name": "Brisk walk warm-up",
+          "sets": "1",
+          "reps": "5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "ru8yp2za",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "6c6g2gcx",
+          "ex": "bwsquat",
+          "name": "Bodyweight squat",
+          "sets": "2",
+          "reps": "15-20",
+          "eff": "3 reps left",
+          "rest": "60 s",
+          "act": ""
+         },
+         {
+          "id": "x86np8ob",
+          "ex": "pushup",
+          "name": "Push-up",
+          "sets": "2",
+          "reps": "8-15",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "olw2f2wc",
+          "ex": "hipthrust",
+          "name": "Hip thrust",
+          "sets": "2",
+          "reps": "10-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "5jb9tke8",
+          "ex": "pullup",
+          "name": "Pull-up",
+          "sets": "2",
+          "reps": "3-8",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "rwcvyld0",
+          "ex": "plank",
+          "name": "Plank",
+          "sets": "2",
+          "reps": "30-45 s",
+          "eff": "Solid position",
+          "rest": "45 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": [
+         {
+          "id": "ho1l8v1a",
+          "ex": "breathe",
+          "name": "Extended-exhale breathing",
+          "sets": "1",
+          "reps": "3-5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "204",
+        "211",
+        "119"
+       ]
+      },
+      "mqig9hpo": {
+       "id": "mqig9hpo",
+       "name": "Easy cardio",
+       "type": "cardio",
+       "int": "easy",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "Zone 2 / easy steady cardio",
+       "notes": "",
+       "items": {
+        "warmup": [],
+        "skill": [],
+        "main": [],
+        "acc": [],
+        "cond": [
+         {
+          "id": "mdo8q7os",
+          "ex": "walk",
+          "name": "Brisk walk",
+          "sets": "1",
+          "reps": "45 min",
+          "eff": "Talk pace",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "cool": []
+       },
+       "plates": [
+        "204",
+        "211",
+        "119"
+       ]
+      },
+      "a4b3m4qh": {
+       "id": "a4b3m4qh",
+       "name": "Strength B",
+       "type": "strength",
+       "int": "moderate",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "wubev4xn",
+          "ex": "walk-wu",
+          "name": "Brisk walk warm-up",
+          "sets": "1",
+          "reps": "5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "ybvgze11",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "ibwjbp5o",
+          "ex": "hipthrust",
+          "name": "Hip thrust",
+          "sets": "2",
+          "reps": "10-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "0ag5rikl",
+          "ex": "dip",
+          "name": "Dip",
+          "sets": "2",
+          "reps": "6-12",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         },
+         {
+          "id": "mzf0ab0l",
+          "ex": "split",
+          "name": "Split squat",
+          "sets": "2",
+          "reps": "8-10 each",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "cxvt6yj1",
+          "ex": "invrow",
+          "name": "Inverted row",
+          "sets": "2",
+          "reps": "8-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "rhxinor7",
+          "ex": "sideplank",
+          "name": "Side plank",
+          "sets": "2",
+          "reps": "20-30 s each",
+          "eff": "Solid position",
+          "rest": "30 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": [
+         {
+          "id": "1dxm3un6",
+          "ex": "hamstretch",
+          "name": "Hamstring stretch",
+          "sets": "1",
+          "reps": "45 s each",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "204",
+        "211",
+        "119"
+       ]
+      }
+     },
+     "log": [],
+     "mode": "rotation",
+     "cycle": [
+      "w1wcxodz",
+      "mqig9hpo",
+      "a4b3m4qh"
+     ],
+     "perWeek": 5,
+     "cursor": 0
+    },
+    "planNos": [
+     "204",
+     "211",
+     "119"
+    ],
+    "goalNames": [
+     "Aesthetics",
+     "Mobility and movement quality"
+    ],
+    "prefs": {
+     "days": 3,
+     "minutes": 45
+    },
+    "dismissed": [],
+    "equipment": [
+     "Bodyweight"
+    ]
+   },
+   "output": {
+    "review": {
+     "score": 82,
+     "parts": [
+      {
+       "k": "coverage",
+       "weight": 0.35,
+       "value": 0.886039886039886,
+       "lines": [
+        "Aesthetics: 100% of the qualities it depends on are trained this week.",
+        "Mobility and movement quality: 70% of the qualities it depends on are trained this week."
+       ]
+      },
+      {
+       "k": "dose",
+       "weight": 0.25,
+       "value": 0.6315925925925926,
+       "lines": [
+        "Aerobic minutes: 37.5, below the minimum.",
+        "Strength sessions: 3.3, above the sweet spot.",
+        "Leg sets: 13.3, in the sweet spot.",
+        "Push sets: 6.7, above the minimum, still building.",
+        "Pull sets: 6.7, above the minimum, still building.",
+        "Hard sessions: 0, none this week."
+       ]
+      },
+      {
+       "k": "balance",
+       "weight": 0.2,
+       "value": 1,
+       "lines": [
+        "Hard days are spaced out, there is room to recover, and the main movement patterns are covered."
+       ]
+      },
+      {
+       "k": "fit",
+       "weight": 0.2,
+       "value": 0.75,
+       "lines": [
+        "You asked for 3 days a week and this week has 5.",
+        "You asked for about 45 minutes a session and sessions average 45."
+       ]
+      }
+     ],
+     "gauges": [
+      {
+       "k": "cardio",
+       "v": 37.5,
+       "s": 0.3,
+       "status": "Below the minimum",
+       "applies": true
+      },
+      {
+       "k": "strength",
+       "v": 3.3,
+       "s": 0.9339999999999999,
+       "status": "Above the sweet spot",
+       "applies": true
+      },
+      {
+       "k": "legs",
+       "v": 13.3,
+       "s": 1,
+       "status": "In the sweet spot",
+       "applies": true
+      },
+      {
+       "k": "push",
+       "v": 6.7,
+       "s": 0.7777777777777778,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "pull",
+       "v": 6.7,
+       "s": 0.7777777777777778,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "hard",
+       "v": 0,
+       "s": 0,
+       "status": "None this week",
+       "applies": true
+      }
+     ],
+     "goals": [
+      {
+       "name": "Aesthetics",
+       "weight": 0.6153846153846154,
+       "cover": 1,
+       "qualities": [
+        {
+         "q": "Hypertrophy",
+         "c": 1
+        }
+       ]
+      },
+      {
+       "name": "Mobility and movement quality",
+       "weight": 0.3846153846153846,
+       "cover": 0.7037037037037037,
+       "qualities": [
+        {
+         "q": "Mobility",
+         "c": 1
+        },
+        {
+         "q": "Flexibility",
+         "c": 0.5555555555555556
+        },
+        {
+         "q": "Balance",
+         "c": 0.5555555555555556
+        }
+       ]
+      }
+     ],
+     "goalInfo": {
+      "names": [
+       "Aesthetics",
+       "Mobility and movement quality"
+      ],
+      "defaulted": false,
+      "extra": 0
+     },
+     "m": {
+      "cardioEq": 37.5,
+      "strength": 3.33,
+      "hard": 0,
+      "sets": {
+       "Legs": 13.333333333333334,
+       "Push": 6.666666666666667,
+       "Pull": 6.666666666666667
+      },
+      "pats": {
+       "warm": true,
+       "mob": true,
+       "squat": true,
+       "push": true,
+       "hinge": true,
+       "pull": true,
+       "core": true,
+       "breath": true,
+       "cardio": true,
+       "single": true
+      },
+      "qual": {
+       "Aerobic endurance": 8.333333333333334,
+       "Mobility": 3.3333333333333335,
+       "Muscular endurance": 8.333333333333334,
+       "Hypertrophy": 10,
+       "Maximal strength": 1.6666666666666667,
+       "Breath control": 1.6666666666666667,
+       "Vagal tone / HRV": 1.6666666666666667,
+       "Balance": 1.6666666666666667,
+       "Flexibility": 1.6666666666666667
+      },
+      "skill": 0,
+      "scheduled": 5,
+      "scheduledDays": 5,
+      "mins": [
+       45,
+       45,
+       45
+      ],
+      "restDays": 2,
+      "hardAdj": false,
+      "unscheduled": 0,
+      "empty": 0,
+      "noWarm": [],
+      "hardDays": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ]
+     }
+    },
+    "suggestions": [
+     {
+      "key": "days-info",
+      "title": "The week has 5 training days, you asked for 3",
+      "why": "Open a session to change its day, or add or remove one.",
+      "delta": 0,
+      "canApply": false
+     },
+     {
+      "key": "add-cardio",
+      "title": "Add an aerobic session",
+      "why": "You have about 38 moderate-equivalent minutes. The guideline is at least 150 a week, and any amount helps.",
+      "delta": -2,
+      "canApply": true
+     },
+     {
+      "key": "sets-Push",
+      "title": "Add push work",
+      "why": "You have 6.666666666666667 hard sets a week for push. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": -2,
+      "canApply": true
+     },
+     {
+      "key": "sets-Pull",
+      "title": "Add pull work",
+      "why": "You have 6.666666666666667 hard sets a week for pull. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": -2,
+      "canApply": true
+     }
+    ],
+    "outcomes": [
+     "2 to 4 weeks|high",
+     "4 to 8 weeks|high",
+     "6 to 12 weeks|moderate",
+     "8 to 12 weeks|high",
+     "3 to 8 weeks|moderate",
+     "6 to 12 weeks|moderate",
+     "Months|high"
+    ],
+    "confidence": {
+     "level": "High",
+     "reasons": [
+      {
+       "name": "Mobility and movement quality",
+       "tier": "moderate",
+       "text": "Well supported for range-of-motion gains themselves; less evidence that mobility work alone prevents injury"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "weight and stress, dumbbells, intervals, 4 x 30",
+   "input": {
+    "pp": {
+     "createdAt": "2026-09-28T14:00:00.562Z",
+     "weeks": 8,
+     "days": {
+      "0": [
+       "y9wo77od"
+      ],
+      "1": [
+       "5srsjpwe"
+      ],
+      "2": [],
+      "3": [
+       "4uxt9dlb"
+      ],
+      "4": [
+       "igehui6f"
+      ],
+      "5": [],
+      "6": []
+     },
+     "sessions": {
+      "y9wo77od": {
+       "id": "y9wo77od",
+       "name": "Strength A",
+       "type": "strength",
+       "int": "moderate",
+       "min": 30,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "rcy48t0z",
+          "ex": "walk-wu",
+          "name": "Brisk walk warm-up",
+          "sets": "1",
+          "reps": "5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "oyl8leqi",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "l27xhplf",
+          "ex": "goblet",
+          "name": "Goblet squat",
+          "sets": "2",
+          "reps": "8-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "vai08dpp",
+          "ex": "dbbench",
+          "name": "Dumbbell bench press",
+          "sets": "2",
+          "reps": "8-12",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         },
+         {
+          "id": "8sjb6k7w",
+          "ex": "rdl",
+          "name": "Romanian deadlift",
+          "sets": "2",
+          "reps": "8-10",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         },
+         {
+          "id": "1oa6p9a5",
+          "ex": "dbrow",
+          "name": "One-arm dumbbell row",
+          "sets": "2",
+          "reps": "8-12 each",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "3930kkmw",
+          "ex": "plank",
+          "name": "Plank",
+          "sets": "2",
+          "reps": "30-45 s",
+          "eff": "Solid position",
+          "rest": "45 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": [
+         {
+          "id": "udm5blj2",
+          "ex": "breathe",
+          "name": "Extended-exhale breathing",
+          "sets": "1",
+          "reps": "3-5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "205",
+        "207",
+        "115"
+       ]
+      },
+      "5srsjpwe": {
+       "id": "5srsjpwe",
+       "name": "Intervals",
+       "type": "cardio",
+       "int": "hard",
+       "min": 30,
+       "format": "Intervals",
+       "rx": "HIIT",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "mguo7ifh",
+          "ex": "walk-wu",
+          "name": "Brisk walk warm-up",
+          "sets": "1",
+          "reps": "5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [],
+        "acc": [],
+        "cond": [
+         {
+          "id": "555s62xq",
+          "ex": "stairs",
+          "name": "Stair climbing intervals",
+          "sets": "4",
+          "reps": "2 min",
+          "eff": "Hard",
+          "rest": "2 min easy",
+          "act": ""
+         }
+        ],
+        "cool": [
+         {
+          "id": "qpi9v98q",
+          "ex": "breathe",
+          "name": "Extended-exhale breathing",
+          "sets": "1",
+          "reps": "3-5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "205",
+        "207",
+        "115",
+        "128"
+       ]
+      },
+      "4uxt9dlb": {
+       "id": "4uxt9dlb",
+       "name": "Strength B",
+       "type": "strength",
+       "int": "moderate",
+       "min": 30,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "7j0eofb6",
+          "ex": "walk-wu",
+          "name": "Brisk walk warm-up",
+          "sets": "1",
+          "reps": "5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "fw6k1yq1",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "9sd2gjz5",
+          "ex": "rdl",
+          "name": "Romanian deadlift",
+          "sets": "2",
+          "reps": "8-10",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         },
+         {
+          "id": "4ms07775",
+          "ex": "dbohp",
+          "name": "Dumbbell shoulder press",
+          "sets": "2",
+          "reps": "8-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "putq6g20",
+          "ex": "split",
+          "name": "Split squat",
+          "sets": "2",
+          "reps": "8-10 each",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "yza5tdal",
+          "ex": "pullup",
+          "name": "Pull-up",
+          "sets": "2",
+          "reps": "3-8",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "bemb8kzq",
+          "ex": "sideplank",
+          "name": "Side plank",
+          "sets": "2",
+          "reps": "20-30 s each",
+          "eff": "Solid position",
+          "rest": "30 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": [
+         {
+          "id": "jafc35ji",
+          "ex": "hamstretch",
+          "name": "Hamstring stretch",
+          "sets": "1",
+          "reps": "45 s each",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "205",
+        "207",
+        "115"
+       ]
+      },
+      "igehui6f": {
+       "id": "igehui6f",
+       "name": "Easy cardio",
+       "type": "cardio",
+       "int": "easy",
+       "min": 30,
+       "format": "Straight sets",
+       "rx": "Zone 2 / easy steady cardio",
+       "notes": "",
+       "items": {
+        "warmup": [],
+        "skill": [],
+        "main": [],
+        "acc": [],
+        "cond": [
+         {
+          "id": "2f7kp64k",
+          "ex": "walk",
+          "name": "Brisk walk",
+          "sets": "1",
+          "reps": "30 min",
+          "eff": "Talk pace",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "cool": []
+       },
+       "plates": [
+        "205",
+        "207",
+        "115",
+        "128"
+       ]
+      }
+     },
+     "log": []
+    },
+    "planNos": [
+     "205",
+     "207",
+     "115",
+     "128"
+    ],
+    "goalNames": [
+     "Weight management",
+     "Stress resilience (life goal)"
+    ],
+    "prefs": {
+     "days": 4,
+     "minutes": 30
+    },
+    "dismissed": [],
+    "equipment": [
+     "Dumbbells",
+     "Bodyweight"
+    ]
+   },
+   "output": {
+    "review": {
+     "score": 91,
+     "parts": [
+      {
+       "k": "coverage",
+       "weight": 0.35,
+       "value": 0.9145299145299145,
+       "lines": [
+        "Weight management: 100% of the qualities it depends on are trained this week.",
+        "Stress resilience (life goal): 78% of the qualities it depends on are trained this week."
+       ]
+      },
+      {
+       "k": "dose",
+       "weight": 0.25,
+       "value": 0.7777777777777778,
+       "lines": [
+        "Aerobic minutes: 75, above the minimum, still building.",
+        "Strength sessions: 2, in the sweet spot.",
+        "Leg sets: 8, above the minimum, still building.",
+        "Push sets: 4, above the minimum, still building.",
+        "Pull sets: 4, above the minimum, still building.",
+        "Hard sessions: 1, in the sweet spot."
+       ]
+      },
+      {
+       "k": "balance",
+       "weight": 0.2,
+       "value": 1,
+       "lines": [
+        "Hard days are spaced out, there is room to recover, and the main movement patterns are covered."
+       ]
+      },
+      {
+       "k": "fit",
+       "weight": 0.2,
+       "value": 1,
+       "lines": [
+        "You asked for 4 days a week and this week has 4.",
+        "You asked for about 30 minutes a session and sessions average 30."
+       ]
+      }
+     ],
+     "gauges": [
+      {
+       "k": "cardio",
+       "v": 75,
+       "s": 0.6,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "strength",
+       "v": 2,
+       "s": 1,
+       "status": "In the sweet spot",
+       "applies": true
+      },
+      {
+       "k": "legs",
+       "v": 8,
+       "s": 0.8666666666666667,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "push",
+       "v": 4,
+       "s": 0.6,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "pull",
+       "v": 4,
+       "s": 0.6,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "hard",
+       "v": 1,
+       "s": 1,
+       "status": "In the sweet spot",
+       "applies": true
+      }
+     ],
+     "goals": [
+      {
+       "name": "Weight management",
+       "weight": 0.6153846153846154,
+       "cover": 1,
+       "qualities": [
+        {
+         "q": "Aerobic endurance",
+         "c": 1
+        },
+        {
+         "q": "Hypertrophy",
+         "c": 1
+        }
+       ]
+      },
+      {
+       "name": "Stress resilience (life goal)",
+       "weight": 0.3846153846153846,
+       "cover": 0.7777777777777777,
+       "qualities": [
+        {
+         "q": "Vagal tone / HRV",
+         "c": 0.6666666666666666
+        },
+        {
+         "q": "Aerobic endurance",
+         "c": 1
+        },
+        {
+         "q": "Breath control",
+         "c": 0.6666666666666666
+        }
+       ]
+      }
+     ],
+     "goalInfo": {
+      "names": [
+       "Weight management",
+       "Stress resilience (life goal)"
+      ],
+      "defaulted": false,
+      "extra": 0
+     },
+     "m": {
+      "cardioEq": 75,
+      "strength": 2,
+      "hard": 1,
+      "sets": {
+       "Legs": 8,
+       "Push": 4,
+       "Pull": 4
+      },
+      "pats": {
+       "warm": true,
+       "mob": true,
+       "squat": true,
+       "push": true,
+       "hinge": true,
+       "pull": true,
+       "core": true,
+       "breath": true,
+       "cardio": true,
+       "single": true
+      },
+      "qual": {
+       "Aerobic endurance": 9,
+       "Mobility": 3,
+       "Hypertrophy": 8,
+       "Muscular endurance": 2,
+       "Breath control": 2,
+       "Vagal tone / HRV": 2,
+       "Anaerobic capacity": 1,
+       "Balance": 1,
+       "Maximal strength": 1,
+       "Flexibility": 1
+      },
+      "skill": 0,
+      "scheduled": 4,
+      "scheduledDays": 4,
+      "mins": [
+       30,
+       30,
+       30,
+       30
+      ],
+      "restDays": 4,
+      "hardAdj": false,
+      "unscheduled": 0,
+      "empty": 0,
+      "noWarm": [],
+      "hardDays": [
+       false,
+       true,
+       false,
+       false,
+       false,
+       false,
+       false
+      ]
+     }
+    },
+    "suggestions": [
+     {
+      "key": "sets-Legs",
+      "title": "Add legs work",
+      "why": "You have 8 hard sets a week for legs. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": 1,
+      "canApply": true
+     },
+     {
+      "key": "sets-Push",
+      "title": "Add push work",
+      "why": "You have 4 hard sets a week for push. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": -1,
+      "canApply": true
+     },
+     {
+      "key": "sets-Pull",
+      "title": "Add pull work",
+      "why": "You have 4 hard sets a week for pull. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": -1,
+      "canApply": true
+     },
+     {
+      "key": "add-cardio",
+      "title": "Add an aerobic session",
+      "why": "You have about 75 moderate-equivalent minutes. The guideline is at least 150 a week, and any amount helps.",
+      "delta": -2,
+      "canApply": true
+     }
+    ],
+    "outcomes": [
+     "2 to 4 weeks|high",
+     "After single sessions|moderate",
+     "4 to 8 weeks|high",
+     "6 to 12 weeks|moderate",
+     "8 to 12 weeks|high",
+     "3 to 8 weeks|moderate",
+     "4 to 12 weeks|moderate",
+     "Months|high"
+    ],
+    "confidence": {
+     "level": "High",
+     "reasons": [
+      {
+       "name": "Stress resilience (life goal)",
+       "tier": "moderate",
+       "text": "Solid for physical adaptation; moderate for transfer to life stress"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "skill goal, where aerobic work is not scored",
+   "input": {
+    "pp": {
+     "createdAt": "2026-09-28T14:00:00.682Z",
+     "weeks": 8,
+     "days": {
+      "0": [
+       "ykxn53ii"
+      ],
+      "1": [],
+      "2": [
+       "6rc4rakh"
+      ],
+      "3": [],
+      "4": [
+       "321q6sh6"
+      ],
+      "5": [],
+      "6": []
+     },
+     "sessions": {
+      "ykxn53ii": {
+       "id": "ykxn53ii",
+       "name": "Strength A",
+       "type": "strength",
+       "int": "moderate",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "42hzbwhq",
+          "ex": "walk-wu",
+          "name": "Brisk walk warm-up",
+          "sets": "1",
+          "reps": "5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "wyew7tib",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "w9oyp1pu",
+          "ex": "bwsquat",
+          "name": "Bodyweight squat",
+          "sets": "2",
+          "reps": "15-20",
+          "eff": "3 reps left",
+          "rest": "60 s",
+          "act": ""
+         },
+         {
+          "id": "jmpm4gom",
+          "ex": "pushup",
+          "name": "Push-up",
+          "sets": "2",
+          "reps": "8-15",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "h884m8db",
+          "ex": "hipthrust",
+          "name": "Hip thrust",
+          "sets": "2",
+          "reps": "10-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "br9b0kmu",
+          "ex": "pullup",
+          "name": "Pull-up",
+          "sets": "2",
+          "reps": "3-8",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "mgxbrt8t",
+          "ex": "plank",
+          "name": "Plank",
+          "sets": "2",
+          "reps": "30-45 s",
+          "eff": "Solid position",
+          "rest": "45 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": [
+         {
+          "id": "zgzk1owp",
+          "ex": "breathe",
+          "name": "Extended-exhale breathing",
+          "sets": "1",
+          "reps": "3-5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "214"
+       ]
+      },
+      "6rc4rakh": {
+       "id": "6rc4rakh",
+       "name": "Sport or skill practice",
+       "type": "skill",
+       "int": "moderate",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [],
+        "skill": [],
+        "main": [
+         {
+          "id": "ia4b1wmq",
+          "ex": null,
+          "name": "Sport or skill practice",
+          "sets": "1",
+          "reps": "45 min",
+          "eff": "",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "acc": [],
+        "cond": [],
+        "cool": []
+       },
+       "plates": [
+        "214"
+       ]
+      },
+      "321q6sh6": {
+       "id": "321q6sh6",
+       "name": "Strength B",
+       "type": "strength",
+       "int": "moderate",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "7i0a04xa",
+          "ex": "walk-wu",
+          "name": "Brisk walk warm-up",
+          "sets": "1",
+          "reps": "5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "eskxjp24",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "ywb64253",
+          "ex": "hipthrust",
+          "name": "Hip thrust",
+          "sets": "2",
+          "reps": "10-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "k2d74mkp",
+          "ex": "dip",
+          "name": "Dip",
+          "sets": "2",
+          "reps": "6-12",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         },
+         {
+          "id": "ihbhia9f",
+          "ex": "split",
+          "name": "Split squat",
+          "sets": "2",
+          "reps": "8-10 each",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "ggectjfl",
+          "ex": "invrow",
+          "name": "Inverted row",
+          "sets": "2",
+          "reps": "8-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "6wbzy99t",
+          "ex": "sideplank",
+          "name": "Side plank",
+          "sets": "2",
+          "reps": "20-30 s each",
+          "eff": "Solid position",
+          "rest": "30 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": [
+         {
+          "id": "7v62077r",
+          "ex": "hamstretch",
+          "name": "Hamstring stretch",
+          "sets": "1",
+          "reps": "45 s each",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "214"
+       ]
+      }
+     },
+     "log": []
+    },
+    "planNos": [
+     "214"
+    ],
+    "goalNames": [
+     "Skill development for its own sake"
+    ],
+    "prefs": {
+     "days": 3,
+     "minutes": 45
+    },
+    "dismissed": [],
+    "equipment": [
+     "Bodyweight"
+    ]
+   },
+   "output": {
+    "review": {
+     "score": 83,
+     "parts": [
+      {
+       "k": "coverage",
+       "weight": 0.35,
+       "value": 0.7777777777777778,
+       "lines": [
+        "Skill development for its own sake: 78% of the qualities it depends on are trained this week."
+       ]
+      },
+      {
+       "k": "dose",
+       "weight": 0.25,
+       "value": 0.6133333333333334,
+       "lines": [
+        "Strength sessions: 2, in the sweet spot.",
+        "Leg sets: 8, above the minimum, still building.",
+        "Push sets: 4, above the minimum, still building.",
+        "Pull sets: 4, above the minimum, still building.",
+        "Hard sessions: 0, none this week.",
+        "Aerobic minutes is not central to your goals, so it is not scored."
+       ]
+      },
+      {
+       "k": "balance",
+       "weight": 0.2,
+       "value": 1,
+       "lines": [
+        "Hard days are spaced out, there is room to recover, and the main movement patterns are covered."
+       ]
+      },
+      {
+       "k": "fit",
+       "weight": 0.2,
+       "value": 1,
+       "lines": [
+        "You asked for 3 days a week and this week has 3.",
+        "You asked for about 45 minutes a session and sessions average 45."
+       ]
+      }
+     ],
+     "gauges": [
+      {
+       "k": "cardio",
+       "v": 45,
+       "s": 0.36,
+       "status": "Below the minimum",
+       "applies": false
+      },
+      {
+       "k": "strength",
+       "v": 2,
+       "s": 1,
+       "status": "In the sweet spot",
+       "applies": true
+      },
+      {
+       "k": "legs",
+       "v": 8,
+       "s": 0.8666666666666667,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "push",
+       "v": 4,
+       "s": 0.6,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "pull",
+       "v": 4,
+       "s": 0.6,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "hard",
+       "v": 0,
+       "s": 0,
+       "status": "None this week",
+       "applies": true
+      }
+     ],
+     "goals": [
+      {
+       "name": "Skill development for its own sake",
+       "weight": 1,
+       "cover": 0.7777777777777778,
+       "qualities": [
+        {
+         "q": "Movement vocabulary",
+         "c": 1
+        },
+        {
+         "q": "Motor learning speed",
+         "c": 1
+        },
+        {
+         "q": "Coordination",
+         "c": 0.3333333333333333
+        }
+       ]
+      }
+     ],
+     "goalInfo": {
+      "names": [
+       "Skill development for its own sake"
+      ],
+      "defaulted": false,
+      "extra": 0
+     },
+     "m": {
+      "cardioEq": 45,
+      "strength": 2,
+      "hard": 0,
+      "sets": {
+       "Legs": 8,
+       "Push": 4,
+       "Pull": 4
+      },
+      "pats": {
+       "warm": true,
+       "mob": true,
+       "squat": true,
+       "push": true,
+       "hinge": true,
+       "pull": true,
+       "core": true,
+       "breath": true,
+       "single": true
+      },
+      "qual": {
+       "Aerobic endurance": 2,
+       "Mobility": 2,
+       "Muscular endurance": 5,
+       "Hypertrophy": 6,
+       "Maximal strength": 1,
+       "Breath control": 1,
+       "Vagal tone / HRV": 1,
+       "Coordination": 1,
+       "Balance": 1,
+       "Flexibility": 1
+      },
+      "skill": 1,
+      "scheduled": 3,
+      "scheduledDays": 3,
+      "mins": [
+       45,
+       45,
+       45
+      ],
+      "restDays": 4,
+      "hardAdj": false,
+      "unscheduled": 0,
+      "empty": 0,
+      "noWarm": [],
+      "hardDays": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ]
+     }
+    },
+    "suggestions": [
+     {
+      "key": "sets-Legs",
+      "title": "Add legs work",
+      "why": "You have 8 hard sets a week for legs. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": 0,
+      "canApply": true
+     },
+     {
+      "key": "sets-Push",
+      "title": "Add push work",
+      "why": "You have 4 hard sets a week for push. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": -2,
+      "canApply": true
+     },
+     {
+      "key": "sets-Pull",
+      "title": "Add pull work",
+      "why": "You have 4 hard sets a week for pull. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": -2,
+      "canApply": true
+     }
+    ],
+    "outcomes": [
+     "2 to 4 weeks|high",
+     "4 to 8 weeks|high",
+     "6 to 12 weeks|moderate",
+     "8 to 12 weeks|high",
+     "3 to 8 weeks|moderate",
+     "Varies|moderate"
+    ],
+    "confidence": {
+     "level": "Moderate",
+     "reasons": [
+      {
+       "name": "Skill development for its own sake",
+       "tier": "moderate",
+       "text": "Motivation research strongly favors enjoyment-driven practice; the skill-specific outcomes vary by activity"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "blank plan: nothing scheduled, no goal, no prefs",
+   "input": {
+    "pp": {
+     "createdAt": "2026-09-28T14:00:00.782Z",
+     "weeks": 8,
+     "days": {
+      "0": [],
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [],
+      "6": []
+     },
+     "sessions": {},
+     "tray": [],
+     "log": [],
+     "mode": "week",
+     "block": 1
+    },
+    "planNos": [],
+    "goalNames": [],
+    "prefs": null,
+    "dismissed": [],
+    "equipment": [
+     "Bodyweight"
+    ]
+   },
+   "output": {
+    "review": {
+     "score": 0,
+     "parts": [
+      {
+       "k": "coverage",
+       "weight": 0.35,
+       "value": 0,
+       "lines": [
+        "General physical preparedness: 0% of the qualities it depends on are trained this week."
+       ]
+      },
+      {
+       "k": "dose",
+       "weight": 0.25,
+       "value": 0,
+       "lines": [
+        "Aerobic minutes: 0, none this week.",
+        "Strength sessions: 0, none this week.",
+        "Leg sets: 0, none this week.",
+        "Push sets: 0, none this week.",
+        "Pull sets: 0, none this week.",
+        "Hard sessions: 0, none this week."
+       ]
+      },
+      {
+       "k": "balance",
+       "weight": 0.2,
+       "value": 0,
+       "lines": [
+        "Nothing is scheduled yet."
+       ]
+      },
+      {
+       "k": "fit",
+       "weight": 0.2,
+       "value": null,
+       "lines": [
+        "Answer the plan questions to score this. Until then it is left out."
+       ]
+      }
+     ],
+     "gauges": [
+      {
+       "k": "cardio",
+       "v": 0,
+       "s": 0,
+       "status": "None this week",
+       "applies": true
+      },
+      {
+       "k": "strength",
+       "v": 0,
+       "s": 0,
+       "status": "None this week",
+       "applies": true
+      },
+      {
+       "k": "legs",
+       "v": 0,
+       "s": 0,
+       "status": "None this week",
+       "applies": true
+      },
+      {
+       "k": "push",
+       "v": 0,
+       "s": 0,
+       "status": "None this week",
+       "applies": true
+      },
+      {
+       "k": "pull",
+       "v": 0,
+       "s": 0,
+       "status": "None this week",
+       "applies": true
+      },
+      {
+       "k": "hard",
+       "v": 0,
+       "s": 0,
+       "status": "None this week",
+       "applies": true
+      }
+     ],
+     "goals": [
+      {
+       "name": "General physical preparedness",
+       "weight": 1,
+       "cover": 0,
+       "qualities": [
+        {
+         "q": "Work capacity",
+         "c": 0
+        },
+        {
+         "q": "Maximal strength",
+         "c": 0
+        },
+        {
+         "q": "Aerobic endurance",
+         "c": 0
+        }
+       ]
+      }
+     ],
+     "goalInfo": {
+      "names": [
+       "General physical preparedness"
+      ],
+      "defaulted": true,
+      "extra": 0
+     },
+     "m": {
+      "cardioEq": 0,
+      "strength": 0,
+      "hard": 0,
+      "sets": {
+       "Legs": 0,
+       "Push": 0,
+       "Pull": 0
+      },
+      "pats": {},
+      "qual": {},
+      "skill": 0,
+      "scheduled": 0,
+      "scheduledDays": 0,
+      "mins": [],
+      "restDays": 7,
+      "hardAdj": false,
+      "unscheduled": 0,
+      "empty": 0,
+      "noWarm": [],
+      "hardDays": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ]
+     }
+    },
+    "suggestions": [],
+    "outcomes": [],
+    "confidence": {
+     "level": "Moderate",
+     "reasons": [],
+     "none": true
+    }
+   }
+  },
+  {
+   "name": "Nico backup 2026-09-30: hand-edited rotation",
+   "input": {
+    "pp": {
+     "createdAt": "2026-09-28T13:06:37.985Z",
+     "weeks": 8,
+     "days": {
+      "0": [
+       "guoiwxsy"
+      ],
+      "1": [
+       "k4ytfhtl"
+      ],
+      "2": [],
+      "3": [
+       "07mx1ogq"
+      ],
+      "4": [
+       "hu5motef"
+      ],
+      "5": [],
+      "6": []
+     },
+     "sessions": {
+      "guoiwxsy": {
+       "id": "guoiwxsy",
+       "name": "Strength A - Shoulders and Abs",
+       "type": "strength",
+       "int": "moderate",
+       "min": 20,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "zv4m0v4w",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "5",
+          "act": ""
+         },
+         {
+          "id": "fvfkxvmn",
+          "ex": "legswing",
+          "name": "Leg swings",
+          "sets": "1",
+          "reps": "10 each way",
+          "eff": "Easy",
+          "rest": "5",
+          "act": ""
+         },
+         {
+          "id": "pssjswss",
+          "ex": "jacks",
+          "name": "Jumping jacks",
+          "sets": "1",
+          "reps": "45 s",
+          "eff": "Easy",
+          "rest": "5",
+          "act": ""
+         },
+         {
+          "id": "j8bgip3n",
+          "ex": "bwsquat",
+          "name": "Bodyweight squat",
+          "sets": "1",
+          "reps": "1O",
+          "eff": "Easy",
+          "rest": "5 s",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "6cejkus4",
+          "ex": "dbohp",
+          "name": "Dumbbell shoulder press",
+          "sets": "5",
+          "reps": "5 reps",
+          "eff": "1 reps left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "trp7a0j8",
+          "ex": "latraise",
+          "name": "Lateral raise",
+          "sets": "5",
+          "reps": "15 - 25",
+          "eff": "3 rep left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "7fp166bw",
+          "ex": "dbohp",
+          "name": "Dumbbell shoulder press",
+          "sets": "2",
+          "reps": "12-15",
+          "eff": "4 reps left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "5tk6poua",
+          "ex": null,
+          "name": "Decline Bench Crunch",
+          "sets": "4",
+          "reps": "15 - 30 reps",
+          "eff": "Medium",
+          "rest": "30 s",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "c82mpsch",
+          "ex": "catcow",
+          "name": "Cat-cow",
+          "sets": "6",
+          "reps": "10 s",
+          "eff": "Easy",
+          "rest": "3 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": []
+       },
+       "plates": [
+        "203",
+        "209",
+        "204",
+        "205",
+        "212",
+        "115",
+        "122",
+        "119",
+        "120"
+       ]
+      },
+      "k4ytfhtl": {
+       "id": "k4ytfhtl",
+       "name": "Easy cardio",
+       "type": "cardio",
+       "int": "easy",
+       "min": 15,
+       "format": "Straight sets",
+       "rx": "Zone 2 / easy steady cardio",
+       "notes": "",
+       "items": {
+        "warmup": [],
+        "skill": [],
+        "main": [],
+        "acc": [],
+        "cond": [
+         {
+          "id": "6sersoy2",
+          "ex": "z2bike",
+          "name": "Walk",
+          "sets": "1",
+          "reps": "15 min",
+          "eff": "Talk pace",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "cool": []
+       },
+       "plates": [
+        "203",
+        "209",
+        "204",
+        "205",
+        "212",
+        "115",
+        "122",
+        "119",
+        "120"
+       ]
+      },
+      "07mx1ogq": {
+       "id": "07mx1ogq",
+       "name": "Strength B - Chest & Triceps",
+       "type": "strength",
+       "int": "moderate",
+       "min": 15,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "0amqe5kl",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "5gb6fr93",
+          "ex": "rdl",
+          "name": "Romanian deadlift",
+          "sets": "2",
+          "reps": "8-10",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         },
+         {
+          "id": "k2cw7rf3",
+          "ex": "dbohp",
+          "name": "Dumbbell shoulder press",
+          "sets": "2",
+          "reps": "8-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "2xevlo9p",
+          "ex": "split",
+          "name": "Split squat",
+          "sets": "2",
+          "reps": "8-10 each",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "wqb4agyt",
+          "ex": "pullup",
+          "name": "Pull-up",
+          "sets": "2",
+          "reps": "3-8",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         }
+        ],
+        "acc": [],
+        "cond": [],
+        "cool": []
+       },
+       "plates": [
+        "203",
+        "209",
+        "204",
+        "205",
+        "212",
+        "115",
+        "122",
+        "119",
+        "120"
+       ]
+      },
+      "hu5motef": {
+       "id": "hu5motef",
+       "name": "Easy cardio",
+       "type": "cardio",
+       "int": "easy",
+       "min": 15,
+       "format": "Straight sets",
+       "rx": "Zone 2 / easy steady cardio",
+       "notes": "",
+       "items": {
+        "warmup": [],
+        "skill": [],
+        "main": [],
+        "acc": [],
+        "cond": [
+         {
+          "id": "yxvks7jb",
+          "ex": "z2bike",
+          "name": "Zone 2 bike",
+          "sets": "1",
+          "reps": "15 min",
+          "eff": "Talk pace",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "cool": []
+       },
+       "plates": [
+        "203",
+        "209",
+        "204",
+        "205",
+        "212",
+        "115",
+        "122",
+        "119",
+        "120"
+       ]
+      },
+      "53e6ee1z": {
+       "id": "53e6ee1z",
+       "name": "Strength C - Back and Bi",
+       "type": "strength",
+       "int": "moderate",
+       "min": 20,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "a52bws0k",
+          "ex": "jacks",
+          "name": "Jumping jacks",
+          "sets": "1",
+          "reps": "45 s",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "ajp4jnh1",
+          "ex": "legswing",
+          "name": "Leg swings",
+          "sets": "1",
+          "reps": "10 each way",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "4icoiqjk",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "a8wyt9sa",
+          "ex": "rdl",
+          "name": "Dumbbell deadlift",
+          "sets": "3",
+          "reps": "8-15",
+          "eff": "3 reps left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "e46h338x",
+          "ex": "dbrow",
+          "name": "One-arm dumbbell row",
+          "sets": "5",
+          "reps": "8-15 each",
+          "eff": "3 reps left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "a22hvh7d",
+          "ex": "dbbench",
+          "name": "Banded Face Pull",
+          "sets": "2",
+          "reps": "15-30 reps",
+          "eff": "10 reps left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "074lmly8",
+          "ex": "bandrow",
+          "name": "Band row",
+          "sets": "2",
+          "reps": "15-30 reps",
+          "eff": "10 reps left",
+          "rest": "30 s",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "blt0blx7",
+          "ex": null,
+          "name": "Hammer Curl",
+          "sets": "3",
+          "reps": "4-10 reps",
+          "eff": "2 reps left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "ffkomic9",
+          "ex": "curl",
+          "name": "Biceps curl",
+          "sets": "3",
+          "reps": "10-15 reps",
+          "eff": "3 rep left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "jkym17u3",
+          "ex": null,
+          "name": "Banded Bicep Curl",
+          "sets": "3",
+          "reps": "15-30 reps",
+          "eff": "5 rep left",
+          "rest": "30s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": []
+       },
+       "plates": [
+        "203",
+        "209",
+        "204",
+        "205",
+        "212",
+        "115",
+        "122",
+        "119",
+        "120"
+       ]
+      },
+      "4ohyy1ac": {
+       "id": "4ohyy1ac",
+       "name": "Strength B - Legs and Abs",
+       "type": "strength",
+       "int": "moderate",
+       "min": 20,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "j9l1j0z4",
+          "ex": "jacks",
+          "name": "Jumping jacks",
+          "sets": "1",
+          "reps": "45 s",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "l654im3a",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "i1um6gvd",
+          "ex": "legswing",
+          "name": "Leg swings",
+          "sets": "1",
+          "reps": "10 each way",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "70k46f9f",
+          "ex": "dbohp",
+          "name": "Goblet Squat",
+          "sets": "4",
+          "reps": "8-15",
+          "eff": "3 reps left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "dj6ea55c",
+          "ex": "split",
+          "name": "Romanian Deadlift",
+          "sets": "3",
+          "reps": "8-15 each",
+          "eff": "3 reps left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "5d657cbh",
+          "ex": "pullup",
+          "name": "Lying Hip Thrust",
+          "sets": "2",
+          "reps": "15-30 reps",
+          "eff": "3 reps left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "jxf8bdg6",
+          "ex": "bwsquat",
+          "name": "Bodyweight squat",
+          "sets": "2",
+          "reps": "15-20 reps",
+          "eff": "2 reps left",
+          "rest": "30 s",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "oc3pi2c5",
+          "ex": null,
+          "name": "Decline Bench Crunch",
+          "sets": "4",
+          "reps": "15 -25 reps",
+          "eff": "3 reps left",
+          "rest": "30 s",
+          "act": ""
+         },
+         {
+          "id": "9lkp92m1",
+          "ex": null,
+          "name": "Side Bend",
+          "sets": "3",
+          "reps": "8-15 each",
+          "eff": "3 reps left",
+          "rest": "30 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": []
+       },
+       "plates": [
+        "203",
+        "209",
+        "204",
+        "205",
+        "212",
+        "115",
+        "122",
+        "119",
+        "120"
+       ]
+      }
+     },
+     "log": [],
+     "tray": [
+      "53e6ee1z",
+      "4ohyy1ac"
+     ],
+     "cycle": [
+      "guoiwxsy",
+      "07mx1ogq",
+      "k4ytfhtl",
+      "53e6ee1z",
+      "4ohyy1ac"
+     ],
+     "perWeek": 4,
+     "cursor": 0,
+     "mode": "rotation"
+    },
+    "planNos": [
+     "203",
+     "209",
+     "204",
+     "205",
+     "212",
+     "115",
+     "122",
+     "119",
+     "120"
+    ],
+    "goalNames": [
+     "Longevity and healthspan",
+     "Cognitive longevity",
+     "Aesthetics",
+     "Weight management",
+     "Energy and vitality"
+    ],
+    "prefs": {
+     "days": 4,
+     "minutes": 15
+    },
+    "dismissed": [],
+    "equipment": [
+     "Dumbbells",
+     "Cardio machines (ergs)",
+     "Bodyweight",
+     "Resistance bands"
+    ]
+   },
+   "output": {
+    "review": {
+     "score": 79,
+     "parts": [
+      {
+       "k": "coverage",
+       "weight": 0.35,
+       "value": 0.6792222222222223,
+       "lines": [
+        "Longevity and healthspan: 62% of the qualities it depends on are trained this week.",
+        "Cognitive longevity: 53% of the qualities it depends on are trained this week.",
+        "Aesthetics: 100% of the qualities it depends on are trained this week.",
+        "Weight management: 90% of the qualities it depends on are trained this week.",
+        "Energy and vitality: 40% of the qualities it depends on are trained this week."
+       ]
+      },
+      {
+       "k": "dose",
+       "weight": 0.25,
+       "value": 0.6191111111111111,
+       "lines": [
+        "Aerobic minutes: 6, below the minimum.",
+        "Strength sessions: 3.2, above the sweet spot.",
+        "Leg sets: 9.6, above the minimum, still building.",
+        "Push sets: 8.8, above the minimum, still building.",
+        "Pull sets: 7.2, above the minimum, still building.",
+        "Hard sessions: 0, none this week."
+       ]
+      },
+      {
+       "k": "balance",
+       "weight": 0.2,
+       "value": 1,
+       "lines": [
+        "Hard days are spaced out, there is room to recover, and the main movement patterns are covered."
+       ]
+      },
+      {
+       "k": "fit",
+       "weight": 0.2,
+       "value": 1,
+       "lines": [
+        "You asked for 4 days a week and this week has 4.",
+        "You asked for about 15 minutes a session and sessions average 18."
+       ]
+      }
+     ],
+     "gauges": [
+      {
+       "k": "cardio",
+       "v": 6,
+       "s": 0.047999999999999994,
+       "status": "Below the minimum",
+       "applies": true
+      },
+      {
+       "k": "strength",
+       "v": 3.2,
+       "s": 0.96,
+       "status": "Above the sweet spot",
+       "applies": true
+      },
+      {
+       "k": "legs",
+       "v": 9.6,
+       "s": 0.9733333333333333,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "push",
+       "v": 8.8,
+       "s": 0.92,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "pull",
+       "v": 7.2,
+       "s": 0.8133333333333332,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "hard",
+       "v": 0,
+       "s": 0,
+       "status": "None this week",
+       "applies": true
+      }
+     ],
+     "goals": [
+      {
+       "name": "Longevity and healthspan",
+       "weight": 0.4,
+       "cover": 0.6222222222222222,
+       "qualities": [
+        {
+         "q": "Maximal strength",
+         "c": 0.5333333333333333
+        },
+        {
+         "q": "Aerobic endurance",
+         "c": 0.8000000000000002
+        },
+        {
+         "q": "Balance",
+         "c": 0.5333333333333333
+        }
+       ]
+      },
+      {
+       "name": "Cognitive longevity",
+       "weight": 0.25,
+       "cover": 0.5333333333333334,
+       "qualities": [
+        {
+         "q": "Aerobic endurance",
+         "c": 0.8000000000000002
+        },
+        {
+         "q": "Motor learning speed",
+         "c": 0
+        },
+        {
+         "q": "Coordination",
+         "c": 0.8000000000000002
+        }
+       ]
+      },
+      {
+       "name": "Aesthetics",
+       "weight": 0.17,
+       "cover": 1,
+       "qualities": [
+        {
+         "q": "Hypertrophy",
+         "c": 1
+        }
+       ]
+      },
+      {
+       "name": "Weight management",
+       "weight": 0.11,
+       "cover": 0.9000000000000001,
+       "qualities": [
+        {
+         "q": "Aerobic endurance",
+         "c": 0.8000000000000002
+        },
+        {
+         "q": "Hypertrophy",
+         "c": 1
+        }
+       ]
+      },
+      {
+       "name": "Energy and vitality",
+       "weight": 0.07,
+       "cover": 0.4000000000000001,
+       "qualities": [
+        {
+         "q": "Aerobic endurance",
+         "c": 0.8000000000000002
+        },
+        {
+         "q": "Vagal tone / HRV",
+         "c": 0
+        }
+       ]
+      }
+     ],
+     "goalInfo": {
+      "names": [
+       "Longevity and healthspan",
+       "Cognitive longevity",
+       "Aesthetics",
+       "Weight management",
+       "Energy and vitality"
+      ],
+      "defaulted": false,
+      "extra": 0
+     },
+     "m": {
+      "cardioEq": 6,
+      "strength": 3.2,
+      "hard": 0,
+      "sets": {
+       "Legs": 9.6,
+       "Push": 8.8,
+       "Pull": 7.199999999999999
+      },
+      "pats": {
+       "mob": true,
+       "warm": true,
+       "squat": true,
+       "push": true,
+       "arms": true,
+       "hinge": true,
+       "single": true,
+       "pull": true,
+       "cardio": true
+      },
+      "qual": {
+       "Mobility": 6.3999999999999995,
+       "Coordination": 2.4000000000000004,
+       "Muscular endurance": 2.4000000000000004,
+       "Hypertrophy": 11.200000000000001,
+       "Balance": 1.6,
+       "Maximal strength": 1.6,
+       "Aerobic endurance": 2.4000000000000004
+      },
+      "skill": 0,
+      "scheduled": 4,
+      "scheduledDays": 4,
+      "mins": [
+       20,
+       15,
+       15,
+       20,
+       20
+      ],
+      "restDays": 3,
+      "hardAdj": false,
+      "unscheduled": 1,
+      "empty": 0,
+      "noWarm": [],
+      "hardDays": [
+       false,
+       false,
+       false,
+       false,
+       false,
+       false,
+       false
+      ]
+     }
+    },
+    "suggestions": [
+     {
+      "key": "add-cardio",
+      "title": "Add an aerobic session",
+      "why": "You have about 6 moderate-equivalent minutes. The guideline is at least 150 a week, and any amount helps.",
+      "delta": 1,
+      "canApply": true
+     },
+     {
+      "key": "sets-Push",
+      "title": "Add push work",
+      "why": "You have 8.8 hard sets a week for push. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": 1,
+      "canApply": true
+     },
+     {
+      "key": "sets-Pull",
+      "title": "Add pull work",
+      "why": "You have 7.199999999999999 hard sets a week for pull. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": 1,
+      "canApply": true
+     },
+     {
+      "key": "sets-Legs",
+      "title": "Add legs work",
+      "why": "You have 9.6 hard sets a week for legs. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": 0,
+      "canApply": true
+     },
+     {
+      "key": "tray-info",
+      "title": "1 session is not scheduled",
+      "why": "The score counts only the week board. Give each a day, or keep them as spares.",
+      "delta": 0,
+      "canApply": false
+     }
+    ],
+    "outcomes": [
+     "2 to 4 weeks|high",
+     "4 to 8 weeks|high",
+     "6 to 12 weeks|moderate",
+     "8 to 12 weeks|high",
+     "3 to 8 weeks|moderate",
+     "6 to 12 weeks|moderate",
+     "Months|high",
+     "Years|high"
+    ],
+    "confidence": {
+     "level": "High",
+     "reasons": [
+      {
+       "name": "Energy and vitality",
+       "tier": "moderate",
+       "text": "Well supported for aerobic exercise specifically; strength training's effect on vitality is less studied"
+      },
+      {
+       "name": "Resistance bands",
+       "tier": "moderate",
+       "text": "Moderate as a main tool; strong as a supplement"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "hard neighbors, missing warm-up, one session in the tray",
+   "input": {
+    "pp": {
+     "createdAt": "2026-09-28T14:00:01.003Z",
+     "weeks": 8,
+     "days": {
+      "0": [
+       "x0jg26zh"
+      ],
+      "1": [
+       "dmuwxa70"
+      ],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [],
+      "6": []
+     },
+     "sessions": {
+      "x0jg26zh": {
+       "id": "x0jg26zh",
+       "name": "Strength A",
+       "type": "strength",
+       "int": "hard",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [],
+        "skill": [],
+        "main": [
+         {
+          "id": "pc9qcjjp",
+          "ex": "bwsquat",
+          "name": "Bodyweight squat",
+          "sets": "2",
+          "reps": "15-20",
+          "eff": "3 reps left",
+          "rest": "60 s",
+          "act": ""
+         },
+         {
+          "id": "bz5se7jt",
+          "ex": "pushup",
+          "name": "Push-up",
+          "sets": "2",
+          "reps": "8-15",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "3r94at42",
+          "ex": "hipthrust",
+          "name": "Hip thrust",
+          "sets": "2",
+          "reps": "10-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "2gqvlhn3",
+          "ex": "pullup",
+          "name": "Pull-up",
+          "sets": "2",
+          "reps": "3-8",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "le84diow",
+          "ex": "plank",
+          "name": "Plank",
+          "sets": "2",
+          "reps": "30-45 s",
+          "eff": "Solid position",
+          "rest": "45 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": [
+         {
+          "id": "w4kz3fr8",
+          "ex": "breathe",
+          "name": "Extended-exhale breathing",
+          "sets": "1",
+          "reps": "3-5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "204",
+        "211",
+        "119"
+       ]
+      },
+      "dmuwxa70": {
+       "id": "dmuwxa70",
+       "name": "Easy cardio",
+       "type": "cardio",
+       "int": "hard",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "Zone 2 / easy steady cardio",
+       "notes": "",
+       "items": {
+        "warmup": [],
+        "skill": [],
+        "main": [],
+        "acc": [],
+        "cond": [
+         {
+          "id": "kcojligj",
+          "ex": "walk",
+          "name": "Brisk walk",
+          "sets": "1",
+          "reps": "45 min",
+          "eff": "Talk pace",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "cool": []
+       },
+       "plates": [
+        "204",
+        "211",
+        "119"
+       ]
+      },
+      "w4hgol28": {
+       "id": "w4hgol28",
+       "name": "Strength B",
+       "type": "strength",
+       "int": "moderate",
+       "min": 45,
+       "format": "Straight sets",
+       "rx": "",
+       "notes": "",
+       "items": {
+        "warmup": [
+         {
+          "id": "zxkdr1lk",
+          "ex": "walk-wu",
+          "name": "Brisk walk warm-up",
+          "sets": "1",
+          "reps": "5 min",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         },
+         {
+          "id": "fws4j87c",
+          "ex": "cars",
+          "name": "Hip and shoulder circles",
+          "sets": "1",
+          "reps": "5 each way",
+          "eff": "Slow and controlled",
+          "rest": "",
+          "act": ""
+         }
+        ],
+        "skill": [],
+        "main": [
+         {
+          "id": "3cj0hz3l",
+          "ex": "hipthrust",
+          "name": "Hip thrust",
+          "sets": "2",
+          "reps": "10-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "oe5ol57f",
+          "ex": "dip",
+          "name": "Dip",
+          "sets": "2",
+          "reps": "6-12",
+          "eff": "3 reps left",
+          "rest": "2 min",
+          "act": ""
+         },
+         {
+          "id": "re2i9d51",
+          "ex": "split",
+          "name": "Split squat",
+          "sets": "2",
+          "reps": "8-10 each",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         },
+         {
+          "id": "9sizqd8d",
+          "ex": "invrow",
+          "name": "Inverted row",
+          "sets": "2",
+          "reps": "8-12",
+          "eff": "3 reps left",
+          "rest": "90 s",
+          "act": ""
+         }
+        ],
+        "acc": [
+         {
+          "id": "bglzaj1c",
+          "ex": "sideplank",
+          "name": "Side plank",
+          "sets": "2",
+          "reps": "20-30 s each",
+          "eff": "Solid position",
+          "rest": "30 s",
+          "act": ""
+         }
+        ],
+        "cond": [],
+        "cool": [
+         {
+          "id": "v720re1c",
+          "ex": "hamstretch",
+          "name": "Hamstring stretch",
+          "sets": "1",
+          "reps": "45 s each",
+          "eff": "Easy",
+          "rest": "",
+          "act": ""
+         }
+        ]
+       },
+       "plates": [
+        "204",
+        "211",
+        "119"
+       ]
+      }
+     },
+     "log": [],
+     "tray": [
+      "w4hgol28"
+     ]
+    },
+    "planNos": [
+     "204",
+     "211",
+     "119"
+    ],
+    "goalNames": [
+     "Aesthetics",
+     "Mobility and movement quality"
+    ],
+    "prefs": {
+     "days": 3,
+     "minutes": 45
+    },
+    "dismissed": [],
+    "equipment": [
+     "Bodyweight"
+    ]
+   },
+   "output": {
+    "review": {
+     "score": 69,
+     "parts": [
+      {
+       "k": "coverage",
+       "weight": 0.35,
+       "value": 0.6153846153846154,
+       "lines": [
+        "Aesthetics: 100% of the qualities it depends on are trained this week.",
+        "Mobility and movement quality: 0% of the qualities it depends on are trained this week."
+       ]
+      },
+      {
+       "k": "dose",
+       "weight": 0.25,
+       "value": 0.58,
+       "lines": [
+        "Aerobic minutes: 90, above the minimum, still building.",
+        "Strength sessions: 1, above the minimum, still building.",
+        "Leg sets: 4, above the minimum, still building.",
+        "Push sets: 2, below the minimum.",
+        "Pull sets: 2, below the minimum.",
+        "Hard sessions: 2, in the sweet spot."
+       ]
+      },
+      {
+       "k": "balance",
+       "weight": 0.2,
+       "value": 0.75,
+       "lines": [
+        "Two hard sessions sit on neighboring days."
+       ]
+      },
+      {
+       "k": "fit",
+       "weight": 0.2,
+       "value": 0.875,
+       "lines": [
+        "You asked for 3 days a week and this week has 2.",
+        "You asked for about 45 minutes a session and sessions average 45."
+       ]
+      }
+     ],
+     "gauges": [
+      {
+       "k": "cardio",
+       "v": 90,
+       "s": 0.6799999999999999,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "strength",
+       "v": 1,
+       "s": 0.6,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "legs",
+       "v": 4,
+       "s": 0.6,
+       "status": "Above the minimum, still building",
+       "applies": true
+      },
+      {
+       "k": "push",
+       "v": 2,
+       "s": 0.3,
+       "status": "Below the minimum",
+       "applies": true
+      },
+      {
+       "k": "pull",
+       "v": 2,
+       "s": 0.3,
+       "status": "Below the minimum",
+       "applies": true
+      },
+      {
+       "k": "hard",
+       "v": 2,
+       "s": 1,
+       "status": "In the sweet spot",
+       "applies": true
+      }
+     ],
+     "goals": [
+      {
+       "name": "Aesthetics",
+       "weight": 0.6153846153846154,
+       "cover": 1,
+       "qualities": [
+        {
+         "q": "Hypertrophy",
+         "c": 1
+        }
+       ]
+      },
+      {
+       "name": "Mobility and movement quality",
+       "weight": 0.3846153846153846,
+       "cover": 0,
+       "qualities": [
+        {
+         "q": "Mobility",
+         "c": 0
+        },
+        {
+         "q": "Flexibility",
+         "c": 0
+        },
+        {
+         "q": "Balance",
+         "c": 0
+        }
+       ]
+      }
+     ],
+     "goalInfo": {
+      "names": [
+       "Aesthetics",
+       "Mobility and movement quality"
+      ],
+      "defaulted": false,
+      "extra": 0
+     },
+     "m": {
+      "cardioEq": 90,
+      "strength": 1,
+      "hard": 2,
+      "sets": {
+       "Legs": 4,
+       "Push": 2,
+       "Pull": 2
+      },
+      "pats": {
+       "squat": true,
+       "push": true,
+       "hinge": true,
+       "pull": true,
+       "core": true,
+       "breath": true,
+       "cardio": true
+      },
+      "qual": {
+       "Muscular endurance": 3,
+       "Hypertrophy": 3,
+       "Maximal strength": 1,
+       "Breath control": 1,
+       "Vagal tone / HRV": 1,
+       "Aerobic endurance": 3
+      },
+      "skill": 0,
+      "scheduled": 2,
+      "scheduledDays": 2,
+      "mins": [
+       45,
+       45
+      ],
+      "restDays": 5,
+      "hardAdj": true,
+      "unscheduled": 1,
+      "empty": 0,
+      "noWarm": [
+       "x0jg26zh"
+      ],
+      "hardDays": [
+       true,
+       true,
+       false,
+       false,
+       false,
+       false,
+       false
+      ]
+     }
+    },
+    "suggestions": [
+     {
+      "key": "add-strength",
+      "title": "Add a strength session",
+      "why": "You have 1 strength session a week. Two or three is where most people keep improving.",
+      "delta": 9,
+      "canApply": true
+     },
+     {
+      "key": "add-cardio",
+      "title": "Add an aerobic session",
+      "why": "You have about 90 moderate-equivalent minutes. The guideline is at least 150 a week, and any amount helps.",
+      "delta": 3,
+      "canApply": true
+     },
+     {
+      "key": "hard-adjacent",
+      "title": "Ease one of two back-to-back hard days",
+      "why": "Hard sessions on neighboring days leave little time to recover. Making the second one moderate keeps the week honest.",
+      "delta": 3,
+      "canApply": true
+     },
+     {
+      "key": "sets-Legs",
+      "title": "Add legs work",
+      "why": "You have 4 hard sets a week for legs. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": 2,
+      "canApply": true
+     },
+     {
+      "key": "sets-Push",
+      "title": "Add push work",
+      "why": "You have 2 hard sets a week for push. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": 1,
+      "canApply": true
+     },
+     {
+      "key": "sets-Pull",
+      "title": "Add pull work",
+      "why": "You have 2 hard sets a week for pull. About 10 to 20 is the sweet spot, and about 4 is where it starts to work.",
+      "delta": 1,
+      "canApply": true
+     },
+     {
+      "key": "warmups",
+      "title": "Add a warm-up to 1 strength session",
+      "why": "Not scored, but most people move better after a few minutes of easy movement.",
+      "delta": 1,
+      "canApply": true
+     },
+     {
+      "key": "tray-info",
+      "title": "1 session is not scheduled",
+      "why": "The score counts only the week board. Give each a day, or keep them as spares.",
+      "delta": 0,
+      "canApply": false
+     },
+     {
+      "key": "days-info",
+      "title": "The week has 2 training days, you asked for 3",
+      "why": "Open a session to change its day, or add or remove one.",
+      "delta": 0,
+      "canApply": false
+     }
+    ],
+    "outcomes": [
+     "2 to 4 weeks|high",
+     "After single sessions|moderate",
+     "4 to 8 weeks|high",
+     "Months|high"
+    ],
+    "confidence": {
+     "level": "High",
+     "reasons": [
+      {
+       "name": "Mobility and movement quality",
+       "tier": "moderate",
+       "text": "Well supported for range-of-motion gains themselves; less evidence that mobility work alone prevents injury"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "intake": [
+  {
+   "text": "I want to lose weight and feel less stressed. I can train about 4 days a week, 30 minutes, mostly dumbbells at home. Zone 2 and intervals.",
+   "output": {
+    "goals": [
+     "Weight management",
+     "Stress resilience (life goal)"
+    ],
+    "equip": [
+     "Dumbbells"
+    ],
+    "days": 4,
+    "minutes": 30,
+    "intensity": "HIIT"
+   }
+  },
+  {
+   "text": "build muscle, general fitness, live longer, my mood, more energy, twice a week, half an hour, kettlebells",
+   "output": {
+    "goals": [
+     "Aesthetics",
+     "General physical preparedness",
+     "Longevity and healthspan",
+     "Mental health",
+     "Energy and vitality"
+    ],
+    "equip": [
+     "Kettlebell"
+    ],
+    "days": 2,
+    "minutes": 30,
+    "intensity": null
+   }
+  },
+  {
+   "text": "three times per week, an hour, barbell and a treadmill, long walks",
+   "output": {
+    "goals": [],
+    "equip": [
+     "Barbell",
+     "Cardio machines (ergs)"
+    ],
+    "days": 3,
+    "minutes": 60,
+    "intensity": "Zone 2 / easy steady cardio"
+   }
+  },
+  {
+   "text": "every day, something quick, no equipment",
+   "output": {
+    "goals": [],
+    "equip": [
+     "Bodyweight"
+    ],
+    "days": 7,
+    "minutes": 15,
+    "intensity": null
+   }
+  },
+  {
+   "text": "train for a marathon, prevent injury, mobility, most days, 45 min, resistance bands, sprints",
+   "output": {
+    "goals": [
+     "Injury prevention and resilience",
+     "Mobility and movement quality",
+     "Sport-specific preparation"
+    ],
+    "equip": [
+     "Resistance bands"
+    ],
+    "days": 5,
+    "minutes": 45,
+    "intensity": "HIIT"
+   }
+  },
+  {
+   "text": "hello there",
+   "output": {
+    "goals": [],
+    "equip": [],
+    "days": null,
+    "minutes": null,
+    "intensity": null
+   }
+  },
+  {
+   "text": "rehab after surgery, once a week, machines and cables",
+   "output": {
+    "goals": [
+     "Rehabilitation and prehab"
+    ],
+    "equip": [
+     "Machines",
+     "Cables"
+    ],
+    "days": 1,
+    "minutes": null,
+    "intensity": null
+   }
+  }
+ ],
+ "starter": [
+  {
+   "goals": [],
+   "days": 1,
+   "output": {
+    "names": [
+     "Strength"
+    ],
+    "mix": {
+     "strength": 0.45,
+     "cardio": 0.4,
+     "mobility": 0.15,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [],
+   "days": 2,
+   "output": {
+    "names": [
+     "Strength",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.45,
+     "cardio": 0.4,
+     "mobility": 0.15,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [],
+   "days": 3,
+   "output": {
+    "names": [
+     "Strength A",
+     "Mobility",
+     "Strength B"
+    ],
+    "mix": {
+     "strength": 0.45,
+     "cardio": 0.4,
+     "mobility": 0.15,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [],
+   "days": 4,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.45,
+     "cardio": 0.4,
+     "mobility": 0.15,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [],
+   "days": 5,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.45,
+     "cardio": 0.4,
+     "mobility": 0.15,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [],
+   "days": 6,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Strength A",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.45,
+     "cardio": 0.4,
+     "mobility": 0.15,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [],
+   "days": 7,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Strength A",
+     "Cardio",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.45,
+     "cardio": 0.4,
+     "mobility": 0.15,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Aesthetics"
+   ],
+   "days": 1,
+   "output": {
+    "names": [
+     "Strength"
+    ],
+    "mix": {
+     "strength": 0.7,
+     "cardio": 0.3,
+     "mobility": 0,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Aesthetics"
+   ],
+   "days": 2,
+   "output": {
+    "names": [
+     "Strength",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.7,
+     "cardio": 0.3,
+     "mobility": 0,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Aesthetics"
+   ],
+   "days": 3,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B"
+    ],
+    "mix": {
+     "strength": 0.7,
+     "cardio": 0.3,
+     "mobility": 0,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Aesthetics"
+   ],
+   "days": 4,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Strength A"
+    ],
+    "mix": {
+     "strength": 0.7,
+     "cardio": 0.3,
+     "mobility": 0,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Aesthetics"
+   ],
+   "days": 5,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Strength A",
+     "Strength B"
+    ],
+    "mix": {
+     "strength": 0.7,
+     "cardio": 0.3,
+     "mobility": 0,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Aesthetics"
+   ],
+   "days": 6,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Cardio",
+     "Strength A",
+     "Strength B"
+    ],
+    "mix": {
+     "strength": 0.7,
+     "cardio": 0.3,
+     "mobility": 0,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Aesthetics"
+   ],
+   "days": 7,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Cardio",
+     "Strength A",
+     "Strength B",
+     "Strength A"
+    ],
+    "mix": {
+     "strength": 0.7,
+     "cardio": 0.3,
+     "mobility": 0,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Weight management",
+    "Stress resilience (life goal)"
+   ],
+   "days": 1,
+   "output": {
+    "names": [
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4115384615384615,
+     "cardio": 0.49230769230769234,
+     "mobility": 0.09615384615384615,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Weight management",
+    "Stress resilience (life goal)"
+   ],
+   "days": 2,
+   "output": {
+    "names": [
+     "Strength",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4115384615384615,
+     "cardio": 0.49230769230769234,
+     "mobility": 0.09615384615384615,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Weight management",
+    "Stress resilience (life goal)"
+   ],
+   "days": 3,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B"
+    ],
+    "mix": {
+     "strength": 0.4115384615384615,
+     "cardio": 0.49230769230769234,
+     "mobility": 0.09615384615384615,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Weight management",
+    "Stress resilience (life goal)"
+   ],
+   "days": 4,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4115384615384615,
+     "cardio": 0.49230769230769234,
+     "mobility": 0.09615384615384615,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Weight management",
+    "Stress resilience (life goal)"
+   ],
+   "days": 5,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4115384615384615,
+     "cardio": 0.49230769230769234,
+     "mobility": 0.09615384615384615,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Weight management",
+    "Stress resilience (life goal)"
+   ],
+   "days": 6,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Cardio",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4115384615384615,
+     "cardio": 0.49230769230769234,
+     "mobility": 0.09615384615384615,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Weight management",
+    "Stress resilience (life goal)"
+   ],
+   "days": 7,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Strength A",
+     "Cardio",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4115384615384615,
+     "cardio": 0.49230769230769234,
+     "mobility": 0.09615384615384615,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Longevity and healthspan",
+    "Aesthetics",
+    "Mental health",
+    "Weight management",
+    "Energy and vitality"
+   ],
+   "days": 1,
+   "output": {
+    "names": [
+     "Strength"
+    ],
+    "mix": {
+     "strength": 0.4765,
+     "cardio": 0.43900000000000006,
+     "mobility": 0.0845,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Longevity and healthspan",
+    "Aesthetics",
+    "Mental health",
+    "Weight management",
+    "Energy and vitality"
+   ],
+   "days": 2,
+   "output": {
+    "names": [
+     "Strength",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4765,
+     "cardio": 0.43900000000000006,
+     "mobility": 0.0845,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Longevity and healthspan",
+    "Aesthetics",
+    "Mental health",
+    "Weight management",
+    "Energy and vitality"
+   ],
+   "days": 3,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B"
+    ],
+    "mix": {
+     "strength": 0.4765,
+     "cardio": 0.43900000000000006,
+     "mobility": 0.0845,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Longevity and healthspan",
+    "Aesthetics",
+    "Mental health",
+    "Weight management",
+    "Energy and vitality"
+   ],
+   "days": 4,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4765,
+     "cardio": 0.43900000000000006,
+     "mobility": 0.0845,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Longevity and healthspan",
+    "Aesthetics",
+    "Mental health",
+    "Weight management",
+    "Energy and vitality"
+   ],
+   "days": 5,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4765,
+     "cardio": 0.43900000000000006,
+     "mobility": 0.0845,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Longevity and healthspan",
+    "Aesthetics",
+    "Mental health",
+    "Weight management",
+    "Energy and vitality"
+   ],
+   "days": 6,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Cardio",
+     "Strength A",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4765,
+     "cardio": 0.43900000000000006,
+     "mobility": 0.0845,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Longevity and healthspan",
+    "Aesthetics",
+    "Mental health",
+    "Weight management",
+    "Energy and vitality"
+   ],
+   "days": 7,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Strength A",
+     "Cardio",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.4765,
+     "cardio": 0.43900000000000006,
+     "mobility": 0.0845,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Skill development for its own sake"
+   ],
+   "days": 1,
+   "output": {
+    "names": [
+     "Skill or sport"
+    ],
+    "mix": {
+     "strength": 0.25,
+     "cardio": 0,
+     "mobility": 0.2,
+     "skill": 0.55
+    }
+   }
+  },
+  {
+   "goals": [
+    "Skill development for its own sake"
+   ],
+   "days": 2,
+   "output": {
+    "names": [
+     "Strength",
+     "Skill or sport"
+    ],
+    "mix": {
+     "strength": 0.25,
+     "cardio": 0,
+     "mobility": 0.2,
+     "skill": 0.55
+    }
+   }
+  },
+  {
+   "goals": [
+    "Skill development for its own sake"
+   ],
+   "days": 3,
+   "output": {
+    "names": [
+     "Strength A",
+     "Skill or sport",
+     "Strength B"
+    ],
+    "mix": {
+     "strength": 0.25,
+     "cardio": 0,
+     "mobility": 0.2,
+     "skill": 0.55
+    }
+   }
+  },
+  {
+   "goals": [
+    "Skill development for its own sake"
+   ],
+   "days": 4,
+   "output": {
+    "names": [
+     "Strength A",
+     "Mobility",
+     "Strength B",
+     "Skill or sport"
+    ],
+    "mix": {
+     "strength": 0.25,
+     "cardio": 0,
+     "mobility": 0.2,
+     "skill": 0.55
+    }
+   }
+  },
+  {
+   "goals": [
+    "Skill development for its own sake"
+   ],
+   "days": 5,
+   "output": {
+    "names": [
+     "Strength A",
+     "Mobility",
+     "Strength B",
+     "Skill or sport",
+     "Skill or sport"
+    ],
+    "mix": {
+     "strength": 0.25,
+     "cardio": 0,
+     "mobility": 0.2,
+     "skill": 0.55
+    }
+   }
+  },
+  {
+   "goals": [
+    "Skill development for its own sake"
+   ],
+   "days": 6,
+   "output": {
+    "names": [
+     "Strength A",
+     "Mobility",
+     "Strength B",
+     "Skill or sport",
+     "Skill or sport",
+     "Skill or sport"
+    ],
+    "mix": {
+     "strength": 0.25,
+     "cardio": 0,
+     "mobility": 0.2,
+     "skill": 0.55
+    }
+   }
+  },
+  {
+   "goals": [
+    "Skill development for its own sake"
+   ],
+   "days": 7,
+   "output": {
+    "names": [
+     "Strength A",
+     "Mobility",
+     "Strength B",
+     "Skill or sport",
+     "Skill or sport",
+     "Skill or sport",
+     "Skill or sport"
+    ],
+    "mix": {
+     "strength": 0.25,
+     "cardio": 0,
+     "mobility": 0.2,
+     "skill": 0.55
+    }
+   }
+  },
+  {
+   "goals": [
+    "Mobility and movement quality",
+    "Injury prevention and resilience"
+   ],
+   "days": 1,
+   "output": {
+    "names": [
+     "Mobility"
+    ],
+    "mix": {
+     "strength": 0.3576923076923077,
+     "cardio": 0.15,
+     "mobility": 0.49230769230769234,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Mobility and movement quality",
+    "Injury prevention and resilience"
+   ],
+   "days": 2,
+   "output": {
+    "names": [
+     "Strength",
+     "Mobility"
+    ],
+    "mix": {
+     "strength": 0.3576923076923077,
+     "cardio": 0.15,
+     "mobility": 0.49230769230769234,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Mobility and movement quality",
+    "Injury prevention and resilience"
+   ],
+   "days": 3,
+   "output": {
+    "names": [
+     "Strength A",
+     "Mobility",
+     "Strength B"
+    ],
+    "mix": {
+     "strength": 0.3576923076923077,
+     "cardio": 0.15,
+     "mobility": 0.49230769230769234,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Mobility and movement quality",
+    "Injury prevention and resilience"
+   ],
+   "days": 4,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility"
+    ],
+    "mix": {
+     "strength": 0.3576923076923077,
+     "cardio": 0.15,
+     "mobility": 0.49230769230769234,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Mobility and movement quality",
+    "Injury prevention and resilience"
+   ],
+   "days": 5,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Mobility"
+    ],
+    "mix": {
+     "strength": 0.3576923076923077,
+     "cardio": 0.15,
+     "mobility": 0.49230769230769234,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Mobility and movement quality",
+    "Injury prevention and resilience"
+   ],
+   "days": 6,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Mobility",
+     "Mobility"
+    ],
+    "mix": {
+     "strength": 0.3576923076923077,
+     "cardio": 0.15,
+     "mobility": 0.49230769230769234,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Mobility and movement quality",
+    "Injury prevention and resilience"
+   ],
+   "days": 7,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Strength A",
+     "Mobility",
+     "Mobility"
+    ],
+    "mix": {
+     "strength": 0.3576923076923077,
+     "cardio": 0.15,
+     "mobility": 0.49230769230769234,
+     "skill": 0
+    }
+   }
+  },
+  {
+   "goals": [
+    "Sport-specific preparation",
+    "General physical preparedness"
+   ],
+   "days": 1,
+   "output": {
+    "names": [
+     "Strength"
+    ],
+    "mix": {
+     "strength": 0.41923076923076924,
+     "cardio": 0.3384615384615385,
+     "mobility": 0.05769230769230768,
+     "skill": 0.18461538461538463
+    }
+   }
+  },
+  {
+   "goals": [
+    "Sport-specific preparation",
+    "General physical preparedness"
+   ],
+   "days": 2,
+   "output": {
+    "names": [
+     "Strength",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.41923076923076924,
+     "cardio": 0.3384615384615385,
+     "mobility": 0.05769230769230768,
+     "skill": 0.18461538461538463
+    }
+   }
+  },
+  {
+   "goals": [
+    "Sport-specific preparation",
+    "General physical preparedness"
+   ],
+   "days": 3,
+   "output": {
+    "names": [
+     "Strength A",
+     "Skill or sport",
+     "Strength B"
+    ],
+    "mix": {
+     "strength": 0.41923076923076924,
+     "cardio": 0.3384615384615385,
+     "mobility": 0.05769230769230768,
+     "skill": 0.18461538461538463
+    }
+   }
+  },
+  {
+   "goals": [
+    "Sport-specific preparation",
+    "General physical preparedness"
+   ],
+   "days": 4,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Skill or sport"
+    ],
+    "mix": {
+     "strength": 0.41923076923076924,
+     "cardio": 0.3384615384615385,
+     "mobility": 0.05769230769230768,
+     "skill": 0.18461538461538463
+    }
+   }
+  },
+  {
+   "goals": [
+    "Sport-specific preparation",
+    "General physical preparedness"
+   ],
+   "days": 5,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Skill or sport",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.41923076923076924,
+     "cardio": 0.3384615384615385,
+     "mobility": 0.05769230769230768,
+     "skill": 0.18461538461538463
+    }
+   }
+  },
+  {
+   "goals": [
+    "Sport-specific preparation",
+    "General physical preparedness"
+   ],
+   "days": 6,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Skill or sport",
+     "Strength A",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.41923076923076924,
+     "cardio": 0.3384615384615385,
+     "mobility": 0.05769230769230768,
+     "skill": 0.18461538461538463
+    }
+   }
+  },
+  {
+   "goals": [
+    "Sport-specific preparation",
+    "General physical preparedness"
+   ],
+   "days": 7,
+   "output": {
+    "names": [
+     "Strength A",
+     "Cardio",
+     "Strength B",
+     "Mobility",
+     "Strength A",
+     "Skill or sport",
+     "Cardio"
+    ],
+    "mix": {
+     "strength": 0.41923076923076924,
+     "cardio": 0.3384615384615385,
+     "mobility": 0.05769230769230768,
+     "skill": 0.18461538461538463
+    }
+   }
+  }
+ ],
+ "progress": {
+  "log": [
+   {
+    "sessionId": "x",
+    "dayIdx": 0,
+    "date": "2026-09-29T10:00:00.000Z",
+    "week": 2,
+    "block": 2,
+    "name": "A",
+    "dur": 1500,
+    "sets": [
+     {
+      "key": "ex:bwsquat",
+      "name": "Bodyweight squat",
+      "ex": "bwsquat",
+      "i": 0,
+      "set": 1,
+      "kind": "reps",
+      "load": 55,
+      "reps": 8,
+      "unit": "lb",
+      "t": 0
+     },
+     {
+      "key": "ex:bwsquat",
+      "name": "Bodyweight squat",
+      "ex": "bwsquat",
+      "i": 0,
+      "set": 2,
+      "kind": "reps",
+      "load": 55,
+      "reps": 10,
+      "unit": "lb",
+      "t": 0
+     },
+     {
+      "key": "ex:pushup",
+      "name": "Push-up",
+      "ex": "pushup",
+      "i": 0,
+      "set": 1,
+      "kind": "reps",
+      "load": null,
+      "reps": 15,
+      "unit": "lb",
+      "t": 0
+     },
+     {
+      "key": "ex:plank",
+      "name": "Plank",
+      "ex": "plank",
+      "i": 3,
+      "set": 1,
+      "kind": "time",
+      "target": "30-45 s",
+      "t": 0
+     }
+    ]
+   },
+   {
+    "sessionId": "x",
+    "dayIdx": 0,
+    "date": "2026-09-22T10:00:00.000Z",
+    "week": 1,
+    "block": 2,
+    "name": "A",
+    "dur": 1400,
+    "sets": [
+     {
+      "key": "ex:bwsquat",
+      "name": "Bodyweight squat",
+      "ex": "bwsquat",
+      "i": 0,
+      "set": 1,
+      "kind": "reps",
+      "load": 50,
+      "reps": 8,
+      "unit": "lb",
+      "t": 0
+     },
+     {
+      "key": "ex:bwsquat",
+      "name": "Bodyweight squat",
+      "ex": "bwsquat",
+      "i": 0,
+      "set": 2,
+      "kind": "reps",
+      "load": 45,
+      "reps": 15,
+      "unit": "lb",
+      "t": 0
+     },
+     {
+      "key": "ex:pushup",
+      "name": "Push-up",
+      "ex": "pushup",
+      "i": 0,
+      "set": 1,
+      "kind": "reps",
+      "load": null,
+      "reps": 12,
+      "unit": "lb",
+      "t": 0
+     },
+     {
+      "key": "ex:pullup",
+      "name": "Pull-up",
+      "ex": "pullup",
+      "i": 0,
+      "set": 1,
+      "kind": "reps",
+      "load": 10,
+      "reps": 5,
+      "unit": "kg",
+      "t": 0
+     }
+    ]
+   },
+   {
+    "sessionId": "x",
+    "dayIdx": 0,
+    "date": "2026-09-15T10:00:00.000Z",
+    "week": 8,
+    "name": "A",
+    "dur": 1300,
+    "sets": [
+     {
+      "key": "ex:bwsquat",
+      "name": "Bodyweight squat",
+      "ex": "bwsquat",
+      "i": 0,
+      "set": 1,
+      "kind": "reps",
+      "load": 45,
+      "reps": 12,
+      "unit": "lb",
+      "t": 0
+     },
+     {
+      "key": "ex:pullup",
+      "name": "Pull-up",
+      "ex": "pullup",
+      "i": 0,
+      "set": 1,
+      "kind": "reps",
+      "load": 20,
+      "reps": 5,
+      "unit": "lb",
+      "t": 0
+     },
+     {
+      "key": "nm:hammer curl",
+      "name": "Hammer curl",
+      "ex": null,
+      "i": 0,
+      "set": 1,
+      "kind": "reps",
+      "load": 25,
+      "reps": 10,
+      "unit": "lb",
+      "t": 0
+     }
+    ]
+   }
+  ],
+  "all": [
+   {
+    "key": "ex:bwsquat",
+    "name": "Bodyweight squat",
+    "points": [
+     {
+      "date": "2026-09-15T10:00:00.000Z",
+      "top": {
+       "key": "ex:bwsquat",
+       "name": "Bodyweight squat",
+       "ex": "bwsquat",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": 45,
+       "reps": 12,
+       "unit": "lb",
+       "t": 0
+      }
+     },
+     {
+      "date": "2026-09-22T10:00:00.000Z",
+      "top": {
+       "key": "ex:bwsquat",
+       "name": "Bodyweight squat",
+       "ex": "bwsquat",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": 50,
+       "reps": 8,
+       "unit": "lb",
+       "t": 0
+      }
+     },
+     {
+      "date": "2026-09-29T10:00:00.000Z",
+      "top": {
+       "key": "ex:bwsquat",
+       "name": "Bodyweight squat",
+       "ex": "bwsquat",
+       "i": 0,
+       "set": 2,
+       "kind": "reps",
+       "load": 55,
+       "reps": 10,
+       "unit": "lb",
+       "t": 0
+      }
+     }
+    ],
+    "delta": "+10 lb"
+   },
+   {
+    "key": "ex:pullup",
+    "name": "Pull-up",
+    "points": [
+     {
+      "date": "2026-09-15T10:00:00.000Z",
+      "top": {
+       "key": "ex:pullup",
+       "name": "Pull-up",
+       "ex": "pullup",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": 20,
+       "reps": 5,
+       "unit": "lb",
+       "t": 0
+      }
+     },
+     {
+      "date": "2026-09-22T10:00:00.000Z",
+      "top": {
+       "key": "ex:pullup",
+       "name": "Pull-up",
+       "ex": "pullup",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": 10,
+       "reps": 5,
+       "unit": "kg",
+       "t": 0
+      }
+     }
+    ],
+    "delta": null
+   },
+   {
+    "key": "nm:hammer curl",
+    "name": "Hammer curl",
+    "points": [
+     {
+      "date": "2026-09-15T10:00:00.000Z",
+      "top": {
+       "key": "nm:hammer curl",
+       "name": "Hammer curl",
+       "ex": null,
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": 25,
+       "reps": 10,
+       "unit": "lb",
+       "t": 0
+      }
+     }
+    ],
+    "delta": null
+   },
+   {
+    "key": "ex:pushup",
+    "name": "Push-up",
+    "points": [
+     {
+      "date": "2026-09-22T10:00:00.000Z",
+      "top": {
+       "key": "ex:pushup",
+       "name": "Push-up",
+       "ex": "pushup",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": null,
+       "reps": 12,
+       "unit": "lb",
+       "t": 0
+      }
+     },
+     {
+      "date": "2026-09-29T10:00:00.000Z",
+      "top": {
+       "key": "ex:pushup",
+       "name": "Push-up",
+       "ex": "pushup",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": null,
+       "reps": 15,
+       "unit": "lb",
+       "t": 0
+      }
+     }
+    ],
+    "delta": "+3 reps"
+   }
+  ],
+  "block2": [
+   {
+    "key": "ex:bwsquat",
+    "name": "Bodyweight squat",
+    "points": [
+     {
+      "date": "2026-09-22T10:00:00.000Z",
+      "top": {
+       "key": "ex:bwsquat",
+       "name": "Bodyweight squat",
+       "ex": "bwsquat",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": 50,
+       "reps": 8,
+       "unit": "lb",
+       "t": 0
+      }
+     },
+     {
+      "date": "2026-09-29T10:00:00.000Z",
+      "top": {
+       "key": "ex:bwsquat",
+       "name": "Bodyweight squat",
+       "ex": "bwsquat",
+       "i": 0,
+       "set": 2,
+       "kind": "reps",
+       "load": 55,
+       "reps": 10,
+       "unit": "lb",
+       "t": 0
+      }
+     }
+    ],
+    "delta": "+5 lb"
+   },
+   {
+    "key": "ex:pushup",
+    "name": "Push-up",
+    "points": [
+     {
+      "date": "2026-09-22T10:00:00.000Z",
+      "top": {
+       "key": "ex:pushup",
+       "name": "Push-up",
+       "ex": "pushup",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": null,
+       "reps": 12,
+       "unit": "lb",
+       "t": 0
+      }
+     },
+     {
+      "date": "2026-09-29T10:00:00.000Z",
+      "top": {
+       "key": "ex:pushup",
+       "name": "Push-up",
+       "ex": "pushup",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": null,
+       "reps": 15,
+       "unit": "lb",
+       "t": 0
+      }
+     }
+    ],
+    "delta": "+3 reps"
+   },
+   {
+    "key": "ex:pullup",
+    "name": "Pull-up",
+    "points": [
+     {
+      "date": "2026-09-22T10:00:00.000Z",
+      "top": {
+       "key": "ex:pullup",
+       "name": "Pull-up",
+       "ex": "pullup",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": 10,
+       "reps": 5,
+       "unit": "kg",
+       "t": 0
+      }
+     }
+    ],
+    "delta": null
+   }
+  ],
+  "block1": [
+   {
+    "key": "ex:bwsquat",
+    "name": "Bodyweight squat",
+    "points": [
+     {
+      "date": "2026-09-15T10:00:00.000Z",
+      "top": {
+       "key": "ex:bwsquat",
+       "name": "Bodyweight squat",
+       "ex": "bwsquat",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": 45,
+       "reps": 12,
+       "unit": "lb",
+       "t": 0
+      }
+     }
+    ],
+    "delta": null
+   },
+   {
+    "key": "ex:pullup",
+    "name": "Pull-up",
+    "points": [
+     {
+      "date": "2026-09-15T10:00:00.000Z",
+      "top": {
+       "key": "ex:pullup",
+       "name": "Pull-up",
+       "ex": "pullup",
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": 20,
+       "reps": 5,
+       "unit": "lb",
+       "t": 0
+      }
+     }
+    ],
+    "delta": null
+   },
+   {
+    "key": "nm:hammer curl",
+    "name": "Hammer curl",
+    "points": [
+     {
+      "date": "2026-09-15T10:00:00.000Z",
+      "top": {
+       "key": "nm:hammer curl",
+       "name": "Hammer curl",
+       "ex": null,
+       "i": 0,
+       "set": 1,
+       "kind": "reps",
+       "load": 25,
+       "reps": 10,
+       "unit": "lb",
+       "t": 0
+      }
+     }
+    ],
+    "delta": null
+   }
+  ]
+ },
+ "testDeltas": [
+  {
+   "entries": [],
+   "output": null
+  },
+  {
+   "entries": [
+    {
+     "id": "a",
+     "test": "plank",
+     "date": "2026-08-01",
+     "value": 60,
+     "unit": "seconds"
+    }
+   ],
+   "output": {
+    "single": true,
+    "last": {
+     "id": "a",
+     "test": "plank",
+     "date": "2026-08-01",
+     "value": 60,
+     "unit": "seconds"
+    },
+    "mixed": false
+   }
+  },
+  {
+   "entries": [
+    {
+     "id": "a",
+     "test": "plank",
+     "date": "2026-08-01",
+     "value": 60,
+     "unit": "seconds"
+    },
+    {
+     "id": "b",
+     "test": "plank",
+     "date": "2026-09-01",
+     "value": 75.5,
+     "unit": "seconds"
+    }
+   ],
+   "output": {
+    "first": {
+     "id": "a",
+     "test": "plank",
+     "date": "2026-08-01",
+     "value": 60,
+     "unit": "seconds"
+    },
+    "last": {
+     "id": "b",
+     "test": "plank",
+     "date": "2026-09-01",
+     "value": 75.5,
+     "unit": "seconds"
+    },
+    "d": 15.5,
+    "mixed": false
+   }
+  },
+  {
+   "entries": [
+    {
+     "id": "a",
+     "test": "pushups",
+     "date": "2026-08-01",
+     "value": 25,
+     "unit": "reps"
+    },
+    {
+     "id": "b",
+     "test": "pushups",
+     "date": "2026-09-01",
+     "value": 12,
+     "unit": "reps",
+     "variant": "full"
+    },
+    {
+     "id": "c",
+     "test": "pushups",
+     "date": "2026-09-20",
+     "value": 15,
+     "unit": "reps",
+     "variant": "full"
+    }
+   ],
+   "output": {
+    "first": {
+     "id": "b",
+     "test": "pushups",
+     "date": "2026-09-01",
+     "value": 12,
+     "unit": "reps",
+     "variant": "full"
+    },
+    "last": {
+     "id": "c",
+     "test": "pushups",
+     "date": "2026-09-20",
+     "value": 15,
+     "unit": "reps",
+     "variant": "full"
+    },
+    "d": 3,
+    "mixed": true
+   }
+  },
+  {
+   "entries": [
+    {
+     "id": "a",
+     "test": "sit-reach",
+     "date": "2026-08-01",
+     "value": 3,
+     "unit": "in"
+    },
+    {
+     "id": "b",
+     "test": "sit-reach",
+     "date": "2026-09-01",
+     "value": 9,
+     "unit": "cm"
+    }
+   ],
+   "output": {
+    "single": true,
+    "last": {
+     "id": "b",
+     "test": "sit-reach",
+     "date": "2026-09-01",
+     "value": 9,
+     "unit": "cm"
+    },
+    "mixed": true
+   }
+  }
+ ]
+}
