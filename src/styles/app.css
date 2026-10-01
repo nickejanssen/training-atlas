@@ -193,12 +193,20 @@ main[hidden]{display:none}
 /* ============ STRUCTURED EXERCISE ROWS ============ */
 .ta-rx{padding:12px 14px;margin-bottom:8px;border-radius:8px}
 .ta-rx-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.ta-rx-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+.ta-rx-grid{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:10px;align-items:flex-start}
+.ta-rx-field{min-width:0}
 .ta-rx-step{display:flex;align-items:center;gap:8px}
 .ta-rx-step .ta-mini-btn,.ta-rx .ta-lens,.ta-rx .ta-in,.ta-rx-range .ta-btn{min-height:44px}
 .ta-rx-step .ta-mini-btn{min-width:44px}
 .ta-rx-step [data-rxv]{min-width:56px;text-align:center}
 .ta-rx-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
 .ta-rx-range .ta-in{width:72px}
-@media (min-width:760px){.ta-rx-grid{grid-template-columns:auto 1fr auto}.ta-rx-field--wide{grid-column:span 2}}
-@media (min-width:1200px){.ta-rx-grid{grid-template-columns:auto 2fr auto auto auto}.ta-rx-field--wide{grid-column:auto}}
+
+/* ============ SHEETS AND TOASTS (they sit outside .ta-root, so they need the same base) ============ */
+body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+#sheet-root *,#toast-root *{box-sizing:border-box}
+#sheet-root :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+#sheet-root .ta-lens,#sheet-root .ta-in,#sheet-root .ta-btn{min-height:44px}
+#sheet-root .ta-mini-btn{min-width:44px}
+@media (min-width:1200px){#sheet-root .ta-sheetwrap:has([aria-label="Session"]){max-width:880px!important}}
+#sheet-root [data-act="rx-swap"]{min-width:44px}

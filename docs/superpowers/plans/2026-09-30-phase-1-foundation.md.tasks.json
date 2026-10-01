@@ -4,14 +4,14 @@
   {
    "id": 0,
    "subject": "Task A1: Project scaffolding",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [],
    "description": "**Goal:** A Node project with consistent line endings, so tests and fixtures behave the same on every machine.\n\n**Files:**\n- Modify: `package.json`\n- Modify: `.gitignore`\n- Create: `.gitattributes`\n\n**Acceptance Criteria:**\n- [ ] `npm test` runs `tests/legacy/t11.js` and prints `ALL PASS`\n- [ ] `git status` shows no line-ending warnings after `git add -A`\n\n**Verify:** `npm test` → last line `ALL PASS`\n\n```json:metadata\n{\"files\":[\"package.json\",\".gitignore\",\".gitattributes\"],\"verifyCommand\":\"`npm test` → last line `ALL PASS`\",\"acceptanceCriteria\":[\"`npm test` runs `tests/legacy/t11.js` and prints `ALL PASS`\",\"`git status` shows no line-ending warnings after `git add -A`\"],\"planFile\":\"docs/superpowers/plans/2026-09-30-phase-1-part-a-safety-net.md\"}\n```"
   },
   {
    "id": 1,
    "subject": "Task A2: Shared test harness and runner",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     0
    ],
@@ -20,7 +20,7 @@
   {
    "id": 2,
    "subject": "Task A3: Rebuild the nine lost suites",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     1
    ],
@@ -29,7 +29,7 @@
   {
    "id": 3,
    "subject": "Task A4: Prove each suite can fail",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     2
    ],
@@ -38,7 +38,7 @@
   {
    "id": 4,
    "subject": "Task A5: Move the app into the build, unchanged",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     3
    ],
@@ -47,7 +47,7 @@
   {
    "id": 5,
    "subject": "Task A6: Continuous integration",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     4
    ],
@@ -56,7 +56,7 @@
   {
    "id": 6,
    "subject": "Task A7: Private GitHub repo and Cloudflare Pages preview (needs Nico)",
-   "status": "pending",
+   "status": "blocked: needs Nico (GitHub and Cloudflare accounts)",
    "blockedBy": [
     5
    ],
@@ -65,7 +65,7 @@
   {
    "id": 7,
    "subject": "Task A8: Lifter conversation guide",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     6
    ],
@@ -74,7 +74,7 @@
   {
    "id": 8,
    "subject": "Task B1: Prescription text parser",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     7
    ],
@@ -83,7 +83,7 @@
   {
    "id": 9,
    "subject": "Task B2: Exercise identity and record helpers",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     8
    ],
@@ -92,7 +92,7 @@
   {
    "id": 10,
    "subject": "Task B3: The bridge between old values and records, and the migration",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     9
    ],
@@ -101,7 +101,7 @@
   {
    "id": 11,
    "subject": "Task B4: The store and its backends",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     10
    ],
@@ -110,7 +110,7 @@
   {
    "id": 12,
    "subject": "Task B5: Backup files, version 2",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     11
    ],
@@ -119,7 +119,7 @@
   {
    "id": 13,
    "subject": "Task B6: Start the app on the store",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     12
    ],
@@ -128,7 +128,7 @@
   {
    "id": 14,
    "subject": "Task B7: Saved line, background flush, and other tabs",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     13
    ],
@@ -137,7 +137,7 @@
   {
    "id": 15,
    "subject": "Task C1: Capture the original app's answers",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     14
    ],
@@ -146,7 +146,7 @@
   {
    "id": 16,
    "subject": "Task C2: Move shared state out of the closure",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     15
    ],
@@ -155,7 +155,7 @@
   {
    "id": 17,
    "subject": "Task C3: Split into modules",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     16
    ],
@@ -164,7 +164,7 @@
   {
    "id": 18,
    "subject": "Task C4: One action table per screen",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     17
    ],
@@ -173,7 +173,7 @@
   {
    "id": 19,
    "subject": "Task C5: Make the engine pure",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     18
    ],
@@ -182,7 +182,7 @@
   {
    "id": 20,
    "subject": "Task D1: Muscle list and license records",
-   "status": "pending",
+   "status": "completed except data/LICENSE: needs Nico to choose the license",
    "blockedBy": [
     19
    ],
@@ -191,7 +191,7 @@
   {
    "id": 21,
    "subject": "Task D2: Map and merge",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     20
    ],
@@ -200,7 +200,7 @@
   {
    "id": 22,
    "subject": "Task D3: Import the dataset",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     21
    ],
@@ -209,7 +209,7 @@
   {
    "id": 23,
    "subject": "Task D4: The app uses the merged library",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     22
    ],
@@ -218,7 +218,7 @@
   {
    "id": 24,
    "subject": "Task D5: A picker that works with several hundred exercises",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     23
    ],
@@ -227,7 +227,7 @@
   {
    "id": 25,
    "subject": "Task E1: Effort levels, and a bridge that keeps what it does not show",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     24
    ],
@@ -236,7 +236,7 @@
   {
    "id": 26,
    "subject": "Task E2: Edit records directly, with one undo",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     25
    ],
@@ -245,7 +245,7 @@
   {
    "id": 27,
    "subject": "Task E3: Structured exercise rows in the session sheet",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     26
    ],
@@ -254,7 +254,7 @@
   {
    "id": 28,
    "subject": "Task E4: Swap an exercise, and give a custom exercise its details",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     27
    ],
@@ -263,7 +263,7 @@
   {
    "id": 29,
    "subject": "Task E5: Gym mode records what the loop needs",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     28
    ],
@@ -272,7 +272,7 @@
   {
    "id": 30,
    "subject": "Task E6: Settings",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     29
    ],
@@ -281,7 +281,7 @@
   {
    "id": 31,
    "subject": "Task E7: Works offline",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     30
    ],
@@ -290,12 +290,12 @@
   {
    "id": 32,
    "subject": "Task E8: Quality pass, preview, and Nico's phone checklist",
-   "status": "pending",
+   "status": "in_progress: built and checked locally; needs the preview deploy and Nico's phone sign-off",
    "blockedBy": [
     31
    ],
    "description": "**Goal:** Phase 1 is checked against its done-when list and working rules 7 and 8, deployed to the preview, and handed to Nico.\n\n**Files:**\n- Create: `tests/legacy/t15-copy-and-controls.js`\n- Create: `docs/phase-1-checklist.md`\n\n**Acceptance Criteria:**\n- [ ] No screen contains an em dash, an emoji, or a banned word (streak, crush, smash, beast), checked by a suite that visits every route\n- [ ] Every button on every screen has visible text or an `aria-label`\n- [ ] The phase's done-when list is ticked with evidence (below)\n- [ ] The preview URL is deployed and the checklist is given to Nico\n\n**Verify:** `npm test` → all pass; `git push` → the Actions run is green and the Cloudflare preview updates\n\n```json:metadata\n{\"files\":[\"tests/legacy/t15-copy-and-controls.js\",\"docs/phase-1-checklist.md\"],\"verifyCommand\":\"`npm test` → all pass; `git push` → the Actions run is green and the Cloudflare preview updates\",\"acceptanceCriteria\":[\"No screen contains an em dash, an emoji, or a banned word (streak, crush, smash, beast), checked by a suite that visits every route\",\"Every button on every screen has visible text or an `aria-label`\",\"The phase's done-when list is ticked with evidence (below)\",\"The preview URL is deployed and the checklist is given to Nico\"],\"planFile\":\"docs/superpowers/plans/2026-09-30-phase-1-part-e-inputs-gym-offline.md\",\"needsUser\":\"phone sign-off\"}\n```"
   }
  ],
- "lastUpdated": "2026-10-01T02:04:41.733Z"
+ "lastUpdated": "2026-10-01T04:17:18.349Z"
 }
