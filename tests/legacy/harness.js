@@ -2,7 +2,7 @@
    Each suite boots a fresh window per scenario, drives the UI through data-act / data-nav hooks,
    and asserts on rendered text and on stored data. Usage: node tests/legacy/<suite>.js [path-to-app.html] */
 const {JSDOM}=require('jsdom');const fs=require('fs');const path=require('path');
-const APP=process.argv[2]||path.join(__dirname,'..','..','training-atlas-redesign.html');
+const APP=process.argv[2]||path.join(__dirname,'..','..','legacy','training-atlas-redesign.html');
 const html=fs.readFileSync(APP,'utf8');
 let fails=0,passes=0;
 /* One shared app clock for every window in a run: it starts on Monday 10:00 of the current week

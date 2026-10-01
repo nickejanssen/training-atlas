@@ -3,7 +3,7 @@
    Usage: node tests/legacy/prove.js [path-to-app.html]
    Only meaningful against the original single file: the find strings are lines from training-atlas-redesign.html. */
 const {spawnSync}=require('child_process');const fs=require('fs');const path=require('path');const os=require('os');
-const app=process.argv[2]||path.join(__dirname,'..','..','training-atlas-redesign.html');
+const app=process.argv[2]||path.join(__dirname,'..','..','legacy','training-atlas-redesign.html');
 const src=fs.readFileSync(app,'utf8');
 const MUTANTS=[
  {suite:'t01-backup.js',what:'restore accepts a backup from any app',find:"o.app!=='training-atlas'",put:"false"},

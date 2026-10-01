@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Training Atlas</title>
+<script>
+(function(){ try{ var t=localStorage.getItem('ta2-theme'); if(!t) t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'; document.documentElement.setAttribute('data-theme',t); }catch(e){} })();
+</script>
+</head>
+<body>
+<div id="app" class="ta-root"></div>
+<div id="sheet-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>

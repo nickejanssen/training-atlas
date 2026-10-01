@@ -1,7 +1,7 @@
 /* Runs every legacy-style suite against one app file and prints a total.
    Usage: node tests/legacy/run-all.js [path-to-app.html]   (default: training-atlas-redesign.html at the repo root) */
 const {spawnSync}=require('child_process');const fs=require('fs');const path=require('path');
-const app=process.argv[2]||path.join(__dirname,'..','..','training-atlas-redesign.html');
+const app=process.argv[2]||path.join(__dirname,'..','..','legacy','training-atlas-redesign.html');
 const suites=fs.readdirSync(__dirname).filter(f=>/^t\d+.*\.js$/.test(f)).sort();
 let pass=0,failed=[];
 for(const s of suites){

@@ -1,0 +1,70 @@
+{
+ "Sport-specific preparation": [
+  "Power",
+  "Speed",
+  "Maximal strength"
+ ],
+ "General physical preparedness": [
+  "Work capacity",
+  "Maximal strength",
+  "Aerobic endurance"
+ ],
+ "Rehabilitation and prehab": [
+  "Mobility",
+  "Proprioception",
+  "Balance"
+ ],
+ "Longevity and healthspan": [
+  "Maximal strength",
+  "Aerobic endurance",
+  "Balance"
+ ],
+ "Aesthetics": [
+  "Hypertrophy"
+ ],
+ "Weight management": [
+  "Aerobic endurance",
+  "Hypertrophy"
+ ],
+ "Mental health": [
+  "Aerobic endurance",
+  "Breath control"
+ ],
+ "Stress resilience (life goal)": [
+  "Vagal tone / HRV",
+  "Aerobic endurance",
+  "Breath control"
+ ],
+ "Social connection": [
+  "Co-regulation",
+  "Team coordination"
+ ],
+ "Cognitive longevity": [
+  "Aerobic endurance",
+  "Motor learning speed",
+  "Coordination"
+ ],
+ "Sense of purpose": [
+  "Movement vocabulary",
+  "Motor learning speed"
+ ],
+ "Mobility and movement quality": [
+  "Mobility",
+  "Flexibility",
+  "Balance"
+ ],
+ "Energy and vitality": [
+  "Aerobic endurance",
+  "Vagal tone / HRV"
+ ],
+ "Injury prevention and resilience": [
+  "Balance",
+  "Proprioception",
+  "Mobility"
+ ],
+ "Skill development for its own sake": [
+  "Movement vocabulary",
+  "Motor learning speed",
+  "Coordination"
+ ]
+}
