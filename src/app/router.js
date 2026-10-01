@@ -1,3 +1,4 @@
+import { settingsHTML } from './settings-page.js';
 import { S } from './context.js';
 import { baselinePageHTML, clearT, initTest, safetySheetHTML, testViewHTML } from './baseline-tests.js';
 import { planRouteHTML } from './block-review.js';
@@ -26,6 +27,7 @@ export function route(){
  if(hash==='review') return {view:'review'};
  if(hash==='summary') return {view:'summary'};
  if(hash==='progress') return {view:'progress'};
+ if(hash==='settings') return {view:'settings'};
  if(hash==='baseline') return {view:'baseline'};
  if(hash&&hash.indexOf('test:')===0){ var tid=hash.slice(5); if(S.tRun.id!==tid) initTest(tid); return {view:'test'}; }
  if(hash==='plan'||hash==='week') return {view:'plan'};
@@ -53,6 +55,8 @@ export function render(){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+baselinePageHTML()+'</div>';
  } else if(S.current.view==='test'){
   var tv=testViewHTML(); S.testFull=tv.full; html=tv.full?tv.html:'<div class="ta-app ta-page-pad">'+storageBannerHTML()+tv.html+'</div>';
+ } else if(S.current.view==='settings'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+settingsHTML()+'</div>';
  } else if(S.current.view==='progress'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+progressHTML()+'</div>';
  } else if(S.current.view==='summary'){

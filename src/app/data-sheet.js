@@ -33,7 +33,7 @@ export function savedLineText(){
  return 'Saved on this device.'+when+' ';
 }
 export function dataLinkHTML(){
- return '<p class="ta-muted ta-body-sm" style="margin:36px 0 0;text-align:center"><span id="save-line">'+esc(savedLineText())+'</span><button class="ta-btn ta-btn--text" data-act="opendata">Back up or restore</button></p>';
+ return '<p class="ta-muted ta-body-sm" style="margin:36px 0 0;text-align:center"><span id="save-line">'+esc(savedLineText())+'</span><button class="ta-btn ta-btn--text" data-act="opendata">Back up or restore</button> · <button class="ta-btn ta-btn--text" data-nav="settings">Settings</button></p>';
 }
 export function dataSheetHTML(){
  return '<div class="ta-scrim" data-act="closedata"></div><div class="ta-sheetwrap"><div class="ta-sheet ta-enter" style="max-height:88vh;overflow:auto">'+

@@ -30,9 +30,10 @@ import { actions as actions9 } from './actions/review.js';
 import { actions as actions10 } from './actions/session.js';
 import { actions as rowActions, onRowChange } from './actions/rows.js';
 import { actions as customActions } from './actions/custom.js';
+import { actions as settingsActions } from './actions/settings.js';
 
 /* One table per screen, merged. A click on [data-act="name"] runs ACTIONS[name]. */
-const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions);
+const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions);
 
 /* Everything that happens once, at start, in the order the original file ran it. */
 export function startApp(LS, store, deps, reload){

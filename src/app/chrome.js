@@ -17,7 +17,7 @@ export function headerHTML(){
  return '<header class="ta-header ta-desktop-only"><span class="ta-display" style="font-size:20px">Training Atlas</span>'+
   '<nav><a data-nav="atlas" aria-current="'+(S.current.view==='atlas'?'page':'false')+'">Atlas</a>'+
   '<a data-nav="plan" aria-current="'+((S.current.view==='plan'||S.current.view==='week'||S.current.view==='review')?'page':'false')+'">Plan</a>'+
-  '<a data-nav="today" aria-current="'+((S.current.view==='today'||S.current.view==='summary'||S.current.view==='progress'||S.current.view==='baseline'||S.current.view==='test')?'page':'false')+'">Today</a></nav>'+
+  '<a data-nav="today" aria-current="'+((S.current.view==='today'||S.current.view==='summary'||S.current.view==='progress'||S.current.view==='baseline'||S.current.view==='test')?'page':'false')+'">Today</a><a data-nav="settings" aria-current="'+(S.current.view==='settings'?'page':'false')+'">Settings</a></nav>'+
   '<button class="ta-theme-toggle" data-act="theme" aria-label="Switch theme">'+(currentTheme()==='dark'?'\u2600':'\u263D')+'</button></header>';
 }
 export function navHTML(){

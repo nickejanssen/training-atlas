@@ -14,11 +14,13 @@ import { emptyDb, makeRecord, live, SECTION_KEYS, SCHEMA_VERSION } from './recor
 export const LEGACY_KEYS = ['ta2-draft-plan', 'ta2-committed', 'ta2-plan-prefs', 'ta2-practice-plan', 'ta2-tests', 'ta2-units',
   'ta2-last-visit', 'ta2-lens-chosen', 'ta2-start-choice', 'ta2-dismissed', 'ta2-baseline-dismissed', 'ta2-previous-week',
   'ta2-height-in', 'ta2-height-cm', 'ta2-ols-leg', 'ta2-walk-route', 'ta2-test-sound', 'ta2-test-safety',
-  'ta2-gym-state', 'ta2-last-backup'];
+  'ta2-gym-state', 'ta2-last-backup', 'ta2-effort-display', 'ta2-moved-dismissed'];
 
 /* Plain values kept on the athlete record: [legacy key, group, field, kind] */
 const ATHLETE_FIELDS = {
   'ta2-units': ['', 'units', 'text'],
+  'ta2-effort-display': ['', 'effortDisplay', 'text'],
+  'ta2-moved-dismissed': ['ui', 'movedDismissed', 'text'],
   'ta2-last-visit': ['ui', 'lastVisit', 'text'],
   'ta2-lens-chosen': ['ui', 'lensChosen', 'text'],
   'ta2-start-choice': ['ui', 'startChoice', 'text'],
@@ -40,7 +42,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 function athlete(db, ctx) {
   let a = one(db.athletes);
   if (!a && ctx) {
-    a = makeRecord({ id: ctx.newId('ath'), units: null, schedule: null, effortDisplay: 'chips', smallChange: 'load-and-reps',
+    a = makeRecord({ id: ctx.newId('ath'), units: null, schedule: null, effortDisplay: null, smallChange: 'load-and-reps',
       increments: { lb: 5, kg: 2.5 }, tests: {}, ui: {} }, ctx.now());
     db.athletes[a.id] = a; ctx.touch('athletes', a.id);
   }
