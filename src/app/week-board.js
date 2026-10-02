@@ -74,7 +74,7 @@ export function weekBoardHTML(){
  var wk=weekNumber(pp), rot=isRot(pp);
  var rvS=reviewCompute(pp,reviewContext()), rvScore=rvS.m.scheduled>0?rvS.score:null;
  var prev=ctx.LS.getItem('ta2-previous-week');
- return '<div class="ta-entry" style="max-width:760px"><div class="no-print"><button class="ta-btn ta-btn--text ta-back" data-nav="plan">Your plan</button></div><div class="ta-muted ta-body-sm">Block '+(pp.block||1)+' \u00b7 week '+wk+' of '+pp.weeks+'</div>'+
+ return '<div class="ta-entry ta-board-page"><div class="no-print"><button class="ta-btn ta-btn--text ta-back" data-nav="plan">Your plan</button></div><div class="ta-muted ta-body-sm">Block '+(pp.block||1)+' \u00b7 week '+wk+' of '+pp.weeks+'</div>'+
   '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 18px"><h1 class="ta-display" style="font-size:28px;margin:0">'+(rot?'Your rotation':'This week')+'</h1>'+
   '<div style="display:flex;gap:8px"><button class="ta-btn ta-btn--quiet" data-act="undo"'+(S.undoStack.length?'':' disabled')+'>Undo</button><button class="ta-btn" data-act="addsession">Add a session</button></div></div>'+
   (rvScore!==null?'<p style="margin:-6px 0 16px"><button class="ta-btn ta-btn--text" style="padding:0" data-nav="review">Plan score '+rvScore+' of 100. See the review</button></p>':'')+

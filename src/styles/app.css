@@ -218,7 +218,6 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 #sheet-root :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #sheet-root .ta-lens,#sheet-root .ta-in,#sheet-root .ta-btn{min-height:44px}
 #sheet-root .ta-mini-btn{min-width:44px}
-@media (min-width:1200px){#sheet-root .ta-sheetwrap:has([aria-label="Session"]){max-width:880px!important}}
 #sheet-root [data-act="rx-swap"]{min-width:44px}
 
 /* ============ PLAN OVERVIEW ============ */
@@ -330,3 +329,15 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 .is-pressing{animation:ta-press 260ms var(--ease-dial)}
 .is-settling{animation:ta-press var(--dur-dial) var(--ease-dial)}
 @media (prefers-reduced-motion:reduce){.is-ticking,.is-pressing,.is-settling{animation:none}}
+
+/* ============ WIDE SCREENS: planning uses the width ============ */
+.ta-entry.ta-board-page{max-width:760px}
+@media (min-width:760px){.ta-entry.ta-board-page{max-width:1200px}}
+@media (min-width:1200px){
+ /* The session and group editor dock at the right. The board stays readable and clickable beside them. */
+ #sheet-root .ta-sheetwrap:has(:is([aria-label="Session"],[aria-label="Group"])){left:auto;right:0;top:0;bottom:0;width:520px;max-width:none!important;margin:0}
+ #sheet-root .ta-sheetwrap:has(:is([aria-label="Session"],[aria-label="Group"])) .ta-sheet{height:100vh;max-height:none!important;border-radius:0;border-left:1px solid var(--rule);box-shadow:none;padding-top:var(--space-8)}
+ #sheet-root:has(:is([aria-label="Session"],[aria-label="Group"])) .ta-scrim{display:none}
+ body:has(#sheet-root :is([aria-label="Session"],[aria-label="Group"])) .ta-app{padding-right:560px}
+ body:has(#sheet-root :is([aria-label="Session"],[aria-label="Group"])) .ta-weekboard{grid-template-columns:repeat(4,1fr)}
+}
