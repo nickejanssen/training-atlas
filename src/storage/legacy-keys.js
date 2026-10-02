@@ -104,7 +104,7 @@ function itemToPrescription(db, ctx, item, where, prev) {
   if (item.baseline) p.baseline = item.baseline;
   return p;
 }
-function prescriptionToItem(p) {
+export function prescriptionToItem(p) {
   const item = { id: p.id, ex: p.exerciseId || null, name: p.name, sets: String(p.sets),
     reps: p.targetRaw !== null && p.targetRaw !== undefined ? p.targetRaw : formatTarget(p.target),
     eff: formatEffort(p.effort),

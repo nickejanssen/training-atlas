@@ -1,7 +1,8 @@
-import { mutate } from '../data-access.js';
 import { rowRecord } from '../gym.js';
-import { effortLevel, parseSets } from '../../engine/prescription-text.js';
-import { findItem } from '../../engine/schedule.js';
+import { editRow, findRow, sessionRecord } from '../plan-edit.js';
+import { effortLevel, parseSets, parseTarget } from '../../engine/prescription-text.js';
+import { weekNumber } from '../../engine/schedule.js';
+import { hasOverride } from '../../engine/week-view.js';
 import { ctx } from '../context.js';
 import { loadPractice, unitPref } from '../data-access.js';
 import { endGym, finishGym, gym, gymSession, gymTick, itemKey, numOrNull, resetPrefill, saveGym, setKind, startGymTimers } from '../gym.js';
@@ -29,7 +30,11 @@ function act1(act, a, e){
      var s=gymSession(), flat=flatItems(s), cur=flat[gym.i];
      var se=document.getElementById('gym-sets'), re=document.getElementById('gym-reps');
      var rowId=cur.item.id;
-     mutate(function(pp){ var f=findItem(pp.sessions[gym.sid],rowId); if(!f) return; if(se) f.item.sets=String(parseSets(se.value)); if(re) f.item.reps=re.value.trim(); });
+     var wkNow=weekNumber(loadPractice()), recRow=findRow(sessionRecord(gym.sid),rowId);
+     editRow(gym.sid,rowId,recRow&&hasOverride(recRow.row,wkNow)?wkNow:null,function(r){
+      if(se) r.sets=parseSets(se.value);
+      if(re){ var txtv=re.value.trim(), tg=parseTarget(txtv); r.target=tg; r.targetRaw=tg===null&&txtv?txtv:null; }
+     });
     }
     gym.editing=!gym.editing; render(); return;
    }

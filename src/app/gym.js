@@ -2,7 +2,8 @@ import { findRow, sessionRecord } from './plan-edit.js';
 import { effortLevel, rpeLabel } from '../engine/prescription-text.js';
 import { S, ctx } from './context.js';
 import { storageBannerGymHTML } from './chrome.js';
-import { loadPractice, ppLoad, savePractice, unitPref } from './data-access.js';
+import { loadPractice, ppLoad, savePractice, sessionThisWeek, unitPref } from './data-access.js';
+import { rowForWeek } from '../engine/week-view.js';
 import { esc } from './html.js';
 import { latestLog, loadPanelHTML, logLoad } from './load-panel.js';
 import { render } from './router.js';
@@ -31,7 +32,7 @@ export function summaryHTML(){
 export var gym={sid:null,dayIdx:null,light:false,i:0,setNo:1,resting:false,restLeft:0,restEndsAt:0,startedAt:0,timer:null,elapsed:0,elTimer:null,editing:false,leaving:false,done:[],load:'',reps:'',allDone:false,effort:null,setStartedAt:0};
 export function gymSession(){
  var pp=loadPractice(); if(!pp) return null;
- var s=pp.sessions[gym.sid]; if(!s) return null;
+ var s=sessionThisWeek(pp,gym.sid); if(!s) return null;
  return gym.light?lighten(s):s;
 }
 export function setKind(it){ return /\d+\s*(min|sec|s)\b/i.test(it.reps||'')?'time':'reps'; }
@@ -50,7 +51,7 @@ export function prefill(pp,it,setNo){
  var r=rowRecord(it), rl=r&&r.load&&r.load.unit===unit?String(r.load.value):'';
  return {load:rl,reps:String(repsTarget(it))};
 }
-export function rowRecord(it){ var s=sessionRecord(gym.sid), f=s&&findRow(s,it.id); return f?f.row:null; }
+export function rowRecord(it){ var s=sessionRecord(gym.sid), f=s&&findRow(s,it.id), pp=loadPractice(); return f?rowForWeek(f.row,pp?weekNumber(pp):null):null; }
 export function resetPrefill(){
  var s=gymSession(); if(!s) return; var flat=flatItems(s), cur=flat[Math.min(gym.i,flat.length-1)]; if(!cur) return;
  var pf=prefill(loadPractice(),cur.item,gym.setNo); gym.load=pf.load; gym.reps=pf.reps;

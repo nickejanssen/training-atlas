@@ -5,6 +5,10 @@ import { sheet } from './session-sheet.js';
 import { byNo } from '../data/atlas.js';
 import { BASE_TESTS } from '../engine/baseline.js';
 import { entryVariant } from '../engine/progress.js';
+import { SECTIONS } from '../engine/constants.js';
+import { weekNumber } from '../engine/schedule.js';
+import { rowForWeek } from '../engine/week-view.js';
+import { prescriptionToItem } from '../storage/legacy-keys.js';
 
 /* ===== Storage layer: real localStorage when it works, in-memory fallback when it does not ===== */
 
@@ -101,4 +105,13 @@ export function reviewContext(){
  var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean);
  return {goalNames:plates.filter(function(p){return p.group==='why';}).map(function(p){return p.name;}),plates:plates,
   prefs:hasPrefs()?loadPrefs():null,dismissed:loadDismissed(),equipment:Array.from(planEquipSet()),profile:currentProfile(),custom:ctx.store?ctx.store.db.customExercises:{}};
+}
+
+/* A session in the old shape, as it is in the plan's current week: each row with this week's changes applied. */
+export function sessionThisWeek(pp, id) {
+  var s = pp && pp.sessions[id], rec = ctx.store.db.sessions[id];
+  if (!s || !rec || rec.deleted) return s || null;
+  var wk = weekNumber(pp), out = Object.assign({}, s, { items: {} });
+  SECTIONS.forEach(function (sec) { out.items[sec.k] = (rec.sections[sec.k] || []).map(function (r) { return prescriptionToItem(rowForWeek(r, wk)); }); });
+  return out;
 }

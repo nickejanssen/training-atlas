@@ -1,12 +1,13 @@
 /* Structured edits to one exercise row in the session sheet. Each is one undo step. */
 import { S, ctx } from '../context.js';
-import { editSession, findRow } from '../plan-edit.js';
-import { sheet, openSheet } from '../session-sheet.js';
+import { editRow, findRow } from '../plan-edit.js';
+import { sheet, openSheet, sheetTarget } from '../session-sheet.js';
+import { rowForWeek } from '../../engine/week-view.js';
 import { render } from '../router.js';
 import { toast } from '../html.js';
 import { unitPref } from '../data-access.js';
 
-const edit = (rowId, fn) => { editSession(sheet.id, s => { const f = findRow(s, rowId); if (f) fn(f.row); }); render(); };
+const edit = (rowId, fn) => { editRow(sheet.id, rowId, sheetTarget().week, fn); render(); };
 const DEFAULT_UNIT = { reps: null, time: 's', distance: 'm' };
 
 function sets(act, a) { const d = a === 'rx-sets-inc' ? 1 : -1; edit(act.dataset.row, r => { r.sets = Math.max(1, Math.min(20, r.sets + d)); }); }
@@ -31,7 +32,8 @@ export const actions = { 'rx-sets-inc': sets, 'rx-sets-dec': sets, 'rx-measure':
 /* change events from the number boxes and the notes box */
 export function onRowChange(el) {
   const key = el.dataset.rx, id = el.dataset.row, raw = el.value.trim();
-  const s = ctx.store.db.sessions[sheet.id], f = s && findRow(s, id); if (!f) return;
+  const s = ctx.store.db.sessions[sheet.id], f0 = s && findRow(s, id); if (!f0) return;
+  const wk = sheetTarget().week, f = { row: wk ? rowForWeek(f0.row, wk) : f0.row };
   const back = msg => { toast(msg); render(); };
   if (key === 'notes') { edit(id, r => { r.notes = raw.slice(0, 200); }); return; }
   if (key === 'load') {

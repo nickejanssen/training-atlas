@@ -11,20 +11,32 @@ import { LIB } from '../data/library.js';
 import MUSCLES from '../../data/muscles.json';
 import { DAYS, SECMAP, SECTIONS, TYPES, TYPE_ORDER } from '../engine/constants.js';
 import { sessionNotes } from '../engine/review.js';
-import { isRot, weekNumber, whereIs } from '../engine/schedule.js';
+import { isRot, whereIs } from '../engine/schedule.js';
 import { loadPanelHTML, sessionPlanLoad } from './load-panel.js';
+import { boardWeek } from './week-board.js';
+import { hasOverride, rowForWeek } from '../engine/week-view.js';
 
 /* ===== Planner workspace: week board, Unscheduled tray, session sheet ===== */
-export var sheet={open:false,mode:'edit',id:null,sec:null,q:'',all:false,mine:true,muscle:null,confirmDelete:false,loadOpen:false};
+export var sheet={open:false,mode:'edit',id:null,sec:null,q:'',all:false,mine:true,muscle:null,confirmDelete:false,loadOpen:false,scope:'all',week:null,gid:null};
 var MEASURES=[['reps','Reps'],['time','Time'],['distance','Distance']];
 var LEVELS=[['easy','Easy'],['hard','Hard'],['max','Max']];
 function shown(target,which){ if(!target) return ''; var v=target[which]; if(target.measure==='time'&&target.unit==='min') v=v/60; return which==='hi'&&target.hi===target.lo?'':String(Math.round(v*100)/100); }
 function stepHTML(rid,key,text,decAct,incAct,decOff,incOff,label){
  return '<div class="ta-rx-step"><button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+decAct+'" data-row="'+rid+'" aria-label="Less '+label+'"'+(decOff?' disabled':'')+'>−</button><span class="ta-data" data-rxv="'+key+'" aria-live="polite">'+esc(text)+'</span><button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+incAct+'" data-row="'+rid+'" aria-label="More '+label+'"'+(incOff?' disabled':'')+'>+</button></div>';
 }
+/* Where the sheet's edits go: a group being edited (Task D4), one week of a session, or the session itself. */
+export function sheetTarget(){ return {gid:sheet.gid||null,sessionId:sheet.id,week:sheet.scope==='week'?sheet.week:null}; }
+function weekNoteHTML(base,target){
+ if(target.gid) return '';
+ var all=Object.keys(base.weeks||{}).filter(function(k){return hasOverride(base,+k);}).map(Number).sort(function(a,b){return a-b;});
+ if(target.week) return hasOverride(base,target.week)?'<div class="ta-body-sm" style="margin-top:4px">Changed for week '+target.week+'. <button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="rx-week-clear" data-row="'+base.id+'">Use the every-week version</button></div>':'';
+ if(!all.length) return '';
+ return '<div class="ta-muted ta-body-sm" style="margin-top:4px">'+(all.length===1?'Week '+all[0]+' differs.':'Weeks '+all.slice(0,-1).join(', ')+' and '+all[all.length-1]+' differ.')+'</div>';
+}
 export function itemRowHTML(sec,it,idx,len){
- var s=sessionRecord(sheet.id), f=s&&findRow(s,it.id), p=f?f.row:null;
- if(!p) return '';
+ var tg=sheetTarget(), s=sessionRecord(sheet.id), f=s&&findRow(s,it.id), base=f?f.row:null;
+ if(!base) return '';
+ var p=tg.week?rowForWeek(base,tg.week):base;
  var t=p.target, measure=t?t.measure:((sheet.measure||{})[p.id]||'reps'), level=effortLevel(p.effort), rpe=ctx.LS.getItem('ta2-effort-display')==='rpe';
  var unit=p.load?p.load.unit:unitPref();
  var oldEffort=p.effort&&p.effort.kind!=='level'?'<div class="ta-muted ta-body-sm">From your plan: '+esc(p.effort.kind==='rir'?(p.effort.rir===1?'1 rep left':p.effort.rir+' reps left'):p.effort.text)+'</div>':'';
@@ -35,7 +47,7 @@ export function itemRowHTML(sec,it,idx,len){
    '<button class="ta-btn ta-btn--text" data-act="rx-swap" data-row="'+p.id+'">Swap</button>'+
    '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemup" data-item="'+p.id+'" aria-label="Move up"'+(idx===0?' disabled':'')+'>↑</button>'+
    '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemdown" data-item="'+p.id+'" aria-label="Move down"'+(idx===len-1?' disabled':'')+'>↓</button>'+
-   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemrm" data-item="'+p.id+'" aria-label="Remove exercise">×</button></span></div>'+cxNote+
+   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="itemrm" data-item="'+p.id+'" aria-label="Remove exercise">×</button></span></div>'+cxNote+weekNoteHTML(base,tg)+
   '<div class="ta-rx-grid">'+
    '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Sets</div>'+stepHTML(p.id,'sets',String(p.sets),'rx-sets-dec','rx-sets-inc',p.sets<=1,p.sets>=20,'sets')+'</div>'+
    '<div class="ta-rx-field ta-rx-field--wide"><div class="ta-body-sm ta-muted">Target</div>'+
@@ -103,6 +115,7 @@ export function sessionSheetHTML(){
  var wrap0='<div class="ta-scrim" data-act="closesession"></div><div class="ta-sheetwrap" style="max-width:640px"><div class="ta-sheet'+(S.sheetAnim?' ta-enter':'')+'" style="max-height:90vh;overflow:auto" role="dialog" aria-modal="true" aria-label="Session">', wrap1='</div></div>';
  if(sheet.mode==='new') return wrap0+newSessionHTML()+wrap1;
  var s=pp.sessions[sheet.id]; if(!s){ sheet.open=false; return ''; }
+ sheet.week=boardWeek(pp);
  if(sheet.mode==='pick') return wrap0+pickerHTML()+wrap1;
  if(sheet.mode==='custom'&&sheet.cx) return wrap0+customHTML()+wrap1;
  var d=whereIs(pp,s.id);
@@ -117,12 +130,14 @@ export function sessionSheetHTML(){
   '<div style="display:flex;gap:10px;align-items:center"><input class="ta-in" style="height:44px;font:500 20px/1.2 var(--f-display)" data-f="name" value="'+esc(s.name)+'" aria-label="Session name"><button class="ta-btn" data-act="closesession">Done</button></div>'+
   '<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Type</div><div class="ta-lenses" style="flex-wrap:wrap">'+chipRow(TYPE_ORDER.map(function(k){return [k,TYPES[k].label];}),'s-type',s.type)+'</div>'+
   '<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">How hard</div><div class="ta-lenses">'+chipRow([['easy','Easy'],['moderate','Moderate'],['hard','Hard']],'s-int',s.int)+'</div>'+
+  '<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Changes apply to</div><div class="ta-lenses">'+chipRow([['all','Every week'],['week','Week '+sheet.week+' only']],'sheet-scope',sheet.scope)+'</div>'+
+  (sheet.scope==='week'?'<p class="ta-muted ta-body-sm" style="margin:6px 0 0">Sets, target, load, effort, rest and notes can differ for this week. Adding, removing, swapping and reordering always apply to every week.</p>':'')+
   (isRot(pp)?'<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Rotation</div><div class="ta-lenses">'+chipRow([[1,'In the rotation'],[0,'Not in the rotation']],'s-rot',(pp.cycle||[]).indexOf(s.id)>-1?1:0)+'</div>':'<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Day</div><div class="ta-lenses" style="flex-wrap:wrap">'+chipRow(DAYS.map(function(x,i){return [i,x];}).concat([[-1,'Not scheduled']]),'s-day',d)+'</div>')+
   '<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px">'+fieldHTML('Minutes','data-f="min" inputmode="numeric"',s.min||'')+fieldHTML('Notes','data-f="notes"',s.notes||'')+'</div>'+
   (notes.length?'<div class="ta-panel" style="margin-top:16px;padding:10px 12px;border-radius:8px" role="status">'+notes.map(function(t){return '<div class="ta-body-sm" style="margin:2px 0">'+esc(t)+'</div>';}).join('')+'</div>':'')+
-  '<div style="margin-top:14px"><button class="ta-btn ta-btn--quiet" data-act="sheet-load" aria-expanded="'+!!sheet.loadOpen+'">'+(sheet.loadOpen?'Hide what this works':'What this works')+'</button>'+(sheet.loadOpen?'<div style="margin-top:12px">'+loadPanelHTML(sessionPlanLoad(s.id,weekNumber(pp)),{})+'</div>':'')+'</div>'+
+  '<div style="margin-top:14px"><button class="ta-btn ta-btn--quiet" data-act="sheet-load" aria-expanded="'+!!sheet.loadOpen+'">'+(sheet.loadOpen?'Hide what this works':'What this works')+'</button>'+(sheet.loadOpen?'<div style="margin-top:12px">'+loadPanelHTML(sessionPlanLoad(s.id,sheet.week),{})+'</div>':'')+'</div>'+
   secs+
   '<div style="display:flex;gap:8px;margin-top:22px;border-top:1px solid var(--rule);padding-top:14px"><button class="ta-btn ta-btn--quiet" data-act="s-dup">Duplicate</button><button class="ta-btn ta-btn--text" style="color:var(--danger)" data-act="s-del">'+(sheet.confirmDelete?'Tap again to delete':'Delete session')+'</button></div>'+
   wrap1;
 }
-export function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; S.sheetAnim=true; }
+export function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; sheet.scope='all'; S.sheetAnim=true; }

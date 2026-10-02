@@ -305,3 +305,9 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 .ta-entry-hooks__chips .ta-lens{min-height:44px}
 .ta-entry-hooks__logged{margin:12px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .ta-entry-hooks__logged .ta-btn{min-height:44px;padding:0 8px}
+
+/* ============ WEEK PICKER ============ */
+.ta-weekpick{margin:0 0 18px}
+.ta-weekpick .ta-lens{min-height:44px}
+.ta-weekpick .ta-btn{min-height:44px}
+.ta-weekpick__line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}

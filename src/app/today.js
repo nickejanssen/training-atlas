@@ -1,5 +1,5 @@
 import { ctx, S } from './context.js';
-import { isCommitted, isReturning, loadPractice, loadTests, markVisit } from './data-access.js';
+import { isCommitted, isReturning, loadPractice, loadTests, markVisit, sessionThisWeek } from './data-access.js';
 import { esc } from './html.js';
 import { activityRowHTML, todayActivities, weekActivitiesLine } from './quick-log.js';
 import { sectionHTML } from './section.js';
@@ -41,7 +41,7 @@ export function todayHTML(){
  var next=nextSessionForToday(pp);
  if(!next) return '<div class="ta-entry"><h1 class="ta-display" style="font-size:28px">Today</h1><p class="ta-body-sm ta-muted">Nothing scheduled yet. Open the week board to place a session on a day.</p><p><button class="ta-btn" data-nav="week">Open the week board</button></p></div>';
  var wk=weekNumber(pp);
- var s=pp.sessions[next.id];
+ var s=sessionThisWeek(pp,next.id);
  var show=back?lighten(s):s;
  var cov=coverageParts(pp);
  var reviewDue=wk>=pp.weeks;

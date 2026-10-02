@@ -35,10 +35,11 @@ import { actions as goalsActions, onGoalsChange } from './actions/goals.js';
 import { actions as loadActions } from './actions/load.js';
 import { actions as quickLogActions } from './actions/quick-log.js';
 import { actions as entryHookActions } from './actions/entry-hooks.js';
+import { actions as weekActions } from './actions/weeks.js';
 import { logSheet } from './quick-log.js';
 
 /* One table per screen, merged. A click on [data-act="name"] runs ACTIONS[name]. */
-const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions, loadActions, quickLogActions, entryHookActions);
+const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions, loadActions, quickLogActions, entryHookActions, weekActions);
 
 /* Everything that happens once, at start, in the order the original file ran it. */
 export function startApp(LS, store, deps, reload){
@@ -53,6 +54,7 @@ export function startApp(LS, store, deps, reload){
  S.sessionBackCached=null;
  S.sheetAnim=false;
  S.undoStack=[];
+ S.boardWeek=null; S.lightenAsk=null;
  S.tRun={id:null,phase:'brief',variant:null,leg:null,timer:null,err:'',count:null,value:null,olsTries:0,olsPass:null,seq:false,saved:null};
  S.tSafetyOpen=false; S.tSafetyThen=null;
  S.actx=null;
