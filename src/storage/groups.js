@@ -11,7 +11,7 @@ export const GROUP_ROW_FIELDS = ['exerciseId', 'customExerciseId', 'name', 'sets
 const clone = v => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
 const fieldsOf = r => { const o = {}; for (const f of GROUP_ROW_FIELDS) o[f] = clone(r[f]); if (o.notes === null) o.notes = ''; return o; };
 const sessionRow = (t, gr, groupId, inst) => Object.assign({ id: t.newId('row') }, fieldsOf(gr), { weeks: {}, group: { id: groupId, rowId: gr.id, inst } });
-const cleanName = n => String(n || '').trim().slice(0, 40);
+const cleanName = n => Array.from(String(n || '').trim()).slice(0, 40).join('');
 const isOf = (r, groupId) => !!r.group && r.group.id === groupId;
 const alive = (coll, id) => { const r = coll[id]; return r && !r.deleted ? r : null; };
 
@@ -23,7 +23,7 @@ function editSession(t, s, fn) {
 
 /* A row for a group, from a library exercise's default prescription, or a plain one for your own exercise. */
 export function rowFromDefaults(id, ex, name, customExerciseId) {
-  const d = ex ? ex.defaults : { sets: 3, reps: '', effort: '', rest: '' };
+  const d = ex ? (ex.defaults || {}) : { sets: 3, reps: '', effort: '', rest: '' };
   const target = parseTarget(d.reps), rest = parseRest(d.rest);
   return { id, exerciseId: ex ? ex.id : null, customExerciseId: ex ? null : (customExerciseId || null), name: ex ? ex.name : String(name || 'Exercise'), sets: parseSets(d.sets),
     target, targetRaw: target === null && d.reps ? String(d.reps) : null, effort: parseEffort(d.effort), rest, restRaw: rest === null && d.rest ? String(d.rest) : null,
@@ -94,11 +94,14 @@ function syncIn(t, g) {
         const list = d.sections[secs[0]], before = list.slice(0, list.findIndex(mine)).length, rest = list.filter(r => !mine(r));
         d.sections[secs[0]] = rest.slice(0, before).concat(built, rest.slice(before));
       } else {                              // spread over sections: update in place, drop what the group lost, add what it gained after the last
+        // reorder does not cross sections: rows keep their own section, and only rows that share a section are ordered by the group
         const keep = {}; g.rows.forEach(gr => { keep[gr.id] = 1; });
-        const lastSec = insts[inst][insts[inst].length - 1].k;
         SECTION_KEYS.forEach(k => { d.sections[k] = (d.sections[k] || []).filter(r => !(mine(r) && !keep[r.group.rowId])); });
         const fresh = built.filter(r => !have[r.group.rowId]);
-        if (fresh.length) { const list = d.sections[lastSec]; let at = -1; list.forEach((r, i) => { if (mine(r)) at = i; }); list.splice(at + 1, 0, ...fresh); }
+        if (fresh.length) {   // after the last row of this copy that is still here; if none is left, at the end of the first section the copy was in
+          let lastSec = null; SECTION_KEYS.forEach(k => { if (d.sections[k].some(mine)) lastSec = k; });
+          const list = d.sections[lastSec || secs[0]]; let at = list.length - 1; list.forEach((r, i) => { if (mine(r)) at = i; }); list.splice(at + 1, 0, ...fresh);
+        }
       }
     }
   });
@@ -111,7 +114,7 @@ export function editGroupIn(t, groupId, fn) {
   const d = clone(g); fn(d);
   const name = cleanName(d.name);
   if (!name) return { ok: false, error: 'A group needs a name.' };
-  const rows = (d.rows || []).map(r => Object.assign({ id: r.id }, fieldsOf(r)));
+  const rows = (d.rows || []).map(r => Object.assign({ id: r.id || t.newId('gr') }, fieldsOf(r)));
   const next = patchRecord(t, 'groups', groupId, { name, section: SECTION_KEYS.indexOf(d.section) > -1 ? d.section : g.section, rows });
   syncIn(t, next);
   return { ok: true, group: next };

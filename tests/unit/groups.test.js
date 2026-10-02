@@ -131,3 +131,25 @@ describe('a new row from an exercise\'s defaults', () => {
     expect(rowFromDefaults('gr-2', null, 'Band dislocates', 'cx-1')).toMatchObject({ exerciseId: null, customExerciseId: 'cx-1', name: 'Band dislocates', sets: 3, target: null, effort: null, rest: null });
   });
 });
+
+describe('small guards', () => {
+  it('a name cut at 40 characters never leaves half of an emoji', () => {
+    const t = tools(db1());
+    const g = createGroupIn(t, { name: 'a'.repeat(39) + '\u{1F600}' + 'b' }).group;
+    expect(Array.from(g.name).length).toBe(40);
+    expect(g.name.endsWith('\u{1F600}')).toBe(true);
+    expect(/[\ud800-\udbff](?![\udc00-\udfff])/.test(g.name)).toBe(false);
+  });
+  it('a library exercise with no defaults still makes a row', () => {
+    expect(() => rowFromDefaults('gr-3', { id: 'x', name: 'Thing' }, null, null)).not.toThrow();
+    expect(rowFromDefaults('gr-3', { id: 'x', name: 'Thing' }, null, null)).toMatchObject({ exerciseId: 'x', name: 'Thing', target: null, effort: null, rest: null });
+  });
+  it('a row added to a group without an id is given one', () => {
+    const t = tools(db1());
+    const g = groupFromRowsIn(t, 's1', ['w1'], 'Warm-up A').group;
+    editGroupIn(t, g.id, d => { const r = row('x', 'Arm circles', 1); delete r.id; d.rows.push(r); });
+    const ids = t.db.groups[g.id].rows.map(r => r.id);
+    expect(ids.length).toBe(2); expect(ids.every(Boolean)).toBe(true); expect(new Set(ids).size).toBe(2);
+    expect(names(t.db, 's1', 'warmup')).toEqual(['Jump rope', 'Arm circles', 'Leg swings', 'Cat-cow']);
+  });
+});
