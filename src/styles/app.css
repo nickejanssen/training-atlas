@@ -90,7 +90,7 @@ body{background:var(--paper);color:var(--ink)}
 .ta-cat{margin-bottom:var(--space-6)}
 .ta-cat__head{display:flex;justify-content:space-between;align-items:baseline;font:500 13px/1.3 var(--f-text);color:var(--ink);margin-bottom:var(--space-2)}
 .ta-qtabs{display:none}
-.ta-qtab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 0;font:500 15px/1 var(--f-display);color:var(--ink-muted);cursor:pointer}
+.ta-qtab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 0;min-height:44px;font:500 15px/1 var(--f-display);color:var(--ink-muted);cursor:pointer}
 .ta-qtab[aria-selected=true]{color:var(--g);border-bottom-color:var(--g)}
 
 /* ============ SEAL ============ */

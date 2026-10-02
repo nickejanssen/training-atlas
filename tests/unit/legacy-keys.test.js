@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { readLegacy, writeLegacy, migrateLegacy, LEGACY_KEYS } from '../../src/storage/legacy-keys.js';
 import { buildExerciseIndex } from '../../src/engine/resolve-exercise.js';
 import { emptyDb, live } from '../../src/storage/records.js';
+import { startSeasonIn } from '../../src/storage/seasons.js';
 
 const LIB = JSON.parse(fs.readFileSync('data/exercises/core.json', 'utf8'));
 const PLATES = JSON.parse(fs.readFileSync('data/atlas/plates.json', 'utf8'));
@@ -395,5 +396,46 @@ describe('a new block started through the old interface', () => {
     expect(blocks[0].endedAt).toBe('2026-10-01T10:00:00.000Z');
     expect(blocks[1].weekKinds).toEqual({ 4: 'deload' });
     expect(blocks[1].endedAt === undefined || blocks[1].endedAt === null).toBe(true);
+  });
+});
+
+describe('the season starts when its first block started', () => {
+  it('a migrated plan starts its season on the first block\'s start, not on the migration day', () => {
+    const { db } = migrateLegacy(NICO, makeCtx());
+    const season = live(db.seasons)[0], block = db.blocks[live(db.plans)[0].blockId];
+    expect(block.startedAt).toBe('2026-09-28T13:06:37.985Z');
+    expect(season.startedAt).toBe(block.startedAt);
+  });
+  it('a plan written later with an earlier createdAt gets a season that starts at createdAt', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(legacyPlan([session('s1', 'A', [])], { createdAt: '2026-09-28T10:00:00.000Z' })), ctx);
+    expect(live(db.seasons)[0].startedAt).toBe('2026-09-28T10:00:00.000Z');
+    expect(live(db.seasons)[0].updatedAt).toBe(ctx.now());
+    expect(ctx.touched).toContain('seasons:' + live(db.seasons)[0].id);
+  });
+  it('never moves a season start later', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(legacyPlan([session('s1', 'A', [])], { createdAt: '2026-11-01T10:00:00.000Z' })), ctx);
+    expect(live(db.seasons)[0].startedAt).toBe('2026-10-01T10:00:00.000Z');
+  });
+  it('a second block written later does not change the season start', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    const pp = legacyPlan([session('s1', 'A', [])], { createdAt: '2026-09-28T10:00:00.000Z' });
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(Object.assign({}, pp, { block: 2, createdAt: '2026-11-23T13:00:00.000Z' })), ctx);
+    expect(live(db.seasons)[0].startedAt).toBe('2026-09-28T10:00:00.000Z');
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(Object.assign({}, pp, { block: 2, createdAt: '2026-01-01T00:00:00.000Z' })), ctx);
+    expect(live(db.seasons)[0].startedAt).toBe('2026-09-28T10:00:00.000Z');
+  });
+  it('a season started through startSeasonIn keeps its start through a bridge write', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(legacyPlan([session('s1', 'A', [])], { createdAt: '2026-09-28T10:00:00.000Z' })), ctx);
+    const t = { db, touch: () => {}, now: () => '2026-10-20T08:00:00.000Z', newId: p => p + '-n' };
+    const r = startSeasonIn(t, { name: 'Spring', goals: [], targetDate: '', weeks: 6, isGoalPlate: no => WHY.has(no) });
+    expect(r.ok).toBe(true);
+    writeLegacy(db, 'ta2-practice-plan', readLegacy(db, 'ta2-practice-plan'), ctx);
+    const cur = db.seasons[live(db.plans)[0].seasonId];
+    expect(cur.startedAt).toBe('2026-10-20T08:00:00.000Z');
+    expect(live(db.seasons).find(s => s.id !== cur.id).startedAt).toBe('2026-09-28T10:00:00.000Z');
   });
 });

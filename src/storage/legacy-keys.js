@@ -244,6 +244,11 @@ export function writeLegacy(db, key, text, ctx) {
       b = makeRecord(Object.assign({ id: ctx.newId('block'), seasonId: p.seasonId, number, weekKinds: prev && prev.weekKinds ? prev.weekKinds : {} }, layout), now);
       db.blocks[b.id] = b; ctx.touch('blocks', b.id);
     }
+    // The season was made before the plan was read, so it starts at the first write. If this is the first block of the season
+    // and it started earlier, the season started then. A season start never moves later, and a season with more blocks is left alone.
+    const season = db.seasons[p.seasonId];
+    if (season && !season.deleted && live(db.blocks).filter(x => x.seasonId === p.seasonId).length === 1
+        && Date.parse(b.startedAt) < Date.parse(season.startedAt)) change(db, ctx, 'seasons', season, { startedAt: b.startedAt });
     p = change(db, ctx, 'plans', p, { blockId: b.id, mode: pp.mode === 'rotation' ? 'rotation' : 'week', perWeek: typeof pp.perWeek === 'number' ? pp.perWeek : null });
     // sessions: update, create, or mark deleted. A deleted session keeps its record, so undo and history still find it.
     const seen = {};
