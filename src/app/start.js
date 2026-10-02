@@ -57,6 +57,7 @@ export function startApp(LS, store, deps, reload){
  S.sheetAnim=false;
  S.undoStack=[];
  S.boardWeek=null; S.lightenAsk=null;
+ S.stampDay=null; S.settleId=null;
  S.newSeason=null;
  S.tRun={id:null,phase:'brief',variant:null,leg:null,timer:null,err:'',count:null,value:null,olsTries:0,olsPass:null,seq:false,saved:null};
  S.tSafetyOpen=false; S.tSafetyThen=null;

@@ -30,7 +30,7 @@ export function weekStripHTML(pp){
   var done=has&&isDoneThisWeek(pp,i);
   var isToday=i===t;
   var style=done?'background:var(--ink)':isToday?'border:1.5px solid var(--rule-strong)':'background:var(--paper-sunk)';
-  return '<div style="text-align:center"><div class="ta-muted" style="font-size:12px">'+d[0]+'</div><div style="height:30px;margin-top:4px;border-radius:6px;'+style+'"></div></div>';
+  return '<div style="text-align:center"><div class="ta-muted" style="font-size:12px">'+d[0]+'</div><div class="ta-daycell'+(done?' is-done':'')+(done&&S.stampDay===i?' is-pressing':'')+'" style="height:30px;margin-top:4px;border-radius:6px;'+style+'"></div></div>';
  }).join('')+'</div>';
 }
 export function todayHTML(){

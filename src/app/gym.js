@@ -146,6 +146,7 @@ export function finishGym(){
   if(isRot(pp)){ var ri=rotIds(pp), ix=ri.indexOf(gym.sid); if(ix>-1) pp.cursor=(ix+1)%ri.length; }
   savePractice(pp);
  }
+ S.stampDay=gym.dayIdx;
  endGym();
  if(S.loggedSets>0) location.hash='summary';
 }

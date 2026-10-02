@@ -322,3 +322,11 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 .ta-ov-links{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 0}
 .ta-ov-links .ta-btn{min-height:44px;padding:0}
 .ta-entry .ta-section__head h2{overflow-wrap:anywhere;min-width:0}
+
+/* ============ INSTRUMENT FEEL: the dial motion, in three places ============ */
+@keyframes ta-tick{0%{transform:translateY(-35%);opacity:.2}100%{transform:none;opacity:1}}
+.is-ticking{display:inline-block;animation:ta-tick var(--dur-dial) var(--ease-dial)}
+@keyframes ta-press{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.is-pressing{animation:ta-press 260ms var(--ease-dial)}
+.is-settling{animation:ta-press var(--dur-dial) var(--ease-dial)}
+@media (prefers-reduced-motion:reduce){.is-ticking,.is-pressing,.is-settling{animation:none}}

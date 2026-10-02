@@ -31,6 +31,7 @@ ok('tapping a chip does not replay the fade',!$(w,'#sheet-root .ta-sheet').class
 ok('typing survives tapping a chip, and distance now shows',$(w,'#ql-name').value==='Walk with the dog'&&has(w,'#ql-dist'));
 click(w,'[data-act="ql-min-inc"]');click(w,'[data-act="ql-min-inc"]');
 ok('minutes move in fives',$(w,'[data-ql="minutes"]').textContent==='40');
+ok('the minutes readout moves like a dial',$(w,'[data-ql="minutes"]').classList.contains('is-ticking'));
 click(w,'[data-act="ql-int"][data-v="easy"]');input(w,'#ql-dist','3');
 ok('the distance unit follows the units setting and can be switched',$(w,'[data-act="ql-unit"]').textContent==='mi');
 click(w,'[data-act="ql-save"]');
@@ -62,5 +63,14 @@ click(w,'[data-act="opendata"]');click(w,'[data-act="export-copy"]');
 const B=JSON.parse($(w,'#backup-text').value);
 ok('a backup carries activities',Object.values(B.db.activities).some(x=>x.name==='Climbing'));
 
+// ===== a day that gets done is pressed in, once =====
+let s=boot(handPlan(),'today');click(s,'[data-act="startsession"]');
+while(!/That is the session/.test(txt(s))) click(s,'[data-act="gymdone"]');
+click(s,'[data-act="gymfinish"]');go(s,'today');
+ok('the day just finished is pressed in on the week strip',$$(s,'.ta-daycell.is-pressing').length===1&&$$(s,'.ta-daycell.is-done').length===1);
+s.eval('render()');
+ok('and only the first time it is shown',$$(s,'.ta-daycell.is-pressing').length===0&&$$(s,'.ta-daycell.is-done').length===1);
+ok('the stylesheet turns the motion off for people who ask for less',/prefers-reduced-motion:\s*reduce\)\{[^}]*\.is-ticking/.test(s.document.querySelector('style').textContent.replace(/\s+/g,' ').replace(/\) \{/g,'){')));
+
 ok('no em dashes on Today or in the sheet',!/\u2014/.test(txt(w)+sheetT(w)+txt(r)));
-finish([w,r]);
+finish([w,r,s]);

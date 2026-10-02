@@ -35,7 +35,7 @@ export function sessionCardHTML(pp,id,dayIdx,opts){
  var pips=(s.plates||[]).map(function(no){var p=byNo[no]; return p?'<span class="ta-data" data-group="'+p.group+'" style="font-size:11px;color:var(--g);border:1px solid var(--rule);border-radius:3px;padding:2px 5px">'+p.no+'</span>':'';}).join('');
  var n=itemCount(s), tag=opts.next?'Next up':(done?'Done':isToday?'Today':'');
  var wkTag=opts.week&&changedInWeek(id,opts.week)?'<span class="ta-muted ta-body-sm"> · changed this week</span>':'';
- return '<div class="ta-panel" role="button" tabindex="0"'+(opts.nodrag?'':' draggable="true"')+' data-act="opensession" data-id="'+id+'"'+(opts.nodrag?'':' data-drag-session="'+id+'" data-drag-day="'+dayIdx+'"')+' style="padding:12px 14px;border-radius:8px;cursor:pointer;'+(((isToday&&!done)||opts.next)?'border-color:var(--rule-strong)':'')+'">'+
+ return '<div class="ta-panel'+(S.settleId===id?' is-settling':'')+'" role="button" tabindex="0"'+(opts.nodrag?'':' draggable="true"')+' data-act="opensession" data-id="'+id+'"'+(opts.nodrag?'':' data-drag-session="'+id+'" data-drag-day="'+dayIdx+'"')+' style="padding:12px 14px;border-radius:8px;cursor:pointer;'+(((isToday&&!done)||opts.next)?'border-color:var(--rule-strong)':'')+'">'+
   '<div style="display:flex;justify-content:space-between"><span class="ta-display" style="font-size:17px">'+(opts.pos?'<span class="ta-data ta-muted" style="font-size:14px;margin-right:8px">'+opts.pos+'</span>':'')+esc(s.name)+'</span><span class="ta-muted" style="font-size:12px">'+tag+'</span></div>'+
   '<div class="ta-muted ta-body-sm" style="margin-top:4px">'+esc(TYPES[s.type]?TYPES[s.type].label:s.type)+' \u00b7 '+esc(INT[s.int]?INT[s.int].label:'')+' \u00b7 '+(n?n+' exercise'+(n===1?'':'s'):'no exercises yet')+' \u00b7 about '+(s.min||0)+' min'+wkTag+'</div>'+
   (pips?'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+pips+'</div>':'')+'</div>';
@@ -96,6 +96,6 @@ export function wireWeekDrag(){
  root.addEventListener('drop',function(e){
   var zone=e.target.closest('[data-drop-day]'); if(!zone||!dragging) return; e.preventDefault();
   var to=+zone.dataset.dropDay, id=dragging.id; dragging=null;
-  mutate(function(pp){ placeSession(pp,id,to); }); render();
+  mutate(function(pp){ placeSession(pp,id,to); }); S.settleId=id; render();
  });
 }

@@ -9,6 +9,7 @@ import { planGateHTML } from './draft-plan.js';
 import { goalsHTML } from './goals-page.js';
 import { groupsHTML } from './groups-page.js';
 import { seasonNewHTML, seasonsHTML } from './seasons-page.js';
+import { markTicks, readTicks } from './feel.js';
 import { gym, gymHTML, releaseWake, summaryHTML } from './gym.js';
 import { startChoiceHTML } from './plan-start.js';
 import { mSheet, measureSheetHTML, progressHTML } from './progress-page.js';
@@ -49,6 +50,7 @@ export function route(){
 
 /* ===== Mount ===== */
 export function render(){
+ var ticks=readTicks(document);
  S.current=route();
  if(S.current.view!=='season-new') S.newSeason=null;
  var app=document.getElementById('app');
@@ -96,4 +98,7 @@ export function render(){
  var newSh=sr.querySelector('.ta-sheet'); if(newSh&&oldSh&&!S.sheetAnim) newSh.scrollTop=keepTop;
  S.sheetAnim=false;
  if(S.stampQueue){ var el=document.querySelector('[data-stamp="'+S.stampQueue+'"] .ta-seal'); if(el) el.classList.add('is-stamping'); S.stampQueue=null; }
+ markTicks(document,ticks);
+ if(S.current.view==='today') S.stampDay=null;
+ S.settleId=null;
 }

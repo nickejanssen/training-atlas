@@ -16,6 +16,7 @@ click(w,'[data-act="sheet-scope"][data-v="week"]');
 ok('in week-only mode the sheet says what always applies to every week',/Adding, removing, swapping and reordering always apply to every week/.test(sheetT(w)));
 click(w,'[data-act="rx-sets-dec"][data-row="B-0"]');
 ok('a week-only change leaves the every-week version alone',rowOf(w,'B',0).sets===3&&rowOf(w,'B',0).weeks['4'].sets===2);
+ok('the value that changed moves like a dial, and only that one',$(w,'#sheet-root [data-row="B-0"] [data-rxv="sets"]').classList.contains('is-ticking')&&$$(w,'#sheet-root .is-ticking').length===1);
 ok('the sheet shows the week\'s version and says it differs',shownSets(w,'B-0')==='2'&&/Changed for week 4/.test(sheetT(w)));
 change(w,'[data-rx="load"][data-row="B-0"]','60');
 ok('load can differ for a week too',rowOf(w,'B',0).load===null&&rowOf(w,'B',0).weeks['4'].load.value===60);
