@@ -55,17 +55,20 @@ body{background:var(--paper);color:var(--ink)}
 .ta-btn:active{transform:scale(.97)}
 .ta-btn--commit{background:var(--seal);border-color:var(--seal);color:var(--seal-ink)}
 .ta-btn--quiet{background:transparent;color:var(--ink);border-color:var(--rule-strong)}
-.ta-btn--text{background:transparent;border-color:transparent;color:var(--ink);padding:0 4px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule-strong);min-height:auto}
+.ta-btn--text{background:transparent;border-color:transparent;color:var(--ink);padding:0 4px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule-strong);min-height:auto;position:relative}
+/* The hit area reaches 44px tall without moving anything. */
+.ta-btn--text::after{content:"";position:absolute;inset:-15px -6px}
+.ta-btn--text[disabled]::after{content:none}
 .ta-btn--block{width:100%}
 .ta-btn--xl{min-height:64px;font-size:17px;border-radius:12px}
 .ta-btn[disabled]{opacity:.4;cursor:default}
 
 /* ============ SEARCH AND LENSES ============ */
 .ta-search{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:var(--radius-md);background:var(--paper-sunk);color:var(--ink-muted);font-size:15px}
-.ta-search input{all:unset;flex:1;color:var(--ink);font-family:var(--f-text)}
+.ta-search input{all:unset;flex:1;align-self:stretch;min-height:44px;color:var(--ink);font-family:var(--f-text)}
 .ta-lenses{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .ta-lenses::-webkit-scrollbar{display:none}
-.ta-lens{appearance:none;font:500 13px/1 var(--f-text);height:34px;padding:0 14px;border-radius:var(--radius-pill);border:1px solid var(--rule-strong);background:transparent;color:var(--ink);white-space:nowrap;cursor:pointer;flex:0 0 auto}
+.ta-lens{appearance:none;font:500 13px/1 var(--f-text);min-height:44px;height:auto;padding:0 14px;border-radius:var(--radius-pill);border:1px solid var(--rule-strong);background:transparent;color:var(--ink);white-space:nowrap;cursor:pointer;flex:0 0 auto}
 .ta-lens[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 
 /* ============ PLATES (tiles) ============ */
@@ -105,10 +108,11 @@ body{background:var(--paper);color:var(--ink)}
 /* ============ SURFACES ============ */
 .ta-sheet{background:var(--paper-raised);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-sheet);padding:var(--space-6) var(--space-4) var(--space-4)}
 .ta-panel{background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--radius-lg);padding:var(--space-4)}
-.ta-nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:var(--paper);position:fixed;left:0;right:0;bottom:0;z-index:20}
-.ta-nav a{font:500 12px/1 var(--f-text);color:var(--ink-muted);text-align:center;text-decoration:none;cursor:pointer;display:block;padding:4px 0}
+.ta-nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding:0 0 env(safe-area-inset-bottom,0px);background:var(--paper);position:fixed;left:0;right:0;bottom:0;z-index:20}
+.ta-nav a{font:500 12px/1 var(--f-text);color:var(--ink-muted);text-align:center;text-decoration:none;cursor:pointer;display:block;padding:16px 0}
 .ta-nav a[aria-current=page]{color:var(--ink)}
 .ta-chip{appearance:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--radius-sm);border:1px solid var(--rule);font:400 13px/1 var(--f-text);color:var(--ink);cursor:pointer;background:var(--paper-raised)}
+button.ta-chip{min-height:44px}
 .ta-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g,var(--ink-muted))}
 
 /* ============ GYM MODE (fixed dark, not theme-linked) ============ */
@@ -135,7 +139,7 @@ body{background:var(--paper);color:var(--ink)}
 .ta-hero{display:grid;grid-template-columns:1fr 420px;gap:var(--space-8);align-items:end;padding:var(--space-8) 0 var(--space-6)}
 .ta-page-pad{padding-bottom:var(--space-16)}
 main[hidden]{display:none}
-.ta-theme-toggle{background:none;border:1px solid var(--rule-strong);border-radius:var(--radius-pill);width:36px;height:36px;cursor:pointer;color:var(--ink);font-size:14px}
+.ta-theme-toggle{background:none;border:1px solid var(--rule-strong);border-radius:var(--radius-pill);width:44px;height:44px;cursor:pointer;color:var(--ink);font-size:14px}
 
 /* ============ PHONE SHELL (used for the mobile-width live app too) ============ */
 .ta-phoneapp{display:none}
@@ -169,10 +173,10 @@ main[hidden]{display:none}
 
 /* ============ BOTTOM SHEET SCRIM ============ */
 .ta-scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:29}
-.ta-in{font:400 15px/1.2 var(--f-text);color:var(--ink);background:var(--paper-sunk);border:1px solid var(--rule);border-radius:var(--radius-md);height:40px;padding:0 10px;width:100%;box-sizing:border-box;min-width:0}
+.ta-in{font:400 15px/1.2 var(--f-text);color:var(--ink);background:var(--paper-sunk);border:1px solid var(--rule);border-radius:var(--radius-md);height:44px;padding:0 10px;width:100%;box-sizing:border-box;min-width:0}
 .ta-in:focus-visible{outline:2px solid var(--focus,var(--ink));outline-offset:1px}
 .ta-btn:disabled{opacity:.4;cursor:default}
-.ta-mini-btn{min-height:40px;min-width:40px;padding:0 10px}
+.ta-mini-btn{min-height:44px;min-width:44px;padding:0 10px}
 .ta-gauge{position:relative;height:10px;border-radius:5px;background:var(--paper-sunk);margin:10px 0 8px}
 .ta-gauge__zone{position:absolute;top:0;bottom:0;background:var(--rule-strong);border-radius:5px}
 .ta-gauge__min{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--rule-strong)}
@@ -341,3 +345,5 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
  body:has(#sheet-root :is([aria-label="Session"],[aria-label="Group"])) .ta-app{padding-right:560px}
  body:has(#sheet-root :is([aria-label="Session"],[aria-label="Group"])) .ta-weekboard{grid-template-columns:repeat(4,1fr)}
 }
+details>summary{padding:12px 0;cursor:pointer}
+.ta-bm-more summary{padding:0}
