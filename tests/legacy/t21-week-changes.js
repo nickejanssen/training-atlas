@@ -67,5 +67,5 @@ ok('the logged set records this week\'s version as what was prescribed',first.pr
 let r=boot(handPlan(),'week');click(r,'[data-act="set-mode"][data-v="rotation"]');
 ok('a rotation has the week picker too',$$(r,'[data-act="board-week"]').length===8);
 
-ok('no em dashes',!/—/.test(txt(w)+txt(r)));
+ok('no em dashes',!/\u2014/.test(txt(w)+txt(r)));
 finish([w,r]);
