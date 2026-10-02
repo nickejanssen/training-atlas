@@ -6,6 +6,7 @@ import { byName } from '../data/atlas.js';
 import { DAYS_L, INT } from '../engine/constants.js';
 import { OUT_GROUPS, buildSuggestions, reviewCompute, reviewConfidence, reviewOutcomes } from '../engine/review.js';
 import { isRot, perWeek, rotIds } from '../engine/schedule.js';
+import { sectionHTML } from './section.js';
 
 export function gaugeHTML(g){
  var pc=function(x){return Math.max(0,Math.min(100,x/g.max*100));};
@@ -53,11 +54,12 @@ export function reviewHTML(){
   (rv.goalInfo.defaulted?'<p class="ta-body-sm" style="margin:8px 0 0">You have not chosen a goal, so the review uses general fitness.</p>':'')+
   (rv.goalInfo.extra?'<p class="ta-body-sm" style="margin:8px 0 0">The review counts your first five goals. '+rv.goalInfo.extra+' more are left out.</p>':'')+
   parts+
-  '<div class="ta-rv-sec"><h2 class="ta-title">Your week</h2>'+week+'</div>'+
-  '<div class="ta-rv-sec"><h2 class="ta-title">Weekly dose</h2><p class="ta-muted ta-body-sm" style="margin:0">The shaded band is the sweet spot. The dot is your week. These are guides, and nothing is blocked.</p>'+rv.gauges.map(gaugeHTML).join('')+'</div>'+
-  '<div class="ta-rv-sec no-print"><h2 class="ta-title">Suggestions</h2><p class="ta-muted ta-body-sm" style="margin:0">Ranked by how much each would move the score. Apply one, and undo if you disagree. Dismiss anything you do not want to see.</p>'+sugs+(dis.length?'<p style="margin:12px 0 0"><button class="ta-btn ta-btn--text" style="padding:0" data-act="rv-restore">Bring back '+dis.length+' dismissed</button></p>':'')+'</div>'+
-  '<div class="ta-rv-sec"><h2 class="ta-title">Goal coverage</h2><p class="ta-muted ta-body-sm" style="margin:0">Higher goals count more. Use the arrows to change the order.</p>'+goalsHTML+'</div>'+
-  '<div class="ta-rv-sec"><h2 class="ta-title">What to expect, and when</h2><p class="ta-muted ta-body-sm" style="margin:0">Typical timelines for people who follow a plan like this. Yours will differ.</p>'+outHTML+'</div>'+
-  '<div class="ta-rv-sec"><h2 class="ta-title">Confidence</h2>'+cfHTML+'</div>'+
-  '<div class="ta-rv-sec"><h2 class="ta-title">What this review cannot see</h2><p class="ta-body-sm" style="margin:6px 0 0">It scores the plan on paper. It cannot see your nutrition, sleep, stress, injuries, or how your body responds. Scores and timelines are guides, not promises or medical advice. If you have a health condition or an injury, check the plan with a clinician first.</p></div></div>';
+  sectionHTML({title:'Your week',body:week})+
+  sectionHTML({title:'Weekly dose',desc:'The shaded band is the sweet spot. The dot is your week. These are guides, and nothing is blocked.',body:rv.gauges.map(gaugeHTML).join('')})+
+  sectionHTML({title:'Suggestions',cls:'no-print',desc:'Ranked by how much each would move the score. Apply one, and undo if you disagree. Dismiss anything you do not want to see.',body:sugs+(dis.length?'<p style="margin:12px 0 0"><button class="ta-btn ta-btn--text" style="padding:0" data-act="rv-restore">Bring back '+dis.length+' dismissed</button></p>':'')})+
+  sectionHTML({title:'Goal coverage',desc:'Higher goals count more. Use the arrows to change the order.',body:goalsHTML})+
+  sectionHTML({title:'What to expect, and when',desc:'Typical timelines for people who follow a plan like this. Yours will differ.',body:outHTML})+
+  sectionHTML({title:'Confidence',body:cfHTML})+
+  sectionHTML({title:'What this review cannot see',body:'<p class="ta-body-sm" style="margin:0">It scores the plan on paper. It cannot see your nutrition, sleep, stress, injuries, or how your body responds. Scores and timelines are guides, not promises or medical advice. If you have a health condition or an injury, check the plan with a clinician first.</p>'})+
+  '</div>';
 }

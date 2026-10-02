@@ -1,6 +1,7 @@
 import { ctx, S } from './context.js';
 import { isCommitted, isReturning, loadPractice, loadTests, markVisit } from './data-access.js';
 import { esc } from './html.js';
+import { sectionHTML } from './section.js';
 import { PLATES, byNo } from '../data/atlas.js';
 import { coverage } from '../design/motifs.js';
 import { DAYS, DAYS_L } from '../engine/constants.js';
@@ -51,12 +52,10 @@ export function todayHTML(){
   '<div class="ta-panel" style="margin-bottom:24px">'+(back?'<div class="ta-display" style="font-size:20px">'+esc(show.name)+'</div>':'')+
   '<div class="ta-data" style="font-size:14px;margin:4px 0 14px">'+itemCount(show)+' exercises \u00b7 about '+show.min+' min</div>'+
   (itemCount(show)?'<button class="ta-btn ta-btn--commit ta-btn--block" data-act="startsession" data-id="'+next.id+'" data-day="'+next.dayIdx+'" data-light="'+(back?'1':'0')+'">Start session</button>':'<button class="ta-btn ta-btn--block" data-act="opensession" data-id="'+next.id+'">Add exercises first</button>')+(isRot(pp)?'<button class="ta-btn ta-btn--text ta-btn--block" style="margin-top:6px" data-act="rot-skip">Skip to the next session</button>':'')+'</div>'+
-  '<div style="font-weight:500;font-size:14px">This week</div>'+(isRot(pp)?rotWeekHTML(pp):weekStripHTML(pp))+
-  '<div style="display:flex;gap:16px;align-items:center;border-top:1px solid var(--rule);padding-top:18px">'+coverage(cov,96)+
-  '<div><div style="font-weight:500;font-size:14px">Plan coverage</div><div class="ta-muted ta-body-sm">'+cov.map(function(c){return c.group+' '+c.covered+'/'+c.total;}).join(' \u00b7 ')+'</div></div></div>'+
+  sectionHTML({id:'today-week',title:'This week',body:(isRot(pp)?rotWeekHTML(pp):weekStripHTML(pp))})+
+  sectionHTML({id:'today-coverage',title:'Plan coverage',body:'<div style="display:flex;gap:16px;align-items:center">'+coverage(cov,96)+'<div class="ta-muted ta-body-sm">'+cov.map(function(c){return c.group+' '+c.covered+'/'+c.total;}).join(' \u00b7 ')+'</div></div>'+
+   '<p style="margin:14px 0 0"><button class="ta-btn ta-btn--text" style="padding:0" data-nav="progress">Your progress</button></p>'})+
   (!back&&isCommitted()&&!loadTests().entries.length&&!ctx.LS.getItem('ta2-baseline-dismissed')?'<div class="ta-panel" style="margin-top:18px;padding:14px 16px;border-radius:8px"><div style="font-weight:500">Take your baseline, if you like.</div><div class="ta-muted ta-body-sm" style="margin:4px 0 10px">Four short tests, each with a timer and step-by-step instructions. They set your starting levels and let you see your own change later. About 35 minutes, or one test at a time.</div><div style="display:flex;gap:8px"><button class="ta-btn ta-btn--quiet" data-nav="baseline">See the tests</button><button class="ta-btn ta-btn--text" data-act="baseline-dismiss">Not now</button></div></div>':'')+
-  '<p style="margin:18px 0 0"><button class="ta-btn ta-btn--text" style="padding:0" data-nav="progress">Your progress</button></p>'+
-  (!back&&reviewDue?'<div style="margin-top:18px;border-top:1px solid var(--rule);padding-top:16px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:500;font-size:14px">Block review is ready</div><div class="ta-muted ta-body-sm">See what worked and what to try next.</div></div><button class="ta-btn ta-btn--quiet" data-act="blockreview">Preview</button></div>':
-   (!back?'<div style="margin-top:18px;border-top:1px solid var(--rule);padding-top:16px;display:flex;justify-content:space-between;align-items:center"><div><div style="font-weight:500;font-size:14px">Block review in '+daysLeft+' days</div><div class="ta-muted ta-body-sm">See what worked and what to try next.</div></div></div>':''))+
+  (!back?sectionHTML({id:'today-review',title:reviewDue?'Block review is ready':'Block review in '+daysLeft+' days',desc:'See what worked and what to try next.',actions:reviewDue?'<button class="ta-btn ta-btn--quiet" data-act="blockreview">Preview</button>':''}):'')+
   '</div>';
 }

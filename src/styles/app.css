@@ -189,8 +189,6 @@ main[hidden]{display:none}
 .ta-page-kicker{margin-top:6px}
 .ta-entry h1.ta-page-title{font-size:28px;line-height:1.2;margin:6px 0 4px}
 .ta-page-lead{margin:0;max-width:68ch}
-.ta-rv-sec{border-top:1px solid var(--rule);margin-top:28px;padding-top:20px}
-.ta-rv-sec h2{margin:0 0 4px}
 @media print{.ta-header,.ta-nav,.no-print,.ta-scrim,.ta-sheetwrap,#toast-root{display:none!important} body{background:#fff!important} .ta-app,.ta-page-pad{padding:0!important;max-width:none!important} details>*{display:block!important} .ta-section{break-inside:avoid}}
 .ta-sheetwrap{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:520px;margin:0 auto}
 

@@ -22,7 +22,7 @@ ok('the page promises your own numbers, not scores',/Your progress/.test(T)&&/Yo
 ok('sections: since you started, lifts, baseline, your own test',/Since you started/.test(T)&&/Your lifts and exercises/.test(T)&&/Your baseline/.test(T)&&has(w,'[data-act="mt-new"]')&&/Add your own test/.test(T));
 ok('empty sections say what to do next',/Nothing logged yet\. Finish a session and it appears here/.test(T)&&/Log a session with load and reps and your lifts show up here/.test(T));
 ok('the baseline lists six tests, at least two optional',['One-leg stance','30-second chair stand','Paced push-ups','12-minute walk or run','Resting heart rate','Waist-to-height ratio'].every(n=>T.indexOf(n)>-1)&&(T.match(/optional/g)||[]).length>=2);
-ok('each can be started guided, and five can be entered by hand',$$(w,'[data-act="t-open"]').length>=6&&$$(w,'.ta-rv-sec [data-act="mt-add"]').length>=5&&/Use the same method each time/.test(T));
+ok('each can be started guided, and five can be entered by hand',$$(w,'[data-act="t-open"]').length>=6&&$$(w,'.ta-section [data-act="mt-add"]').length>=5&&/Use the same method each time/.test(T));
 ok('more tests and body measurements are tucked away and optional',/More tests/.test(T)&&/Plank hold/.test(T)&&/Body measurements \(optional\)/.test(T)&&/There are no targets here and nothing is compared to a norm/.test(T));
 // ===== lifts from logged sets =====
 let p=boot();makePlan(p);
@@ -38,7 +38,7 @@ ok('bodyweight exercises use reps',/Push-up12 → 15 \(\+3 reps\)/.test(T));
 ok('loads in different units are shown side by side with no subtraction',/Pull-up20 lb × 5 → 10 kg × 5/.test(T)&&!/Pull-up20 lb × 5 → 10 kg × 5 \(/.test(T));
 ok('an exercise logged once says so and asks for a second time',/Hammer curl25 lb × 10Logged once, on .*\. Do it again to see change/.test(T));
 ok('timed sets are not treated as lifts',!/Plank\d/.test(T.split('Your baseline')[0]));
-const sparks=()=>[...p.document.querySelectorAll('.ta-rv-sec svg[role="img"]')].map(x=>x.getAttribute('aria-label'));
+const sparks=()=>[...p.document.querySelectorAll('.ta-section svg[role="img"]')].map(x=>x.getAttribute('aria-label'));
 ok('a trend line is drawn only with two or more sessions, and described in words',sparks().length===3&&sparks().indexOf('Bodyweight squat top set over 3 sessions: 45 lb × 12 to 55 lb × 10')>-1);
 ok('the most recently trained lift comes first',T.indexOf('Bodyweight squat45')<T.indexOf('Hammer curl25'));
 edit(p,pp=>{pp.log[0].sets[0].load=45;pp.log[0].sets[0].reps=12;pp.log[0].sets[1].load=45;pp.log[0].sets[1].reps=12;});

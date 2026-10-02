@@ -21,17 +21,17 @@ ok('the score is the weighted sum of the parts',Math.round(rv.parts.reduce((a,p)
 ok('each part explains itself in plain sentences',/Aesthetics: 100% of the qualities it depends on are trained this week/.test(T)&&/Strength sessions: 2, in the sweet spot/.test(T)&&/You asked for 3 days a week and this week has 3/.test(T)&&/sessions average 45/.test(T));
 ok('the week is listed day by day with rest days',/MondayStrength A \(45 min, moderate\)TuesdayRest/.test(T)&&/FridayStrength B \(45 min, moderate\)/.test(T));
 // ===== gauges =====
-ok('six gauges, each a labelled image with a Why this range note',$$(w,'.ta-gauge').length===6&&$$(w,'.ta-gauge').every(g=>g.getAttribute('role')==='img'&&/: /.test(g.getAttribute('aria-label')))&&$$(w,'.ta-rv-sec details').length>=6);
+ok('six gauges, each a labelled image with a Why this range note',$$(w,'.ta-gauge').length===6&&$$(w,'.ta-gauge').every(g=>g.getAttribute('role')==='img'&&/: /.test(g.getAttribute('aria-label')))&&$$(w,'.ta-section details').length>=6);
 ok('gauge values come from the plan: 22.5 aerobic minutes, 2 strength sessions, 8 leg, 4 push, 4 pull sets, 0 hard',rv.gauges.map(g=>g.v).join()==='22.5,2,8,4,4,0');
 ok('each gauge states its status in words',/Below the minimum/.test(T)&&/In the sweet spot/.test(T)&&/Above the minimum, still building/.test(T)&&/None this week/.test(T));
-const srcs=$$(w,'.ta-rv-sec details').slice(0,6).map(d=>d.textContent);
+const srcs=$$(w,'.ta-section details').slice(0,6).map(d=>d.textContent);
 ok('only the aerobic range cites a source (WHO 2020)',/Source: WHO 2020 physical activity guidelines\./.test(srcs[0])&&srcs.filter(s=>/WHO/.test(s)).length===1);
 ok('the other five say they are working ranges still to be confirmed',srcs.slice(1).every(s=>/Source: Working range, to be confirmed in the evidence review\./.test(s)));
 ok('the strength upper value is labelled a working number, not a research finding',/working number, not a research finding/.test(srcs[1]));
 // ===== suggestions =====
 ok('suggestions come with Apply and Dismiss',$$(w,'[data-act="rv-apply"]').length===4&&$$(w,'[data-act="rv-dismiss"]').length===4);
 ok('they are ranked by how many points each would add',sugTitles(w)[0]==='Add legs work'&&/\+2 points/.test($(w,'[data-act="rv-apply"][data-key="sets-Legs"]').closest('.ta-panel').textContent));
-ok('points are shown only when a suggestion would raise the score',($$(w,'.ta-rv-sec .ta-panel').map(p=>p.textContent).join('|').match(/\+\d+ points/g)||[]).length===1);
+ok('points are shown only when a suggestion would raise the score',($$(w,'.ta-section .ta-panel').map(p=>p.textContent).join('|').match(/\+\d+ points/g)||[]).length===1);
 ok('each explains why with the plan’s own numbers',/You have 8 hard sets a week for legs/.test(T)&&/You have about 23 moderate-equivalent minutes/.test(T));
 const mainBefore=Object.values(PP(w).sessions).filter(s=>s.type==='strength').reduce((a,s)=>a+s.items.main.length+s.items.acc.length,0);
 click(w,'[data-act="rv-apply"][data-key="sets-Legs"]');
