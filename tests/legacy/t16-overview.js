@@ -22,7 +22,7 @@ ok('progress says nothing is logged yet',/Nothing logged yet/.test(sec(w,'progre
 ok('every section is a labelled region with one heading',$$(w,'.ta-overview .ta-section').every(s=>s.getAttribute('aria-label')&&s.querySelectorAll('h2').length===1));
 
 // ===== one tap to every part, and a way back =====
-for(const [nav,re] of [['week',/This week/],['review',/Plan review/],['baseline',/Your baseline/],['progress',/Your progress/]]){
+for(const [nav,re] of [['week',/This week/],['review',/Plan review/],['baseline',/Your baseline/],['progress',/Your progress/],['groups',/Groups/]]){
  go(w,'plan');click(w,'.ta-overview [data-nav="'+nav+'"]');
  ok('one tap from the overview reaches '+nav,w.location.hash==='#'+nav&&re.test(txt(w)));
  ok(nav+' keeps the Plan tab current',current(w)==='plan');

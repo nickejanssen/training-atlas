@@ -1,20 +1,21 @@
 import { customIdFor } from './custom.js';
-import { editSession, findRow } from '../plan-edit.js';
+import { addExerciseToGroup } from './groups.js';
+import { editSheetRow, removeSheetRow, sheetRow } from '../plan-edit.js';
 import { reviewContext } from '../data-access.js';
 import { S } from '../context.js';
 import { mutate } from '../data-access.js';
 import { toast } from '../html.js';
 import { render } from '../router.js';
-import { openSheet, sheet } from '../session-sheet.js';
+import { openSheet, sheet, sheetTarget } from '../session-sheet.js';
 import { LIBMAP } from '../../data/library.js';
 import { SECTIONS, TYPES } from '../../engine/constants.js';
 import { newItem, newSession, suggestSession, uid } from '../../engine/plan-builder.js';
 import { detach, findItem, isRot, placeSession, rotAdd, rotRemove } from '../../engine/schedule.js';
 
 function act0(act, a, e){ var sr2=sheet.id, want=act.dataset.v==='1'; mutate(function(pp){ if(want) rotAdd(pp,sr2); else rotRemove(pp,sr2); }); render(); return; }
-function act1(act, a, e){ sheet.id=act.dataset.id; sheet.q=''; sheet.all=false; sheet.mine=true; sheet.loadOpen=false; sheet.scope='all'; openSheet('edit'); render(); return; }
-function act2(act, a, e){ sheet.open=false; sheet.confirmDelete=false; render(); return; }
-function act3(act, a, e){ openSheet('new'); render(); return; }
+function act1(act, a, e){ sheet.id=act.dataset.id; sheet.q=''; sheet.all=false; sheet.mine=true; sheet.loadOpen=false; sheet.scope='all'; sheet.gid=null; openSheet('edit'); render(); return; }
+function act2(act, a, e){ sheet.open=false; sheet.confirmDelete=false; sheet.gid=null; render(); return; }
+function act3(act, a, e){ sheet.gid=null; openSheet('new'); render(); return; }
 function act4(act, a, e){
     var ty=act.dataset.type, how=act.dataset.how;
     mutate(function(pp){
@@ -30,6 +31,7 @@ function act5(act, a, e){
    }
 function act6(act, a, e){
     var iid=act.dataset.item, sid2=sheet.id;
+    if(a==='itemrm'){ var at6=sheetRow({gid:null,sessionId:sid2,week:null},iid); if(at6&&at6.group){ var out6=removeSheetRow(sid2,iid); render(); toast('Detached from '+out6.detached+', so only this session changed.'); return; } }
     mutate(function(pp){ var ss=pp.sessions[sid2]; if(!ss) return; var f=findItem(ss,iid); if(!f) return;
      if(a==='itemrm') f.arr.splice(f.idx,1);
      else { var j=f.idx+(a==='itemup'?-1:1); if(j<0||j>=f.arr.length) return; var t=f.arr[j]; f.arr[j]=f.arr[f.idx]; f.arr[f.idx]=t; }
@@ -37,7 +39,7 @@ function act6(act, a, e){
     render(); return;
    }
 function act7(act, a, e){ sheet.sec=act.dataset.sec; sheet.q=''; sheet.muscle=null; sheet.all=false; openSheet('pick'); render(); return; }
-function act8(act, a, e){ sheet.mode='edit'; sheet.swap=null; render(); return; }
+function act8(act, a, e){ sheet.mode=sheet.gid?'group':'edit'; sheet.swap=null; render(); return; }
 function act9(act, a, e){ sheet.all=!sheet.all; render(); return; }
 function act10(act, a, e){ sheet.mine=!sheet.mine; render(); return; }
 function act11(act, a, e){
@@ -46,11 +48,12 @@ function act11(act, a, e){
     else { var pf=document.getElementById('pick-free'); nm=(pf&&pf.value||'').trim(); if(!nm){ toast('Type a name first.'); return; } }
     if(sheet.swap){
      var rowId=sheet.swap; sheet.swap=null;
-     editSession(sheet.id,function(s){ var f=findRow(s,rowId); if(!f) return;
-      if(exid){ f.row.exerciseId=exid; f.row.customExerciseId=null; f.row.name=nm; }
-      else { f.row.exerciseId=null; f.row.customExerciseId=customIdFor(nm); f.row.name=nm; } });
-     sheet.mode='edit'; S.sheetAnim=true; render(); toast('Swapped to '+nm+'.'); return;
+     var outSwap=editSheetRow(sheetTarget(),rowId,function(r){
+      if(exid){ r.exerciseId=exid; r.customExerciseId=null; r.name=nm; }
+      else { r.exerciseId=null; r.customExerciseId=customIdFor(nm); r.name=nm; } },true);
+     sheet.mode=sheet.gid?'group':'edit'; S.sheetAnim=true; render(); toast('Swapped to '+nm+'.'+(outSwap.detached?' Detached from '+outSwap.detached+', so only this session changed.':'')); return;
     }
+    if(sheet.gid){ addExerciseToGroup(exid,nm); sheet.mode='group'; S.sheetAnim=true; render(); toast((nm||'Exercise')+' added.'); return; }
     var sid3=sheet.id, sec3=sheet.sec;
     mutate(function(pp){ var ss=pp.sessions[sid3]; if(!ss) return; ss.items[sec3].push(newItem(exid,nm)); });
     sheet.mode='edit'; S.sheetAnim=true; render(); toast((nm||'Exercise')+' added.'); return;

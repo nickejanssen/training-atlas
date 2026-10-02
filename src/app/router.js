@@ -7,6 +7,7 @@ import { hasChosenLens, hasStartChoice, isCommitted } from './data-access.js';
 import { dataLinkHTML, dataSheetHTML } from './data-sheet.js';
 import { planGateHTML } from './draft-plan.js';
 import { goalsHTML } from './goals-page.js';
+import { groupsHTML } from './groups-page.js';
 import { gym, gymHTML, releaseWake, summaryHTML } from './gym.js';
 import { startChoiceHTML } from './plan-start.js';
 import { mSheet, measureSheetHTML, progressHTML } from './progress-page.js';
@@ -35,6 +36,7 @@ export function route(){
  if(hash==='plan') return {view:'plan'};
  if(hash==='week') return {view:'week'};
  if(hash==='goals') return {view:'goals'};
+ if(hash==='groups') return {view:'groups'};
  if(hash==='start') return {view:'startchoice'};
  if(hash==='atlas') return {view:'atlas',firstVisit:!hasChosenLens()};
  if(!hash && isCommitted()) return {view:'today'};
@@ -57,6 +59,8 @@ export function render(){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+weekRouteHTML()+dataLinkHTML()+'</div>';
  } else if(S.current.view==='goals'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+goalsHTML()+'</div>';
+ } else if(S.current.view==='groups'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+groupsHTML()+'</div>';
  } else if(S.current.view==='today'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+todayHTML()+dataLinkHTML()+'</div>';
  } else if(S.current.view==='baseline'){

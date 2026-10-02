@@ -36,10 +36,11 @@ import { actions as loadActions } from './actions/load.js';
 import { actions as quickLogActions } from './actions/quick-log.js';
 import { actions as entryHookActions } from './actions/entry-hooks.js';
 import { actions as weekActions } from './actions/weeks.js';
+import { actions as groupActions, onGroupChange } from './actions/groups.js';
 import { logSheet } from './quick-log.js';
 
 /* One table per screen, merged. A click on [data-act="name"] runs ACTIONS[name]. */
-const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions, loadActions, quickLogActions, entryHookActions, weekActions);
+const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions, loadActions, quickLogActions, entryHookActions, weekActions, groupActions);
 
 /* Everything that happens once, at start, in the order the original file ran it. */
 export function startApp(LS, store, deps, reload){
@@ -103,6 +104,7 @@ export function startApp(LS, store, deps, reload){
   }
   if(t.dataset.rx){ onRowChange(t); return; }
   if(t.dataset.season||t.dataset.goalNote||t.dataset.goalDate){ onGoalsChange(t); return; }
+  if(t.dataset.g){ onGroupChange(t); return; }
   if(e.target&&e.target.id==='backup-file'){
    var f=e.target.files&&e.target.files[0]; if(!f) return;
    if(f.size>3000000){ backupStatus('That file is too large to be a backup.',true); return; }
@@ -119,6 +121,7 @@ export function startApp(LS, store, deps, reload){
   if(e.target.id==='gym-load'){ gym.load=e.target.value; saveGym(); return; }
   if(e.target.id==='gym-reps'){ gym.reps=e.target.value; saveGym(); return; }
   if(e.target.id==='backup-text'){ S.restoreArmed=false; return; }
+  if(e.target.id==='g-new-name'){ sheet.selName=e.target.value; return; }
   if(e.target.id==='pick-q'){ sheet.q=e.target.value; var pl=document.getElementById('pick-list'); if(pl) pl.innerHTML=pickListHTML(); return; }
   if(e.target.id==='q-desktop'||e.target.id==='q-phone'){
    atlasState.q=e.target.value;
@@ -135,7 +138,7 @@ export function startApp(LS, store, deps, reload){
    if(logSheet.open){ logSheet.open=false; render(); return; }
    if(S.tSafetyOpen){ S.tSafetyOpen=false; S.tSafetyThen=null; render(); return; }
    if(mSheet.open){ mSheet.open=false; render(); return; }
-   if(sheet.open){ if(sheet.mode==='pick'||sheet.mode==='custom'){ sheet.mode='edit'; sheet.swap=null; sheet.cx=null; } else sheet.open=false; render(); return; }
+   if(sheet.open){ if(sheet.mode==='pick'||sheet.mode==='custom'||sheet.mode==='pickgroup'||sheet.mode==='select'){ sheet.mode=sheet.gid?'group':'edit'; sheet.swap=null; sheet.cx=null; } else { sheet.open=false; sheet.gid=null; } render(); return; }
    if(S.gateOpen){ S.gateOpen=false; S.gateMode=null; render(); return; }
   }
   if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[role="button"][data-act]')){ e.preventDefault(); e.target.click(); }

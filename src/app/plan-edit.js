@@ -3,6 +3,7 @@
 import { ctx, S } from './context.js';
 import { SECTION_KEYS, newId, patchRecord } from '../storage/records.js';
 import { overrideOf, rowForWeek } from '../engine/week-view.js';
+import { detachIn, editGroupIn } from '../storage/groups.js';
 
 const UNDO_COLLECTIONS = ['plans', 'blocks', 'sessions', 'groups'];     // plan editing only: never logs, activities or test results
 
@@ -141,7 +142,7 @@ export function sessionRecord(sessionId) {
 }
 
 /* Run one change as one undo step. A change that leaves the plan as it was takes no undo step. */
-function step(run) {
+export function step(run) {
   const before = snapshotPlan(ctx.store.db);
   const result = run(live());
   if (snapshotPlan(ctx.store.db) !== before) {
@@ -157,3 +158,46 @@ export function editRow(sessionId, rowId, week, fn) { return step(t => editRowIn
 export function clearWeek(sessionId, rowId, week) { step(t => clearWeekIn(t, sessionId, rowId, week)); }
 export function setWeekKind(blockId, week, kind) { return step(t => setWeekKindIn(t, blockId, week, kind)); }
 export function lightenWeek(blockId, week) { return step(t => lightenWeekIn(t, blockId, week)); }
+
+/* The row the sheet is showing. target = { gid, sessionId, week } from sheetTarget().
+   Returns { row: as shown, base: as stored, section, group: the group it is linked to or null }. */
+export function sheetRow(target, rowId) {
+  const d = ctx.store.db;
+  if (target.gid) {
+    const g = d.groups[target.gid], row = g && !g.deleted ? g.rows.find(r => r.id === rowId) : null;
+    return row ? { row, base: row, section: g.section, group: null } : null;
+  }
+  const s = sessionRecord(target.sessionId), f = s && findRow(s, rowId);
+  if (!f) return null;
+  const g = f.row.group ? d.groups[f.row.group.id] : null;
+  return { row: target.week ? rowForWeek(f.row, target.week) : f.row, base: f.row, section: f.section, group: g && !g.deleted ? g : null };
+}
+
+/* Change a row wherever the sheet is pointing. One undo step, or none when nothing changes.
+   Returns { detached: group name } when a copy was detached.
+   structural = true for a change to which exercise the row is: a linked copy is detached first, so only this session changes. */
+export function editSheetRow(target, rowId, fn, structural) {
+  const at = sheetRow(target, rowId), out = {};
+  if (!at) return out;
+  step(t => {
+    if (target.gid) editGroupIn(t, target.gid, g => { const r = g.rows.find(x => x.id === rowId); if (r) fn(r); });
+    else if (target.week && !structural) editRowIn(t, target.sessionId, rowId, target.week, fn);
+    else if (at.group && !structural) editGroupIn(t, at.group.id, g => { const r = g.rows.find(x => x.id === at.base.group.rowId); if (r) fn(r); });
+    else {
+      if (at.group) { detachIn(t, target.sessionId, at.base.group.inst); out.detached = at.group.name; }
+      editRowIn(t, target.sessionId, rowId, null, fn);
+    }
+  });
+  return out;
+}
+
+/* Take a row out of a session. A linked copy is detached first. One undo step. */
+export function removeSheetRow(sessionId, rowId) {
+  const at = sheetRow({ gid: null, sessionId, week: null }, rowId), out = {};
+  if (!at) return out;
+  step(t => {
+    if (at.group) { detachIn(t, sessionId, at.base.group.inst); out.detached = at.group.name; }
+    editSessionIn(t, sessionId, s => { const f = findRow(s, rowId); if (f) f.list.splice(f.index, 1); });
+  });
+  return out;
+}

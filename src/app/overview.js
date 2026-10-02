@@ -14,6 +14,7 @@ import { weeksSince } from '../engine/progress.js';
 import { buildSuggestions, reviewCompute } from '../engine/review.js';
 import { isRot, nextSessionForToday, todayIndex, weekNumber } from '../engine/schedule.js';
 import { blockLogs, currentBlock, currentSeason, seasonBlocks, seasonGoals } from '../storage/plan-queries.js';
+import { live } from '../storage/records.js';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
@@ -97,6 +98,13 @@ function progressSection(pp) {
     actions: '<button class="ta-btn ta-btn--quiet" data-nav="progress">See your progress</button>' });
 }
 
+function groupsSection(d) {
+  const n = live(d.groups).length;
+  return sectionHTML({ id: 'groups', title: 'Groups',
+    desc: n ? plural(n, 'saved group', 'saved groups') + '. Add one to any session in a tap.' : 'Save a set of exercises you reuse, like a warm-up, and add it to any session in a tap.',
+    actions: '<button class="ta-btn ta-btn--quiet" data-nav="groups">Open groups</button>' });
+}
+
 export function overviewHTML() {
   const pp = ppLoad(), d = db(), season = currentSeason(d);
   if (!pp || !season) return '<div class="ta-entry"><h1 class="ta-display" style="font-size:28px">Your plan</h1><p class="ta-body-sm ta-muted">No plan yet.</p><p><button class="ta-btn ta-btn--commit" data-nav="start">Build a plan</button></p></div>';
@@ -105,6 +113,6 @@ export function overviewHTML() {
     '<div class="ta-overview">' +
     '<div class="ta-overview__col">' + seasonSection(d, season) + blocksSection(d, season, pp) + '</div>' +
     '<div class="ta-overview__col">' + weekSection(pp) + loadSection(pp) + reviewSection(pp) + '</div>' +
-    '<div class="ta-overview__col">' + baselineSection() + progressSection(pp) + '</div>' +
+    '<div class="ta-overview__col">' + baselineSection() + progressSection(pp) + groupsSection(d) + '</div>' +
     '</div></div>';
 }
