@@ -348,3 +348,17 @@ describe('the bridge keeps what the old interface does not show', () => {
     expect(back.sets[1].durationSec).toBe(41);
   });
 });
+
+describe('a logged set remembers its section', () => {
+  it('keeps sec through a write and a read', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    const done = { key: 'ex:bwsquat', name: 'Bodyweight squat', ex: 'bwsquat', i: 0, set: 1, kind: 'reps', load: null, reps: 12, unit: 'lb', t: 1, sec: 'main' };
+    const old = { key: 'ex:plank', name: 'Plank', ex: 'plank', i: 1, set: 1, kind: 'time', target: '30-45 s', t: 2 };
+    const pp = legacyPlan([session('s1', 'A', [])], { log: [{ sessionId: 's1', dayIdx: 0, date: '2026-09-29T10:00:00.000Z', week: 1, block: 1, name: 'A', dur: 600, sets: [done, old] }] });
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    const rec = live(db.logs)[0];
+    expect(rec.sets[0].sec).toBe('main'); expect(rec.sets[1].sec).toBeNull();
+    const back = JSON.parse(readLegacy(db, 'ta2-practice-plan')).log[0];
+    expect(back.sets[0].sec).toBe('main'); expect('sec' in back.sets[1]).toBe(false);
+  });
+});

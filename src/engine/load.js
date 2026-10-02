@@ -99,3 +99,39 @@ export function blockLoad(entries, weeks, o) {
   const done = finish(out); done.perWeek = perWeek;
   return done;
 }
+
+/* Which section a logged set belongs to: what it recorded, else the row of the same exercise in its session,
+   else the library's default section for that exercise. */
+function sectionOfLogged(set, session, byId) {
+  if (set.sec) return set.sec;
+  if (session && session.sections) {
+    for (const k of Object.keys(session.sections)) for (const r of session.sections[k]) {
+      if ((set.exerciseId && r.exerciseId === set.exerciseId) || (set.customExerciseId && r.customExerciseId === set.customExerciseId)) return k;
+    }
+  }
+  const x = set.exerciseId ? byId[set.exerciseId] : null;
+  return x && x.section ? x.section : null;
+}
+
+/* logs: log records. activities: activity records. o = { byId, custom, sessions } where sessions is the sessions collection. */
+export function doneLoad(logs, activities, o) {
+  const out = emptyLoad();
+  for (const log of logs) {
+    const s = o.sessions ? o.sessions[log.sessionId] : null, hit = {};
+    for (const set of (log.sets || [])) {
+      const sec = sectionOfLogged(set, s, o.byId);
+      if (WORK_SECTIONS.indexOf(sec) > -1) {
+        addSets(out, exerciseOf(set, o.byId, o.custom), 1, { key: log.sessionId + '/' + (set.exerciseId || set.customExerciseId || set.name), sessionId: log.sessionId, session: log.name, rowId: null, name: set.name }, hit);
+      } else if (set.kind === 'time' && set.durationSec && (sec === 'cond' || (sec === 'main' && s && isEndurance(s)))) {
+        addMinutes(out, levelFor(set.effort ? { kind: 'level', level: set.effort } : null, s ? s.int : 'moderate'), set.durationSec / 60);
+      }
+    }
+    for (const m of Object.keys(hit)) muscle(out, m).sessions += 1;
+  }
+  for (const a of (activities || [])) {
+    if (a.type !== 'cardio' && a.type !== 'skill') continue;
+    if (+a.minutes > 0) addMinutes(out, INT_LEVEL[a.intensity] || 'moderate', +a.minutes);
+    if (a.distance && +a.distance.value > 0) out.endurance.km += +a.distance.value * (KM[a.distance.unit] || 0);
+  }
+  return finish(out);
+}

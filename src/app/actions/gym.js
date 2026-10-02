@@ -41,7 +41,7 @@ function act6(act, a, e){
     var s=gymSession(); if(!s) return;
     var flat=flatItems(s), cur=flat[gym.i], total=setsOf(cur.item);
     if(gym.resting){ gym.resting=false; gym.setStartedAt=Date.now(); if(gym.timer){ clearInterval(gym.timer); gym.timer=null; } saveGym(); render(); return; }
-    var kind=setKind(cur.item), en={key:itemKey(cur.item),name:cur.item.name,ex:cur.item.ex||null,i:gym.i,set:gym.setNo,kind:kind,t:Date.now()};
+    var kind=setKind(cur.item), en={key:itemKey(cur.item),name:cur.item.name,ex:cur.item.ex||null,i:gym.i,set:gym.setNo,kind:kind,t:Date.now(),sec:cur.sec};
     if(kind==='reps'){ en.load=numOrNull(gym.load,0,2000); en.reps=numOrNull(gym.reps,0,999); en.unit=unitPref(); } else { en.target=cur.item.reps||''; }
     var rr=rowRecord(cur.item);
     en.effort=kind==='reps'?(gym.effort||null):null;

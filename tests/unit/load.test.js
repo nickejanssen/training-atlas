@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
-import { planLoad, blockLoad, exerciseOf, WORK_SECTIONS, HELPER_WEIGHT } from '../../src/engine/load.js';
+import { planLoad, blockLoad, doneLoad, exerciseOf, WORK_SECTIONS, HELPER_WEIGHT } from '../../src/engine/load.js';
 import { parseTarget, parseEffort } from '../../src/engine/prescription-text.js';
 
 const LIB = JSON.parse(fs.readFileSync('data/exercises/library.json', 'utf8'));
@@ -123,5 +123,35 @@ describe('endurance', () => {
     expect(planLoad(WEEK, opts()).endurance.minutes).toBe(0);
     const withFinisher = session('F', 'Strength', 'strength', { main: [row('pushup', 3)], cond: [row('rowint', 4, { target: t('1 min'), effort: e('Hard') })] });
     expect(planLoad([{ session: withFinisher, weight: 1, day: 0 }], opts()).endurance.hard).toBe(4);
+  });
+});
+
+describe('load from what was logged', () => {
+  const set = (exerciseId, extra) => Object.assign({ exerciseId, customExerciseId: null, name: byId[exerciseId].name, kind: 'reps', i: 0, set: 1, t: 1 }, extra || {});
+  const sessions = { A: A, C: session('C', 'Cardio', 'cardio', { cond: [row('z2bike', 1)] }, { int: 'easy' }) };
+  it('counts one set per logged set in Main work or Accessories', () => {
+    const log = { sessionId: 'A', name: 'Strength A', date: '2026-10-01T10:00:00.000Z',
+      sets: [set('jrope', { sec: 'warmup' }), set('goblet', { sec: 'main' }), set('goblet', { sec: 'main' }), set('goblet', { sec: 'main' }), set('pushup', { sec: 'main' })] };
+    const load = doneLoad([log], [], opts({ sessions }));
+    expect(sets(load, 'quads')).toBe(3); expect(sets(load, 'chest')).toBe(1); expect(sets(load, 'shoulders')).toBe(2);
+    expect(load.sets).toBe(4); expect(load.muscles.quads.sessions).toBe(1);
+    expect(load.muscles.quads.rows).toEqual([{ sessionId: 'A', session: 'Strength A', name: 'Goblet squat', sets: 3, part: 'main' }]);
+  });
+  it('finds the section of an older set from its session, then from the library', () => {
+    const log = { sessionId: 'A', name: 'Strength A', date: '2026-10-01T10:00:00.000Z', sets: [set('plank', { kind: 'time' }), set('jrope'), set('bench')] };
+    const load = doneLoad([log], [], opts({ sessions }));
+    expect(sets(load, 'abs')).toBe(1);        // plank is in A's accessories
+    expect(sets(load, 'quads')).toBe(0);      // jump rope is in A's warm-up
+    expect(sets(load, 'chest')).toBe(1);      // bench is not in A: the library says Main work
+  });
+  it('adds recorded minutes of timed endurance sets', () => {
+    const log = { sessionId: 'C', name: 'Cardio', date: '2026-10-01T10:00:00.000Z', sets: [set('z2bike', { kind: 'time', sec: 'cond', durationSec: 1800 })] };
+    expect(doneLoad([log], [], opts({ sessions })).endurance).toEqual({ easy: 30, moderate: 0, hard: 0, minutes: 30, km: 0 });
+  });
+  it('adds cardio and skill activities, and leaves other kinds out of endurance', () => {
+    const acts = [{ type: 'cardio', minutes: 30, intensity: 'easy', distance: { value: 5, unit: 'km' } },
+      { type: 'skill', minutes: 60, intensity: 'hard', distance: null }, { type: 'strength', minutes: 20, intensity: 'hard', distance: null },
+      { type: 'cardio', minutes: 0, intensity: 'moderate', distance: { value: 2, unit: 'mi' } }];
+    expect(doneLoad([], acts, opts({ sessions }))).toMatchObject({ sets: 0, endurance: { easy: 30, moderate: 0, hard: 60, minutes: 90, km: 8.22 } });
   });
 });

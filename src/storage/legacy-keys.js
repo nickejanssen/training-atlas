@@ -118,7 +118,7 @@ function prescriptionToItem(p) {
 function setToRecord(db, ctx, s, where) {
   const link = linkExercise(db, ctx, { ex: s.ex, name: s.name }, where);
   const r = { exerciseId: link.exerciseId, customExerciseId: link.customExerciseId, name: s.name, i: s.i, set: s.set, kind: s.kind, t: s.t,
-    prescribed: s.prescribed || null, effort: s.effort || null, durationSec: s.durationSec === undefined ? null : s.durationSec };
+    prescribed: s.prescribed || null, effort: s.effort || null, durationSec: s.durationSec === undefined ? null : s.durationSec, sec: s.sec || null };
   if (s.kind === 'reps') { r.load = s.load === undefined ? null : s.load; r.reps = s.reps === undefined ? null : s.reps; r.unit = s.unit || 'lb'; }
   else r.target = s.target || '';
   return r;
@@ -130,6 +130,7 @@ function recordToSet(r) {
   if (r.effort) s.effort = r.effort;
   if (r.prescribed) s.prescribed = r.prescribed;
   if (r.durationSec !== null && r.durationSec !== undefined) s.durationSec = r.durationSec;
+  if (r.sec) s.sec = r.sec;
   return s;
 }
 const logSig = l => String(l.date) + '|' + String(l.sessionId);
