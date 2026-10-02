@@ -264,3 +264,10 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 .ta-goal-fields .ta-in{height:44px}
 @media (min-width:760px){.ta-goal-fields{grid-template-columns:2fr 1fr}}
 .ta-goal-chips .ta-lens{min-height:44px}
+
+/* ============ BODY MAP ============ */
+.ta-bodymap{display:block;width:100%;max-width:300px;height:auto}
+.ta-bm-outline path{fill:none;stroke:var(--rule-strong);stroke-width:1;stroke-linejoin:round}
+.ta-bm-m{fill:var(--paper-sunk);stroke:var(--rule);stroke-width:.75;cursor:pointer;transition:fill-opacity var(--dur-dial) var(--ease-dial)}
+.ta-bm-m.is-worked{fill:var(--ink);stroke:none}
+.ta-bm-m.is-selected{stroke:var(--focus);stroke-width:2}
