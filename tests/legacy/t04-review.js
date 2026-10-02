@@ -71,7 +71,7 @@ ok('outcomes appear only when the plan supports them',/2 to 4 weeks/.test(T)&&!/
 ok('confidence comes from the evidence recorded on each plate and names what lowers it',/High based on the evidence level recorded for each plate in your plan/.test(T)&&/Mobility and movement quality \(moderate evidence\)/.test(T));
 ok('it ends with what the review cannot see',/What this review cannot see/.test(T)&&/nutrition, sleep, stress, injuries/.test(T)&&/guides, not promises or medical advice/.test(T));
 click(w,'[data-act="print"]');ok('Print or save as PDF calls the browser print',w.__printed===1);
-ok('Back to the week returns to the board',has(w,'[data-nav="plan"]')&&/Back to the week/.test(T));
+ok('the review links back to the plan',has(w,'[data-nav="plan"]')&&/Your plan/.test(T));
 ok('no em dashes in the review',!/\u2014/.test(T));
 // ===== a part with no input is left out, not guessed =====
 let h=boot();const whys=h.eval('PLATES.filter(function(p){return p.group==="why";}).map(function(p){return p.no;})');

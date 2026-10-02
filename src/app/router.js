@@ -1,7 +1,7 @@
 import { settingsHTML } from './settings-page.js';
 import { S } from './context.js';
 import { baselinePageHTML, clearT, initTest, safetySheetHTML, testViewHTML } from './baseline-tests.js';
-import { planRouteHTML } from './block-review.js';
+import { planRouteHTML, weekRouteHTML } from './block-review.js';
 import { headerHTML, navHTML, storageBannerHTML } from './chrome.js';
 import { hasChosenLens, hasStartChoice, isCommitted } from './data-access.js';
 import { dataLinkHTML, dataSheetHTML } from './data-sheet.js';
@@ -30,7 +30,8 @@ export function route(){
  if(hash==='settings') return {view:'settings'};
  if(hash==='baseline') return {view:'baseline'};
  if(hash&&hash.indexOf('test:')===0){ var tid=hash.slice(5); if(S.tRun.id!==tid) initTest(tid); return {view:'test'}; }
- if(hash==='plan'||hash==='week') return {view:'plan'};
+ if(hash==='plan') return {view:'plan'};
+ if(hash==='week') return {view:'week'};
  if(hash==='start') return {view:'startchoice'};
  if(hash==='atlas') return {view:'atlas',firstVisit:!hasChosenLens()};
  if(!hash && isCommitted()) return {view:'today'};
@@ -49,6 +50,8 @@ export function render(){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+startChoiceHTML()+dataLinkHTML()+'</div>';
  } else if(S.current.view==='plan'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+planRouteHTML()+dataLinkHTML()+'</div>';
+ } else if(S.current.view==='week'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+weekRouteHTML()+dataLinkHTML()+'</div>';
  } else if(S.current.view==='today'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+todayHTML()+dataLinkHTML()+'</div>';
  } else if(S.current.view==='baseline'){

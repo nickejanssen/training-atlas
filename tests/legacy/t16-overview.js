@@ -1,0 +1,56 @@
+/* The plan overview: the planner's home, and one tap to every part of the plan. */
+const {boot,ok,$,$$,has,click,change,txt,toastT,go,PP,PLANNOS,KV,DAY,makePlan,finish}=require('./harness.js');
+const sec=(w,id)=>{const el=$(w,'#sec-'+id);return el?el.textContent:'';};
+const current=w=>$$(w,'.ta-nav a').filter(a=>a.getAttribute('aria-current')==='page').map(a=>a.dataset.nav).join();
+
+// ===== before a plan is saved, the Plan tab is still the draft =====
+let d=boot({'ta2-draft-plan':'["204"]'},'plan');
+ok('before saving, the Plan tab shows the draft plan',/Your draft plan/.test(txt(d))&&!has(d,'.ta-overview'));
+go(d,'week');ok('and so does the week address',/Your draft plan/.test(txt(d)));
+
+// ===== the overview =====
+let w=boot();makePlan(w);go(w,'plan');let T=txt(w);
+ok('with a saved plan the Plan tab opens the overview',has(w,'.ta-overview')&&/Your plan/.test(T)&&current(w)==='plan');
+ok('the head says which block and week',/Block 1 · week 1 of 8/.test(T));
+ok('it names the season and when it started',/Season 1/.test(sec(w,'season'))&&/Started /.test(sec(w,'season')));
+ok('it lists the ranked goals with their share',$$(w,'.ta-ov-goals li').length===2&&/\d+%/.test(sec(w,'season')));
+ok('the block timeline has one cell per week and marks this week',$$(w,'#sec-blocks .ta-ov-week').length===8&&$$(w,'#sec-blocks .ta-ov-week.is-now').length===1&&/Week 1 of 8/.test(sec(w,'blocks'))&&/0 sessions logged/.test(sec(w,'blocks')));
+ok('This week shows the strip and what is next',/Today: /.test(sec(w,'week'))&&has(w,'#sec-week [data-nav="week"]'));
+ok('the review section shows the score',/\d+\s*out of 100/.test(sec(w,'review')));
+ok('baseline says it is not started',/Not started/.test(sec(w,'baseline'))&&/Start/.test($(w,'#sec-baseline [data-nav="baseline"]').textContent));
+ok('progress says nothing is logged yet',/Nothing logged yet/.test(sec(w,'progress')));
+ok('every section is a labelled region with one heading',$$(w,'.ta-overview .ta-section').every(s=>s.getAttribute('aria-label')&&s.querySelectorAll('h2').length===1));
+
+// ===== one tap to every part, and a way back =====
+for(const [nav,re] of [['week',/This week/],['review',/Plan review/],['baseline',/Your baseline/],['progress',/Your progress/]]){
+ go(w,'plan');click(w,'.ta-overview [data-nav="'+nav+'"]');
+ ok('one tap from the overview reaches '+nav,w.location.hash==='#'+nav&&re.test(txt(w)));
+ ok(nav+' keeps the Plan tab current',current(w)==='plan');
+ ok(nav+' has a way back to the overview',has(w,'#app [data-nav="plan"]:not(.ta-nav a)'));
+}
+go(w,'test:pushups');ok('a single test keeps the Plan tab current',current(w)==='plan');
+go(w,'today');ok('Today keeps the Today tab current',current(w)==='today');
+
+// ===== the week board lives at its own address =====
+go(w,'week');
+ok('the week board still has its controls',has(w,'[data-act="addsession"]')&&$$(w,'.ta-day-row').length===7);
+
+// ===== the overview follows what is saved =====
+go(w,'today');click(w,'[data-act="startsession"]');
+while(!/That is the session/.test(txt(w))) click(w,'[data-act="gymdone"]');
+click(w,'[data-act="gymfinish"]');go(w,'plan');
+ok('after a session the block and progress say one is logged',/1 session logged/.test(sec(w,'blocks'))&&/1 session logged since/.test(sec(w,'progress')));
+w.__shift+=7*DAY;w.eval('render()');
+ok('a week later the timeline has moved on',/Week 2 of 8/.test(sec(w,'blocks'))&&$$(w,'#sec-blocks .ta-ov-week.is-done').length===1);
+
+// ===== when the block review is due, the Plan tab asks about the next block =====
+w.__shift+=49*DAY;go(w,'plan');
+ok('when the block is over the Plan tab shows the replan prompt',/Time to plan your next block/.test(txt(w)));
+go(w,'week');ok('and so does the week address',/Time to plan your next block/.test(txt(w)));
+
+// ===== rotation =====
+let r=boot();makePlan(r);go(r,'week');click(r,'[data-act="set-mode"][data-v="rotation"]');go(r,'plan');
+ok('in a rotation the overview says so',/Your rotation/.test(sec(r,'week'))&&/Next in the rotation: /.test(sec(r,'week')));
+
+ok('no em dashes on the overview',!/\u2014/.test(T+txt(r)));
+finish([d,w,r]);

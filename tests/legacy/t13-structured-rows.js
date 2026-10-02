@@ -5,7 +5,7 @@ const NICO=JSON.parse(fs.readFileSync(path.join(__dirname,'..','fixtures','nico-
 const rec=(w,sid,rid)=>{const s=w.__ta.store.db.sessions[sid];for(const k of Object.keys(s.sections))for(const r of s.sections[k])if(r.id===rid)return r;return null;};
 const at=(rid,sel)=>'[data-row="'+rid+'"] '+sel;
 
-let w=boot();makePlan(w);go(w,'plan');
+let w=boot();makePlan(w);go(w,'week');
 const A=PP(w).days[0][0];
 click(w,'[data-act="opensession"][data-id="'+A+'"]');
 const r0=PP(w).sessions[A].items.main[0].id;                       // bodyweight squat: 2 sets, 15-20, rest 60 s
@@ -67,7 +67,7 @@ change(w,at(r0,'[data-rx="notes"]'),'pause at the bottom');ok('notes stay free t
 click(w,'#sheet-root [data-act="closesession"]');
 click(w,'[data-act="undo"]');ok('each change is one undo step',rec(w,A,r0).notes==='');
 // ===== text the migration could not read =====
-let n=boot(NICO,'plan');
+let n=boot(NICO,'week');
 click(n,'[data-act="opensession"][data-id="guoiwxsy"]');
 ok('text that could not be read is shown as written, with a way forward',/Written as "1O"\. Set a number to replace it/.test(sheetT(n))&&$(n,at('j8bgip3n','[data-rx="lo"]')).value==='');
 change(n,at('j8bgip3n','[data-rx="lo"]'),'10');

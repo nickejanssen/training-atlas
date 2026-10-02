@@ -67,7 +67,7 @@ a=boot({'ta2-draft-plan':'["204"]'});ok('with a draft but no saved plan, the Atl
 a=boot({'ta2-start-choice':'1','ta2-lens-chosen':'1'});ok('once a lens was chosen the goal question is not asked again',!has(a,'#lens-phone'));
 let p=boot();makePlan(p);
 a=boot(dump(p));ok('with a saved plan the app opens on Today',/Start session/.test(txt(a))&&$(a,'.ta-nav [data-nav="today"]').getAttribute('aria-current')==='page');
-a=boot(dump(p),'plan');ok('the Plan tab shows the week board once a plan is saved',/This week/.test(txt(a))&&$(a,'.ta-nav [data-nav="plan"]').getAttribute('aria-current')==='page');
+a=boot(dump(p),'plan');ok('the Plan tab shows the plan overview once a plan is saved',has(a,'.ta-overview')&&$(a,'.ta-nav [data-nav="plan"]').getAttribute('aria-current')==='page');
 a=boot({'ta2-draft-plan':'["204"]'},'plan');ok('and the draft plan before that',/Your draft plan/.test(txt(a)));
 a=boot(null,'today');ok('Today with no plan says what to do next',/No plan yet\. Build one, then save it to schedule your week/.test(txt(a))&&has(a,'[data-nav="start"]'));
 a=boot(null,'plan');ok('an empty Plan tab offers the three ways to start',/No plates yet\. Choose how you want to start/.test(txt(a))&&has(a,'[data-act="start-blank"]'));

@@ -222,3 +222,32 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 #sheet-root .ta-mini-btn{min-width:44px}
 @media (min-width:1200px){#sheet-root .ta-sheetwrap:has([aria-label="Session"]){max-width:880px!important}}
 #sheet-root [data-act="rx-swap"]{min-width:44px}
+
+/* ============ PLAN OVERVIEW ============ */
+.ta-entry.ta-overview-page{max-width:1200px}
+.ta-overview{display:block}
+.ta-overview>.ta-overview__col:first-child>.ta-section:first-child{border-top:0;margin-top:18px;padding-top:0}
+.ta-ov-goals{list-style:none;margin:0;padding:0;counter-reset:goal}
+.ta-ov-goals li{counter-increment:goal;display:grid;grid-template-columns:24px 1fr auto;gap:2px 8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule)}
+.ta-ov-goals li::before{content:counter(goal);font:400 14px/1 var(--f-data);color:var(--ink-muted)}
+.ta-ov-goal-note{grid-column:2/-1}
+.ta-ov-block{margin-bottom:14px}
+.ta-ov-block__head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ta-ov-weeks{display:flex;gap:4px;margin-top:8px}
+.ta-ov-week{flex:1;height:14px;border-radius:3px;background:var(--paper-sunk)}
+.ta-ov-week.is-done{background:var(--ink)}
+.ta-ov-week.is-now{background:transparent;border:1.5px solid var(--rule-strong)}
+.ta-ov-week.is-deload{height:8px;align-self:flex-end}
+.ta-ov-score .ta-display{font-size:44px;line-height:1}
+.ta-ov-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.ta-ov-row>:last-child{grid-column:1/-1}
+@media (min-width:760px){
+ .ta-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--space-8);align-items:start}
+ .ta-overview>.ta-overview__col>.ta-section:first-child{border-top:0;margin-top:18px;padding-top:0}
+}
+@media (min-width:760px) and (max-width:1199px){
+ .ta-overview>.ta-overview__col:nth-child(3){grid-column:1/-1;border-top:1px solid var(--rule);margin-top:28px;padding-top:2px}
+}
+@media (min-width:1200px){
+ .ta-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--space-12)}
+}

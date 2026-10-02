@@ -9,7 +9,7 @@ let w=boot();makePlan(w);
 const A=PP(w).days[0][0];
 // ===== before the block ends =====
 ok('in week 1 Today counts down to the block review in days',/Block review in 49 days/.test(txt(w))&&!has(w,'[data-act="blockreview"]'));
-go(w,'plan');ok('and the Plan tab shows the week board',/This week/.test(txt(w))&&!/Time to plan your next block/.test(txt(w)));
+go(w,'week');ok('and the Plan tab shows the week board',/This week/.test(txt(w))&&!/Time to plan your next block/.test(txt(w)));
 // logs: two this block (newest first), one with no block number (counts as block 1), one from another block
 edit(w,pp=>{pp.log=[entry(w,A,1,[set(50,12,1),set(50,10,2)],1),entry(w,A,8,[set(45,12,1)]),entry(w,A,70,[set(20,12,1)],7)];});
 w.__shift+=49*DAY;go(w,'today');
@@ -41,7 +41,7 @@ click(w,'[data-act="replan-keep"]');
 let pp=PP(w);
 ok('Keep my sessions starts the next block with the sessions exactly as they were',pp.block===2&&JSON.stringify(pp.sessions)===sessBefore&&JSON.stringify(pp.days)===daysBefore);
 ok('the week clock restarts and the history is kept',pp.log.length===3&&pp.cursor===0&&w.location.hash==='#today'&&/week 1 of 8/.test(txt(w))&&/Block 2 started\. Your sessions are unchanged/.test(toastT(w)));
-go(w,'plan');
+go(w,'week');
 ok('the board shows the new block',/Block 2 · week 1 of 8/.test(txt(w)));
 ok('a log entry from the old block never marks a day done in the new one',!/Done/.test(txt(w)));
 ok('Keep can be undone from the board',!$(w,'[data-act="undo"]').disabled);
@@ -57,11 +57,11 @@ ok('the rebuilt week uses the plate added during the block',Object.values(pp.ses
 ok('the history is carried into the new block',pp.log.length===3);
 const prev=JSON.parse(KV(r,'ta2-previous-week'));
 ok('the old week is saved whole: days, sessions, tray, mode and rotation',JSON.stringify(prev.sessions)===oldSessions&&!!prev.days&&Array.isArray(prev.tray)&&prev.mode==='week'&&Array.isArray(prev.cycle));
-go(r,'plan');
+go(r,'week');
 ok('the board offers Restore it or Keep the new week',/Your previous week is saved/.test(txt(r))&&has(r,'[data-act="restore-prev"]')&&has(r,'[data-act="drop-prev"]'));
 click(r,'[data-act="restore-prev"]');
 ok('Restore it brings the old sessions back and stays in the new block',JSON.stringify(PP(r).sessions)===oldSessions&&PP(r).block===2&&KV(r,'ta2-previous-week')===null&&/Previous week restored/.test(toastT(r)));
-let k=boot(snap,'plan');k.__shift=shift;k.eval('render()');click(k,'[data-act="replan-rebuild"]');go(k,'plan');click(k,'[data-act="drop-prev"]');
+let k=boot(snap,'plan');k.__shift=shift;k.eval('render()');click(k,'[data-act="replan-rebuild"]');go(k,'week');click(k,'[data-act="drop-prev"]');
 ok('Keep the new week discards the saved copy and the offer',KV(k,'ta2-previous-week')===null&&!has(k,'[data-act="restore-prev"]')&&PP(k).block===2);
 // ===== rotation carries through Keep =====
 let o=boot(snap,'plan');o.__shift=shift;edit(o,p=>{p.mode='rotation';p.cycle=Object.keys(p.sessions);p.perWeek=3;p.cursor=2;});

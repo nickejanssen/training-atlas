@@ -4,7 +4,7 @@ const edit=(w,fn)=>{const pp=PP(w);fn(pp);w.localStorage.setItem('ta2-practice-p
 const RV=w=>JSON.parse(w.eval('JSON.stringify((function(){var r=reviewCompute(ppLoad());return {score:r.score,bal:r.parts[2].value,g:r.gauges.map(function(g){return g.v;})};})())'));
 const order=w=>$$(w,'[data-act="rot-remove"]').map(b=>b.dataset.id);
 
-let w=boot();makePlan(w);go(w,'plan');
+let w=boot();makePlan(w);go(w,'week');
 const [A,C,B]=[PP(w).days[0][0],PP(w).days[2][0],PP(w).days[4][0]];
 ok('the board offers two modes, Fixed days first',$$(w,'[data-act="set-mode"]').map(b=>b.dataset.v).join()==='week,rotation'&&$(w,'[data-act="set-mode"][data-v="week"]').getAttribute('aria-pressed')==='true');
 const daysBefore=JSON.stringify(PP(w).days);
@@ -32,7 +32,7 @@ click(w,'[data-act="rot-remove"][data-id="'+C+'"]');
 ok('Take out of the rotation moves a session to the spares, and keeps it',PP(w).cycle.join()===[A,B].join()&&!!PP(w).sessions[C]&&/Not in the rotation/.test(txt(w))&&has(w,'[data-act="rot-add"][data-id="'+C+'"]'));
 go(w,'review');
 ok('spare sessions are not counted in the review, and the review says one is not scheduled',/1 session is not scheduled/.test(txt(w))&&RV(w).g[0]===0);
-go(w,'plan');click(w,'[data-act="rot-add"][data-id="'+C+'"]');
+go(w,'week');click(w,'[data-act="rot-add"][data-id="'+C+'"]');
 ok('Add to the rotation puts it at the end',PP(w).cycle.join()===[A,B,C].join());
 // ===== the sheet in rotation mode =====
 click(w,'[data-act="opensession"][data-id="'+C+'"]');
@@ -67,7 +67,7 @@ edit(w,p=>{p.perWeek=3;p.sessions[A].int='hard';p.sessions[B].int='hard';});
 ok('two hard sessions in a row are not flagged at three workouts a week',RV(w).bal===1&&!/Two hard sessions sit/.test(txt(w)));
 edit(w,p=>{p.perWeek=4;});
 ok('at four or more a week they are',RV(w).bal===0.75&&/Two hard sessions sit on neighboring days/.test(txt(w)));
-go(w,'plan');click(w,'[data-act="opensession"][data-id="'+A+'"]');
+go(w,'week');click(w,'[data-act="opensession"][data-id="'+A+'"]');
 ok('and the session sheet notes it in rotation terms',/Another hard session is next to this one in the rotation\. With 4 workouts a week/.test(sheetT(w)));
 click(w,'#sheet-root [data-act="closesession"]');
 // ===== switching back =====

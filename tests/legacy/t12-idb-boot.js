@@ -22,14 +22,14 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  ok('a session in progress survives a reload straight away',has(r2,'.ta-gym')&&r2.eval('gym.done.length')===1);
  // first run on a device that has the old data
  const f2=new IDBFactory();
- let n=boot(NICO,'plan',{idb:f2});await ready(n);
+ let n=boot(NICO,'week',{idb:f2});await ready(n);
  ok('old localStorage data is converted on first run',/Your rotation/.test(txt(n))&&/Strength A - Shoulders and Abs/.test(txt(n))&&Object.keys(PP(n).sessions).length===6);
  ok('the old data is left in place',n.__raw.getItem('ta2-practice-plan')===NICO['ta2-practice-plan']);
  ok('and an untouched copy is kept inside the new store',n.__ta.store.db.kv.legacySnapshot['ta2-practice-plan']===NICO['ta2-practice-plan']);
  ok('renamed rows are re-linked by name: Goblet Squat is a squat again',Object.values(PP(n).sessions).some(s=>s.items.main.some(i=>i.name==='Goblet Squat'&&i.ex==='goblet')));
  await n.__ta.store.flush();
  n.localStorage.clear();
- let n2=boot(null,'plan',{idb:f2});await ready(n2);
+ let n2=boot(null,'week',{idb:f2});await ready(n2);
  ok('after that the plan no longer depends on localStorage',Object.keys(PP(n2).sessions).length===6);
  finish([w,r,r2,n,n2]);
 })().catch(e=>{console.log('FAIL: '+e.stack);process.exit(1);});

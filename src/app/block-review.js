@@ -1,6 +1,7 @@
 import { S } from './context.js';
 import { isCommitted, loadPractice } from './data-access.js';
 import { draftPlanHTML } from './draft-plan.js';
+import { overviewHTML } from './overview.js';
 import { blockEvidenceHTML } from './progress-page.js';
 import { weekBoardHTML } from './week-board.js';
 import { tileHTML } from '../atlas/atlas-home.js';
@@ -24,7 +25,13 @@ export function replanPromptHTML(){
   '<div class="ta-tiles">'+(plates.length?plates.map(function(p){return tileHTML(p,{});}).join(''):'<p class="ta-muted ta-body-sm">No plates in your draft right now, a rebuild will use general defaults.</p>')+'</div>'+
   '</div>';
 }
+/* Both addresses agree until there is a saved plan, and again when the block is over. */
 export function planRouteHTML(){
+ if(!isCommitted()) return draftPlanHTML();
+ if(reviewIsDue()) return replanPromptHTML();
+ return overviewHTML();
+}
+export function weekRouteHTML(){
  if(!isCommitted()) return draftPlanHTML();
  if(reviewIsDue()) return replanPromptHTML();
  return weekBoardHTML();

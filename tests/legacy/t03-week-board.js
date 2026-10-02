@@ -6,7 +6,7 @@ const open=(w,id)=>click(w,'[data-act="opensession"][data-id="'+id+'"]');
 const close=w=>click(w,'#sheet-root [data-act="closesession"]');
 const picks=w=>$$(w,'#pick-list [data-act="pick-add"]').map(b=>b.dataset.ex);
 
-let w=boot();makePlan(w);go(w,'plan');
+let w=boot();makePlan(w);go(w,'week');
 const [A,C,B]=[PP(w).days[0][0],PP(w).days[2][0],PP(w).days[4][0]];
 // ===== the board =====
 ok('the board shows the block and week, seven day rows, and the tray',/Block 1 · week 1 of 8/.test(txt(w))&&$$(w,'.ta-day-row').length===7&&/Not scheduled/.test(txt(w))&&/Nothing waiting/.test(txt(w)));
@@ -119,7 +119,7 @@ ok('past logs are kept when a session is deleted',PP(w).log.length===1);
 // ===== undo =====
 ok('Undo is enabled once something changed',!$(w,'[data-act="undo"]').disabled);
 click(w,'[data-act="undo"]');ok('Undo brings a deleted session back',!!S(w,dupId)&&/Undone/.test(toastT(w)));
-let u=boot(dump(w),'plan');
+let u=boot(dump(w),'week');
 ok('undo history does not survive a reload',$(u,'[data-act="undo"]').disabled);
 open(u,B);for(let i=1;i<=32;i++) change(u,'[data-f="name"]','Name '+i);close(u);
 for(let i=0;i<30;i++) click(u,'[data-act="undo"]');
@@ -140,7 +140,7 @@ let e=boot();go(e,'start');click(e,'[data-act="start-blank"]');
 ok('Start from scratch goes through the gate with blank-plan copy',/Start a blank plan\./.test(sheetT(e))&&/Nothing is scheduled for you/.test(sheetT(e))&&has(e,'[data-act="commitblank"]'));
 click(e,'[data-act="closegate"]');ok('Not now closes the gate and creates nothing',KV(e,'ta2-practice-plan')===null&&!has(e,'[data-act="commitblank"]'));
 click(e,'[data-act="start-blank"]');click(e,'[data-act="commitblank"]');
-ok('a blank plan has no sessions and opens the week board',Object.keys(PP(e).sessions).length===0&&PP(e).block===1&&PP(e).mode==='week'&&e.location.hash==='#plan'&&/This plan is blank\./.test(txt(e))&&KV(e,'ta2-committed')==='1');
+ok('a blank plan has no sessions and opens the week board',Object.keys(PP(e).sessions).length===0&&PP(e).block===1&&PP(e).mode==='week'&&e.location.hash==='#week'&&/This plan is blank\./.test(txt(e))&&KV(e,'ta2-committed')==='1');
 ok('with no plates and nothing scheduled there is no score yet',!/Plan score/.test(txt(e))&&KV(e,'ta2-draft-plan')===null);
 ok('no em dashes on the board or in the sheet',!/\u2014/.test(txt(w)+txt(e)+sheetT(u)));
 finish([w,u,e]);

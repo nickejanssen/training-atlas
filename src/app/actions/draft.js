@@ -17,7 +17,7 @@ function act4(act, a, e){
     savePractice(bp); S.undoStack=[]; S.sessionBackCached=null;
     try{ ctx.LS.setItem(COMMIT_KEY,'1'); }catch(err){}
     markStartChoice(); S.gateOpen=false; S.gateMode=null; sheet.open=false;
-    location.hash='plan'; render(); toast('Blank plan ready. Add your first session.');
+    location.hash='week'; render(); toast('Blank plan ready. Add your first session.');
     return;
    }
 function act5(act, a, e){
