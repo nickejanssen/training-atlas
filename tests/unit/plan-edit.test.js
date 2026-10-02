@@ -37,7 +37,7 @@ describe('editing a session record', () => {
 describe('undo snapshots', () => {
   it('cover plan, block and sessions, and never logs', () => {
     const snap = JSON.parse(snapshotPlan(db1()));
-    expect(Object.keys(snap).sort()).toEqual(['blocks', 'plans', 'sessions']);
+    expect(Object.keys(snap).sort()).toEqual(['blocks', 'groups', 'plans', 'sessions']);
   });
   it('restore puts an edited session back', () => {
     const t = tools(db1()), snap = snapshotPlan(t.db);

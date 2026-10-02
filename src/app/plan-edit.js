@@ -4,7 +4,7 @@ import { ctx, S } from './context.js';
 import { SECTION_KEYS, newId, patchRecord } from '../storage/records.js';
 import { overrideOf, rowForWeek } from '../engine/week-view.js';
 
-const UNDO_COLLECTIONS = ['plans', 'blocks', 'sessions'];     // plan editing only: never logs or test results
+const UNDO_COLLECTIONS = ['plans', 'blocks', 'sessions', 'groups'];     // plan editing only: never logs, activities or test results
 
 export function findRow(session, rowId) {
   if (!session || !session.sections) return null;

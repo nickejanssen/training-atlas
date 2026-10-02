@@ -100,7 +100,8 @@ function itemToPrescription(db, ctx, item, where, prev) {
   const keep = prev || {};
   const p = { id: item.id, exerciseId: link.exerciseId, customExerciseId: link.customExerciseId, name: item.name,
     sets: parseSets(item.sets), target, targetRaw, effort: parseEffort(item.eff), rest, restRaw,
-    load: keep.load || null, tempo: keep.tempo || null, progression: keep.progression || null, notes: keep.notes || '', weeks: keep.weeks || {} };
+    load: keep.load || null, tempo: keep.tempo || null, progression: keep.progression || null, notes: keep.notes || '', weeks: keep.weeks || {},
+    group: item.g !== undefined ? (item.g || null) : (keep.group || null) };
   if (item.baseline) p.baseline = item.baseline;
   return p;
 }
@@ -111,6 +112,7 @@ export function prescriptionToItem(p) {
     rest: p.restRaw !== null && p.restRaw !== undefined ? p.restRaw : formatRest(p.rest), act: '' };
   if (p.baseline) item.baseline = p.baseline;
   if (p.customExerciseId) item.cx = p.customExerciseId;
+  if (p.group) item.g = p.group;
   return item;
 }
 

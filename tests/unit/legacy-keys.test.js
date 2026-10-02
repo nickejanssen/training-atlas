@@ -362,3 +362,22 @@ describe('a logged set remembers its section', () => {
     expect(back.sets[0].sec).toBe('main'); expect('sec' in back.sets[1]).toBe(false);
   });
 });
+
+describe('the bridge keeps a row\'s group link', () => {
+  it('through a read and a write, and lets a record drop it', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    const pp = legacyPlan([session('s1', 'A', [item('a', 'bwsquat', 'Bodyweight squat', '3', '8-12', 'Hard', '90 s')])]);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    db.sessions.s1.sections.main[0].group = { id: 'g1', rowId: 'gr1', inst: 'i1' };
+    const read = JSON.parse(readLegacy(db, 'ta2-practice-plan'));
+    expect(read.sessions.s1.items.main[0].g).toEqual({ id: 'g1', rowId: 'gr1', inst: 'i1' });
+    read.sessions.s1.name = 'Renamed';
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
+    expect(db.sessions.s1.sections.main[0].group).toEqual({ id: 'g1', rowId: 'gr1', inst: 'i1' });
+    db.sessions.s1.sections.main[0].group = null;
+    const again = JSON.parse(readLegacy(db, 'ta2-practice-plan'));
+    expect('g' in again.sessions.s1.items.main[0]).toBe(false);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(again), ctx);
+    expect(db.sessions.s1.sections.main[0].group).toBeNull();
+  });
+});
