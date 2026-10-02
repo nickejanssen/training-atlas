@@ -22,7 +22,7 @@ function start() {
   if (!r.ok) { toast(r.error); return; }
   /* Undo covers the plan, blocks and sessions but not seasons or goals, so a start clears it rather than leave half an undo. */
   S.newSeason = null; S.undoStack = []; S.PLAN = loadPlan(); S.sessionBackCached = null; S.boardWeek = null; S.lightenAsk = null;
-  location.hash = 'plan'; render(); toast(r.season.name + ' has started. Block ' + r.block.number + ' begins today.');
+  location.hash = 'plan'; render(); window.scrollTo(0, 0); toast(r.season.name + ' has started. Block ' + r.block.number + ' begins today.');
 }
 
 export const actions = { 'ns-add': add, 'ns-rm': remove, 'ns-up': move, 'ns-down': move, 'ns-weeks-inc': weeks, 'ns-weeks-dec': weeks, 'season-start': start };

@@ -321,3 +321,4 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 .ta-group-card>span{min-width:0}
 .ta-ov-links{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 0}
 .ta-ov-links .ta-btn{min-height:44px;padding:0}
+.ta-entry .ta-section__head h2{overflow-wrap:anywhere;min-width:0}

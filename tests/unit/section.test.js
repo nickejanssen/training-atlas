@@ -22,6 +22,12 @@ describe('the section component', () => {
     expect(h).toContain('&quot;quoted&quot;');
     expect(h).toContain('<i>ok</i>');
   });
+  it('escapes the id, so a stored id cannot break out of the attribute', () => {
+    const h = sectionHTML({ id: 'x"><img src=x>', title: 'T', body: '' });
+    const attr = /id="([^"]*)"/.exec(h)[1];
+    expect(attr).toBe('sec-x&quot;&gt;&lt;img src=x&gt;');
+    expect(h).not.toContain('<img');
+  });
   it('takes an extra class', () => {
     expect(sectionHTML({ title: 'Suggestions', body: '', cls: 'no-print' })).toMatch(/^<section class="ta-section no-print"/);
   });

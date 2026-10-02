@@ -21,6 +21,9 @@ click(w,'#app .ta-back[data-nav="plan"]');
 ok('leaving without starting changes nothing',liveOf(w,'seasons').length===1&&PP(w).block===1);
 click(w,'#sec-season [data-nav="season-new"]');
 ok('a draft left behind is thrown away',$(w,'[data-ns="name"]').value==='Season 2'&&$$(w,'.ta-ns-goal').length===1);
+change(w,'[data-ns="name"]','Hash leave');click(w,'[data-act="ns-add"]');
+go(w,'today');go(w,'season-new');
+ok('a draft left behind by a hash change is thrown away too',$(w,'[data-ns="name"]').value==='Season 2'&&$$(w,'.ta-ns-goal').length===1);
 
 // fill it in
 change(w,'[data-ns="name"]','');click(w,'[data-act="season-start"]');

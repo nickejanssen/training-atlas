@@ -50,6 +50,7 @@ export function route(){
 /* ===== Mount ===== */
 export function render(){
  S.current=route();
+ if(S.current.view!=='season-new') S.newSeason=null;
  var app=document.getElementById('app');
  var html='';
  if(S.current.view==='entry'){

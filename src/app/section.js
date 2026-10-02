@@ -3,7 +3,7 @@
 import { esc } from './html.js';
 
 export function sectionHTML(o) {
-  return '<section class="ta-section' + (o.cls ? ' ' + o.cls : '') + '"' + (o.id ? ' id="sec-' + o.id + '"' : '') + ' aria-label="' + esc(o.title) + '">' +
+  return '<section class="ta-section' + (o.cls ? ' ' + o.cls : '') + '"' + (o.id ? ' id="sec-' + esc(o.id) + '"' : '') + ' aria-label="' + esc(o.title) + '">' +
     '<div class="ta-section__head"><h2 class="ta-title">' + esc(o.title) + '</h2>' +
     (o.actions ? '<div class="ta-section__actions no-print">' + o.actions + '</div>' : '') + '</div>' +
     (o.desc ? '<p class="ta-section__desc ta-muted ta-body-sm">' + esc(o.desc) + '</p>' : '') +
