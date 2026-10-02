@@ -342,8 +342,9 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
  #sheet-root .ta-sheetwrap:has(:is([aria-label="Session"],[aria-label="Group"])){left:auto;right:0;top:0;bottom:0;width:520px;max-width:none!important;margin:0}
  #sheet-root .ta-sheetwrap:has(:is([aria-label="Session"],[aria-label="Group"])) .ta-sheet{height:100vh;max-height:none!important;border-radius:0;border-left:1px solid var(--rule);box-shadow:none;padding-top:var(--space-8)}
  #sheet-root:has(:is([aria-label="Session"],[aria-label="Group"])) .ta-scrim{display:none}
- body:has(#sheet-root :is([aria-label="Session"],[aria-label="Group"])) .ta-app{padding-right:560px}
- body:has(#sheet-root :is([aria-label="Session"],[aria-label="Group"])) .ta-weekboard{grid-template-columns:repeat(4,1fr)}
+ /* render() sets ta-sheet-docked on the body while the session or group editor is open */
+ body.ta-sheet-docked .ta-app{padding-right:560px}
+ body.ta-sheet-docked .ta-weekboard{grid-template-columns:repeat(4,1fr)}
 }
 details>summary{padding:12px 0;cursor:pointer}
 .ta-bm-more summary{padding:0}

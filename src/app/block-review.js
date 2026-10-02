@@ -1,5 +1,5 @@
 import { S } from './context.js';
-import { isCommitted, loadPractice } from './data-access.js';
+import { isCommitted, loadPractice, ppLoad } from './data-access.js';
 import { draftPlanHTML } from './draft-plan.js';
 import { overviewHTML } from './overview.js';
 import { blockEvidenceHTML } from './progress-page.js';
@@ -8,9 +8,11 @@ import { tileHTML } from '../atlas/atlas-home.js';
 import { byNo } from '../data/atlas.js';
 import { isRot, perWeek, weekNumber } from '../engine/schedule.js';
 
-export function reviewIsDue(){ var pp=loadPractice(); return pp && weekNumber(pp)>=pp.weeks; }
-export function replanPromptHTML(){
- var pp=loadPractice(), blk=pp.block||1;
+/* pp: the saved plan when the caller has already read it this render. */
+export function reviewIsDue(pp){ if(!arguments.length) pp=loadPractice(); return pp && weekNumber(pp)>=pp.weeks; }
+export function replanPromptHTML(pp){
+ if(!arguments.length) pp=loadPractice();
+ var blk=pp.block||1;
  var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean);
  var done=pp.log.filter(function(l){return (l.block||1)===blk;}).length;
  var per=isRot(pp)?perWeek(pp):(function(){ var n=0; for(var i=0;i<7;i++) n+=(pp.days[i]||[]).length; return n; })();
@@ -28,11 +30,13 @@ export function replanPromptHTML(){
 /* Both addresses agree until there is a saved plan, and again when the block is over. */
 export function planRouteHTML(){
  if(!isCommitted()) return draftPlanHTML();
- if(reviewIsDue()) return replanPromptHTML();
- return overviewHTML();
+ var pp=ppLoad();   // read once: the check and the page share it
+ if(reviewIsDue(pp)) return replanPromptHTML(pp);
+ return overviewHTML(pp);
 }
 export function weekRouteHTML(){
  if(!isCommitted()) return draftPlanHTML();
- if(reviewIsDue()) return replanPromptHTML();
- return weekBoardHTML();
+ var pp=ppLoad();
+ if(reviewIsDue(pp)) return replanPromptHTML(pp);
+ return weekBoardHTML(pp);
 }

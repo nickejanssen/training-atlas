@@ -91,11 +91,16 @@ export function render(){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+atlasHomeHTML()+dataLinkHTML()+'</div>';
  }
  if(S.current.view!=='test'&&S.tRun.timer){ clearT(); if(!gym.sid) releaseWake(); }
- app.innerHTML=((S.current.view==='gym'||(S.current.view==='test'&&S.testFull))?'':headerHTML())+html+navHTML();
+ /* Where the open sheet is scrolled, read before the page changes: read after, it makes the browser lay out the new page on the spot. */
  var sr=document.getElementById('sheet-root');
  var oldSh=sr.querySelector('.ta-sheet'), keepTop=oldSh?oldSh.scrollTop:0;
+ app.innerHTML=((S.current.view==='gym'||(S.current.view==='test'&&S.testFull))?'':headerHTML())+html+navHTML();
  sr.innerHTML=S.dataOpen?dataSheetHTML():(logSheet.open?quickLogHTML():(S.tSafetyOpen?safetySheetHTML():(mSheet.open&&S.current.view!=='gym'?measureSheetHTML():(sheet.open&&S.current.view!=='gym'?sessionSheetHTML():(S.gateOpen?planGateHTML():'')))));
- var newSh=sr.querySelector('.ta-sheet'); if(newSh&&oldSh&&!S.sheetAnim) newSh.scrollTop=keepTop;
+ /* The session and group editors dock at the right on wide screens. A class on the page, set only when it changes,
+    costs far less than a stylesheet rule that asks the whole page whether such a sheet is open after every change. */
+ var docked=!!sr.querySelector('[aria-label="Session"],[aria-label="Group"]');
+ if(document.body.classList.contains('ta-sheet-docked')!==docked) document.body.classList.toggle('ta-sheet-docked',docked);
+ var newSh=sr.querySelector('.ta-sheet'); if(newSh&&oldSh&&!S.sheetAnim&&keepTop) newSh.scrollTop=keepTop;   // a new sheet already starts at the top
  S.sheetAnim=false;
  if(S.stampQueue){ var el=document.querySelector('[data-stamp="'+S.stampQueue+'"] .ta-seal'); if(el) el.classList.add('is-stamping'); S.stampQueue=null; }
  markTicks(document,ticks);

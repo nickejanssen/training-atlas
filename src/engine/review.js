@@ -166,8 +166,9 @@ export function strengthTarget(pp){
  ids.sort(function(a,b){return (isPlaced(pp,a)?0:1)-(isPlaced(pp,b)?0:1);});
  return ids[0]||null;
 }
-export function buildSuggestions(pp,rc){
- var rv=reviewCompute(pp,rc), m=rv.m, G=rv.gaugeMap, out=[], dis=rc.dismissed||[], idx=0;
+/* rv0: the review of this same pp and rc, when the caller has already worked it out. */
+export function buildSuggestions(pp,rc,rv0){
+ var rv=rv0||reviewCompute(pp,rc), m=rv.m, G=rv.gaugeMap, out=[], dis=rc.dismissed||[], idx=0;
  function add(sg){
   if(dis.indexOf(sg.key)>-1) return;
   sg.i=idx++; sg.delta=0;

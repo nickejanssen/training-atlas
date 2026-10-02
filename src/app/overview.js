@@ -1,6 +1,6 @@
 /* The planner's home: the whole plan on one screen, and one tap to every part of it. */
 import { db } from './db.js';
-import { latestEntry, ppLoad, reviewContext } from './data-access.js';
+import { latestEntries, ppLoad, reviewContext } from './data-access.js';
 import { esc, pgDate } from './html.js';
 import { loadPanelHTML, mapState, modeChipsHTML, weekDoneLoad, weekPlanLoad } from './load-panel.js';
 import { fmtResult } from './progress-page.js';
@@ -72,7 +72,7 @@ function loadSection(pp) {
 }
 
 function reviewSection(pp) {
-  const rc = reviewContext(), rv = reviewCompute(pp, rc), scored = rv.m.scheduled > 0, top = scored ? buildSuggestions(pp, rc)[0] : null;
+  const rc = reviewContext(), rv = reviewCompute(pp, rc), scored = rv.m.scheduled > 0, top = scored ? buildSuggestions(pp, rc, rv)[0] : null;
   return sectionHTML({ id: 'review', title: 'Review',
     desc: scored ? 'How well this week fits your goals, on paper. A guide, not a grade.' : 'Place a session on the week to get a score.',
     actions: '<button class="ta-btn ta-btn--quiet" data-nav="review">See the review</button>',
@@ -81,12 +81,13 @@ function reviewSection(pp) {
 }
 
 function baselineSection() {
-  const core = BASE_ORDER.filter(t => !t.opt), done = core.filter(t => latestEntry(t.id)), todo = core.filter(t => !latestEntry(t.id))[0];
-  const due = done.filter(t => weeksSince(latestEntry(t.id).date) >= 4)[0];
+  const core = BASE_ORDER.filter(t => !t.opt), latest = latestEntries(core.map(t => t.id));   // the saved results, read once
+  const done = core.filter(t => latest[t.id]), todo = core.filter(t => !latest[t.id])[0];
+  const due = done.filter(t => weeksSince(latest[t.id].date) >= 4)[0];
   const line = todo
     ? (done.length ? done.length + ' of ' + core.length + ' tests done. Next: ' + todo.name + ', about ' + todo.mins + ' min.' : 'Not started. ' + core.length + ' short tests set your starting levels.')
     : (due ? 'All ' + core.length + ' done. ' + due.name + ' is ready to retest.' : 'All ' + core.length + ' done. Nothing is due yet.');
-  const rows = done.map(t => { const e = latestEntry(t.id);
+  const rows = done.map(t => { const e = latest[t.id];
     return '<div class="ta-ov-row"><span>' + esc(t.name) + '</span><span class="ta-data ta-body-sm">' + esc(fmtResult(t.id, e)) + '</span><span class="ta-muted ta-body-sm">' + esc(pgDate(e.date)) + '</span></div>'; }).join('');
   return sectionHTML({ id: 'baseline', title: 'Baseline', desc: line,
     actions: '<button class="ta-btn ta-btn--quiet" data-nav="baseline">' + (todo ? (done.length ? 'Continue the baseline' : 'Start the baseline') : 'See the baseline') + '</button>', body: rows });
@@ -106,8 +107,9 @@ function groupsSection(d) {
     actions: '<button class="ta-btn ta-btn--quiet" data-nav="groups">Open groups</button>' });
 }
 
-export function overviewHTML() {
-  const pp = ppLoad(), d = db(), season = currentSeason(d);
+/* pp0: the saved plan when the caller has already read it this render. */
+export function overviewHTML(pp0) {
+  const pp = arguments.length ? pp0 : ppLoad(), d = db(), season = currentSeason(d);
   if (!pp || !season) return '<div class="ta-entry"><h1 class="ta-display" style="font-size:28px">Your plan</h1><p class="ta-body-sm ta-muted">No plan yet.</p><p><button class="ta-btn ta-btn--commit" data-nav="start">Build a plan</button></p></div>';
   return '<div class="ta-entry ta-overview-page">' +
     pageHeadHTML({ kicker: 'Block ' + (pp.block || 1) + ' · week ' + weekNumber(pp) + ' of ' + pp.weeks, title: 'Your plan' }) +

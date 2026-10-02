@@ -68,8 +68,9 @@ export function rotBodyHTML(pp){
   '<div style="margin-top:28px"><h2 class="ta-title" style="font-size:18px;margin:0 0 4px">Not in the rotation</h2><p class="ta-muted ta-body-sm" style="margin:0 0 12px">Spare sessions. They are not counted in the review.</p>'+
   '<div style="display:flex;flex-direction:column;gap:14px">'+(spares.length?spares.map(function(id){return '<div>'+sessionCardHTML(pp,id,-1,{nodrag:true,week:boardWeek(pp)})+'<div style="margin-top:6px"><button class="ta-btn ta-btn--quiet" data-act="rot-add" data-id="'+id+'">Add to the rotation</button></div></div>';}).join(''):'<div class="ta-day-slot ta-muted" style="font-size:13px">Nothing spare.</div>')+'</div></div>';
 }
-export function weekBoardHTML(){
- var pp=ppLoad();
+/* pp0: the saved plan when the caller has already read it this render. */
+export function weekBoardHTML(pp0){
+ var pp=arguments.length?pp0:ppLoad();
  if(!pp) return '<div class="ta-entry"><h1 class="ta-display" style="font-size:28px">Week</h1><p class="ta-body-sm ta-muted">No plan yet.</p></div>';
  var wk=weekNumber(pp), rot=isRot(pp);
  var rvS=reviewCompute(pp,reviewContext()), rvScore=rvS.m.scheduled>0?rvS.score:null;
