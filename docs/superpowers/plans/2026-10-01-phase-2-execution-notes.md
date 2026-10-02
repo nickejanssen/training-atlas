@@ -29,7 +29,7 @@ The code in the plan had never been run. Where running it showed a mistake, the 
 - **D6.** `sectionHTML` did not escape its id, and a restored backup can carry any id string. It escapes it now, on every page.
 - **E2, found on Nico's real data.** The season said "Started Oct 2" while his first block began on Sept 28, because the season start was stamped when the data was migrated. A season start now moves earlier to its first block's start, never later, and existing browsers correct themselves on the next plan write.
 - **E2.** A tap-target audit at 390px found controls under 44px on every Phase 2 page, because the causes were shared: the bottom tab links (20px), the filter chips (34px), text links (15px), "Why this range" summaries (21px), rank arrows (40px), several inline buttons, the Atlas question tabs, the Atlas search input and the theme toggle. All were fixed at the root, not page by page.
-- **E4.** The first render-cost readings looked slow (50 to 90 ms). A profiling task found the real cost of a render is 1 to 11 ms, and the slow readings came from a hidden, throttled browser tab. It still removed repeated work: the saved plan is read once per render, the review is computed once and shared with the suggestions, and test results are read once. See the next section.
+- **E4.** The first render-cost readings looked slow (50 to 90 ms per render). A profiling task found that the slow readings came from a hidden, throttled browser tab. In a fresh tab, unthrottled, the measured JavaScript per render was 1 to 11 ms. The work still removed repeated reads: the saved plan is read once per render, the review is computed once and shared with the suggestions, and test results are read once. See the next section.
 
 ## Where the build differs from the plan
 
@@ -50,7 +50,8 @@ The code in the plan had never been run. Where running it showed a mistake, the 
 - **E2, tap targets and chips.** The Atlas filter chips grew from 34 to 44px. That is a visible Phase 1 change, and it follows from fixing the shared class.
 - **E3.** t24's "every non-Atlas surface uses the section component" checks the pages the spec names (Today, overview, Baseline, Progress, Review, Settings) plus goals, groups, seasons and the week board. It leaves out the start page, the test pages, the empty summary and gym mode.
 - **E4, speed.** The plan asked for a measurement at 4x CPU throttling and a cache keyed by update time if the Plan tab took over 100 ms. No CPU throttling was available. Instead of a cache, the repeated reads were removed and a new suite, `tests/legacy/t25-render-cost.js` (50 checks), holds call-count budgets (how often the plan is read, how often the review is computed), not times. The docked-sheet CSS also moved from a `body:has()` rule to a class.
-- **E4, contrast.** The plan allowed raising the body map's lightest shade if it was hard to tell apart. The measured numbers are in the checklist. Nothing was changed in this task, because the choice is Nico's.
+- **E4, contrast.** The body map's shade floor was raised from 0.12 to 0.50 (opacity is now 0.50 plus 0.40 times the level, so the darkest is still 0.90). The contrast measurement showed that one set, when the most-trained muscle had 14, was almost invisible (1.49 in the light theme, 1.67 in the dark theme, against a target of 3). The lightest worked shade is now 3.18 (light) and 4.55 (dark). This is the change the plan allowed for in Step 2, and the body map unit test and card were updated to match.
+- **E4, size.** Phase 1's script was 717.13 kB and Phase 2's is 780.51 kB, both from Vite's own log in units of 1000 bytes. It grew by 63 kB (about 9%), gzipped by 19 kB (135.81 to 155 kB).
 
 ## Known limits and things left alone
 
@@ -74,5 +75,5 @@ These were seen during the build and left as they are. None of them loses data.
 - Goals and seasons are not in the undo set, which is why starting a season clears the undo stack.
 - The quick log sheet is not cleared by browser Back and takes no focus on open. The same is true of the existing data sheet.
 - The page is rebuilt on every change, so keyboard focus returns to the top of the page after a tap. This has been true since Phase 1 and was not changed.
-- The library JSON is most of the 762 kB script. Splitting it is a Phase 3 candidate.
+- The library JSON is the largest part of the 780.51 kB script (Phase 1 was 717.13 kB, so it grew by 63 kB, under the 150 kB threshold and the 1 MB line). Splitting it is a Phase 3 candidate.
 - Em dash escapes in test files kept being turned into the literal character by the file-writing tool. Every new test file was byte-checked, and several follow-up commits fixed the ones that slipped through.

@@ -8,7 +8,7 @@ A schematic drawn for this app from simple shapes: one region for each of the 17
 
 ## Rules
 
-- **Ink only.** A worked region is filled with ink, darker for more sets. An unworked region is the sunk paper tone with a hairline. No seal color, no question pigments, no red-to-green scales.
+- **Ink only.** A worked region is filled with ink, darker for more sets. Even one set is clearly shaded, and the darkest is the most-trained muscle. There are no target ranges. An unworked region is the sunk paper tone with a hairline. No seal color, no question pigments, no red-to-green scales.
 - **Shade is relative.** The darkest region is the most-trained muscle in this view. The map says how much, never "enough" or "too little". There are no target ranges on it.
 - **Never alone.** The map always sits beside the list of muscles with their set counts. The list is how a keyboard or screen reader user reads the same thing. The figure itself is one labelled image.
 - **Tap for detail.** Tapping a region or a list row shows which exercises feed that muscle and how much each adds.

@@ -26,10 +26,16 @@ describe('the body map', () => {
     const svg = bodyMapSVG({ chest: 1, quads: 0.5, abs: 0 });
     expect(regionsOf(svg, 'chest')[0]).toContain('is-worked');
     expect(regionsOf(svg, 'chest')[0]).toContain('fill-opacity:0.90');
-    expect(regionsOf(svg, 'quads')[0]).toContain('fill-opacity:0.51');
+    expect(regionsOf(svg, 'quads')[0]).toContain('fill-opacity:0.70');
     expect(regionsOf(svg, 'abs')[0]).not.toContain('is-worked');
     expect(regionsOf(svg, 'abs')[0]).not.toContain('fill-opacity');
     expect(regionsOf(svg, 'lats')[0]).not.toContain('is-worked');
+  });
+  it('shades even a tiny level clearly: never lighter than 0.50', () => {
+    const op = lv => +/fill-opacity:([0-9.]+)/.exec(regionsOf(bodyMapSVG({ chest: lv }), 'chest')[0])[1];
+    expect(op(0.01)).toBeGreaterThanOrEqual(0.5);
+    expect(op(0.07)).toBeGreaterThanOrEqual(0.5);
+    expect(op(0.07)).toBeLessThan(op(0.5));
   });
   it('keeps a level inside 0 to 1', () => {
     expect(regionsOf(bodyMapSVG({ chest: 7 }), 'chest')[0]).toContain('fill-opacity:0.90');

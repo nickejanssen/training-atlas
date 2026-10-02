@@ -1,14 +1,14 @@
 # Phase 2 checklist
 
-Phase 2 is built and every automated check passes. Two things the plan asked for could not be measured here: a real phone, and speed on a throttled processor. One number needs your decision: the lightest shade on the body map is faint (see Quality checks). Everything else measured fine.
+Phase 2 is built and every automated check passes. Two things the plan asked for could not be measured here: a real phone, and speed on a throttled processor. Everything else measured fine. The contrast measurement found one problem, a muscle with a single set was almost invisible on the body map, and it was fixed by raising the shade floor (see Quality checks).
 
 ## Results
 
-`npm test`, run on branch `phase-2-planner` after commit c0a3ae7:
+`npm test`, run on branch `phase-2-planner` after the body map shade change (on top of commit c0a3ae7):
 
-- Unit tests, last lines: `Test Files  22 passed (22)` and `Tests  388 passed (388)`.
+- Unit tests, last lines: `Test Files  22 passed (22)` and `Tests  389 passed (389)`.
 - Page suites, last line: `1175 checks passed across 24 suites. ALL PASS`. The baseline at the start of Phase 2 was 684 checks.
-- `npm run build` succeeds. The built script, `dist/assets/index-*.js`, is 780,515 bytes (Vite prints 780.51 kB, 155 kB gzipped; that is 762 KiB). Phase 1 was 717. The script grew by 45, well under the 150 kB line that would need a note, and it is under the 1 MB line at which splitting would be required.
+- `npm run build` succeeds. The built script, `dist/assets/index-*.js`, is 780.51 kB by Vite's own log (units of 1000 bytes), 155 kB gzipped. Phase 1's was 717.13 kB, 135.81 kB gzipped, from the same log. The script grew by 63 kB (about 9%) and the gzipped file by 19 kB. That is under the 150 kB line that would need a note, and under the 1 MB line at which splitting would be required.
 - The exercise library JSON (data/exercises/library.json, 476 kB as a file) is still most of the script, with the Atlas plates (123 kB) next. The largest new Phase 2 modules are small by comparison: `storage/groups.js` 8.6 kB, `overview.js` 9.0 kB, `engine/load.js` 7.8 kB, `groups-page.js` 7.1 kB and `load-panel.js` 7.3 kB (source sizes, before minifying). The 25 new source files add about 95 kB of source in all. Splitting the library out is a Phase 3 candidate.
 
 ## Done when, with evidence
@@ -53,10 +53,10 @@ No token was changed. Text needs 4.5, controls and outlines need 3.
 | focus on paper-raised | 3 | 8.64 | 6.27 | focus ring in sheets |
 | danger on paper | 4.5 | 8.04 | 6.97 | refusal text in the quick log and the baseline tests, "Delete group" |
 | danger on paper-raised | 4.5 | 8.63 | 6.36 | the same, in sheets |
-| Body map, ink at level 0.1 (opacity 0.20) on paper-sunk | 3 (data mark) | 1.49 | 1.67 | `.ta-bm-m.is-worked`, lightest worked shade |
+| Body map, ink at level 0.01 (opacity 0.50) on paper-sunk | 3 (data mark) | 3.18 | 4.55 | `.ta-bm-m.is-worked`, lightest possible worked shade |
 | Body map, ink at level 1 (opacity 0.90) on paper-sunk | 3 (data mark) | 10.70 | 12.49 | `.ta-bm-m.is-worked`, darkest shade |
 
-Every pair that carries text passes 4.5, and every control or outline passes 3, in both themes. The one thing below 3 is the lightest worked shade on the body map. It is a data mark, not text or a control, but it is the one place a very low level is hard to tell from an unworked region. The shade reaches 3 at level 0.47 in the light theme and level 0.33 in the dark theme. A region at level 0.25 gets 1.95 (light) and 2.48 (dark). The shade is always the second way of reading the figure: the list beside the map gives the set count and a bar for every muscle, and a worked region also loses its hairline. If the faint shades matter, the floor in `bodyMapSVG` can be raised from 0.12, with the two numbers in `tests/unit/body-map.test.js` updated to match. That is left for you to decide.
+Every pair that carries text passes 4.5, and every control or outline passes 3, in both themes. The first measurement found one problem: the body map shaded a worked region at 0.12 plus 0.78 times its level, so a muscle with one set when the most-trained muscle had 14 got an opacity of about 0.20, a ratio of only 1.49 in the light theme and 1.67 in the dark theme, almost the same as an untrained muscle. The floor was raised after that measurement. A worked region is now shaded at 0.50 plus 0.40 times its level, so even one set is at least 0.50, the darkest is still 0.90, and the lightest worked shade is 3.18 in the light theme and 4.55 in the dark theme. `tests/unit/body-map.test.js` has a check that a tiny level never goes below 0.50.
 
 ### Overflow
 
@@ -105,7 +105,7 @@ The plan asked for the overview to render in under 100 ms on a throttled mid-ran
 - Starting a season removes old goal plates that are not chosen again. The screen says so.
 - A gym session begun in one block and finished after a new season starts files under the new block.
 - Duplicate session loses notes, load and week changes. This was already the case in Phase 1.
-- The library JSON is most of the 762 KiB script. Splitting it is a Phase 3 candidate.
+- The library JSON is the largest part of the 780.51 kB script. Splitting it is a Phase 3 candidate.
 - The full list of smaller things left alone is in `docs/superpowers/plans/2026-10-01-phase-2-execution-notes.md`.
 
 ## Your phone checklist

@@ -42,7 +42,7 @@ function figure(view, dx, levels, selected) {
   const regions = REGIONS.filter(r => r.view === view).map(r => {
     const lv = Math.max(0, Math.min(1, +levels[r.m] || 0));
     return '<g class="ta-bm-m' + (lv > 0 ? ' is-worked' : '') + (selected === r.m ? ' is-selected' : '') + '" data-act="map-muscle" data-v="' + r.m + '"' +
-      (lv > 0 ? ' style="fill-opacity:' + (0.12 + 0.78 * lv).toFixed(2) + '"' : '') + '>' +
+      (lv > 0 ? ' style="fill-opacity:' + (0.5 + 0.4 * lv).toFixed(2) + '"' : '') + '>' +
       r.shape + (r.mid ? '' : '<g transform="' + MIRROR + '">' + r.shape + '</g>') + '</g>';
   }).join('');
   return '<g transform="translate(' + dx + ' 0)"><g class="ta-bm-outline"><path d="' + OUTLINE + '"/><path d="' + OUTLINE + '" transform="' + MIRROR + '"/></g>' + regions + '</g>';
