@@ -56,10 +56,10 @@ export function todayHTML(){
         '<h1 class="ta-display" style="font-size:28px;margin:6px 0 20px">'+esc(s.name)+'</h1>'))+
   (rest?
    '<div class="ta-panel" style="margin-bottom:24px"><button class="ta-btn ta-btn--block" data-act="ql-open">Log something you did</button>'+
-    (itemCount(s)?'<button class="ta-btn ta-btn--text ta-btn--block" style="margin-top:6px;min-height:44px" data-act="startsession" data-id="'+next.id+'" data-day="'+next.dayIdx+'" data-light="0">Do '+DAYS_L[next.dayIdx]+'\u2019s session today</button>':'')+'</div>':
+    (itemCount(s)?'<button class="ta-btn ta-btn--text ta-btn--block" style="margin-top:6px;min-height:44px" data-act="startsession" data-id="'+esc(next.id)+'" data-day="'+next.dayIdx+'" data-light="0">Do '+DAYS_L[next.dayIdx]+'\u2019s session today</button>':'')+'</div>':
    '<div class="ta-panel" style="margin-bottom:12px">'+(back?'<div class="ta-display" style="font-size:20px">'+esc(show.name)+'</div>':'')+
     '<div class="ta-data" style="font-size:14px;margin:4px 0 14px">'+itemCount(show)+' exercises \u00b7 about '+show.min+' min</div>'+
-    (itemCount(show)?'<button class="ta-btn ta-btn--commit ta-btn--block" data-act="startsession" data-id="'+next.id+'" data-day="'+next.dayIdx+'" data-light="'+(back?'1':'0')+'">Start session</button>':'<button class="ta-btn ta-btn--block" data-act="opensession" data-id="'+next.id+'">Add exercises first</button>')+(isRot(pp)?'<button class="ta-btn ta-btn--text ta-btn--block" style="margin-top:6px" data-act="rot-skip">Skip to the next session</button>':'')+'</div>'+
+    (itemCount(show)?'<button class="ta-btn ta-btn--commit ta-btn--block" data-act="startsession" data-id="'+esc(next.id)+'" data-day="'+next.dayIdx+'" data-light="'+(back?'1':'0')+'">Start session</button>':'<button class="ta-btn ta-btn--block" data-act="opensession" data-id="'+esc(next.id)+'">Add exercises first</button>')+(isRot(pp)?'<button class="ta-btn ta-btn--text ta-btn--block" style="margin-top:6px" data-act="rot-skip">Skip to the next session</button>':'')+'</div>'+
    '<p style="margin:0 0 24px"><button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="ql-open">Log something else you did</button></p>')+
   (acts.length?sectionHTML({id:'today-acts',title:'Also today',body:acts.map(activityRowHTML).join('')}):'')+
   sectionHTML({id:'today-week',title:'This week',body:(isRot(pp)?rotWeekHTML(pp):weekStripHTML(pp))+(outside?'<p class="ta-muted ta-body-sm" style="margin:-12px 0 0">'+esc(outside)+'</p>':'')})+

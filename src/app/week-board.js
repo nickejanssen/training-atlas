@@ -35,7 +35,7 @@ export function sessionCardHTML(pp,id,dayIdx,opts){
  var pips=(s.plates||[]).map(function(no){var p=byNo[no]; return p?'<span class="ta-data" data-group="'+p.group+'" style="font-size:11px;color:var(--g);border:1px solid var(--rule);border-radius:3px;padding:2px 5px">'+p.no+'</span>':'';}).join('');
  var n=itemCount(s), tag=opts.next?'Next up':(done?'Done':isToday?'Today':'');
  var wkTag=opts.week&&changedInWeek(id,opts.week)?'<span class="ta-muted ta-body-sm"> · changed this week</span>':'';
- return '<div class="ta-panel'+(S.settleId===id?' is-settling':'')+'" role="button" tabindex="0"'+(opts.nodrag?'':' draggable="true"')+' data-act="opensession" data-id="'+id+'"'+(opts.nodrag?'':' data-drag-session="'+id+'" data-drag-day="'+dayIdx+'"')+' style="padding:12px 14px;border-radius:8px;cursor:pointer;'+(((isToday&&!done)||opts.next)?'border-color:var(--rule-strong)':'')+'">'+
+ return '<div class="ta-panel'+(S.settleId===id?' is-settling':'')+'" role="button" tabindex="0"'+(opts.nodrag?'':' draggable="true"')+' data-act="opensession" data-id="'+esc(id)+'"'+(opts.nodrag?'':' data-drag-session="'+esc(id)+'" data-drag-day="'+dayIdx+'"')+' style="padding:12px 14px;border-radius:8px;cursor:pointer;'+(((isToday&&!done)||opts.next)?'border-color:var(--rule-strong)':'')+'">'+
   '<div style="display:flex;justify-content:space-between"><span class="ta-display" style="font-size:17px">'+(opts.pos?'<span class="ta-data ta-muted" style="font-size:14px;margin-right:8px">'+opts.pos+'</span>':'')+esc(s.name)+'</span><span class="ta-muted" style="font-size:12px">'+tag+'</span></div>'+
   '<div class="ta-muted ta-body-sm" style="margin-top:4px">'+esc(TYPES[s.type]?TYPES[s.type].label:s.type)+' \u00b7 '+esc(INT[s.int]?INT[s.int].label:'')+' \u00b7 '+(n?n+' exercise'+(n===1?'':'s'):'no exercises yet')+' \u00b7 about '+(s.min||0)+' min'+wkTag+'</div>'+
   (pips?'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">'+pips+'</div>':'')+'</div>';
@@ -56,9 +56,9 @@ export function rotBodyHTML(pp){
  var ids=rotIds(pp), L=ids.length, N=perWeek(pp), cur=L?((pp.cursor||0)%L):-1;
  var cards=ids.map(function(id,i){
   return '<div>'+sessionCardHTML(pp,id,-1,{pos:i+1,next:i===cur,nodrag:true,week:boardWeek(pp)})+
-   '<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="rot-up" data-id="'+id+'" aria-label="Move earlier"'+(i===0?' disabled':'')+'>\u2191</button>'+
-   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="rot-down" data-id="'+id+'" aria-label="Move later"'+(i===L-1?' disabled':'')+'>\u2193</button>'+
-   '<button class="ta-btn ta-btn--text" data-act="rot-remove" data-id="'+id+'">Take out of the rotation</button></div></div>';
+   '<div style="display:flex;gap:6px;margin-top:6px;align-items:center"><button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="rot-up" data-id="'+esc(id)+'" aria-label="Move earlier"'+(i===0?' disabled':'')+'>\u2191</button>'+
+   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="rot-down" data-id="'+esc(id)+'" aria-label="Move later"'+(i===L-1?' disabled':'')+'>\u2193</button>'+
+   '<button class="ta-btn ta-btn--text" data-act="rot-remove" data-id="'+esc(id)+'">Take out of the rotation</button></div></div>';
  }).join('');
  var spares=Object.keys(pp.sessions).filter(function(id){return ids.indexOf(id)<0;});
  return '<div class="ta-panel" style="margin-bottom:18px;padding:12px 14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div style="font-weight:500">Workouts per week</div><div class="ta-muted ta-body-sm">Train on whatever days suit you. This sets how the rotation adds up in the review.</div></div>'+
@@ -66,7 +66,7 @@ export function rotBodyHTML(pp){
   '<h2 class="ta-title" style="font-size:18px;margin:0 0 4px">The rotation</h2><p class="ta-muted ta-body-sm" style="margin:0 0 12px">Sessions run in order. When you finish one, the next is waiting on Today.</p>'+
   '<div style="display:flex;flex-direction:column;gap:14px">'+(L?cards:'<div class="ta-day-slot ta-muted" style="font-size:13px">The rotation is empty. Add a session, or bring one in from below.</div>')+'</div>'+
   '<div style="margin-top:28px"><h2 class="ta-title" style="font-size:18px;margin:0 0 4px">Not in the rotation</h2><p class="ta-muted ta-body-sm" style="margin:0 0 12px">Spare sessions. They are not counted in the review.</p>'+
-  '<div style="display:flex;flex-direction:column;gap:14px">'+(spares.length?spares.map(function(id){return '<div>'+sessionCardHTML(pp,id,-1,{nodrag:true,week:boardWeek(pp)})+'<div style="margin-top:6px"><button class="ta-btn ta-btn--quiet" data-act="rot-add" data-id="'+id+'">Add to the rotation</button></div></div>';}).join(''):'<div class="ta-day-slot ta-muted" style="font-size:13px">Nothing spare.</div>')+'</div></div>';
+  '<div style="display:flex;flex-direction:column;gap:14px">'+(spares.length?spares.map(function(id){return '<div>'+sessionCardHTML(pp,id,-1,{nodrag:true,week:boardWeek(pp)})+'<div style="margin-top:6px"><button class="ta-btn ta-btn--quiet" data-act="rot-add" data-id="'+esc(id)+'">Add to the rotation</button></div></div>';}).join(''):'<div class="ta-day-slot ta-muted" style="font-size:13px">Nothing spare.</div>')+'</div></div>';
 }
 /* pp0: the saved plan when the caller has already read it this render. */
 export function weekBoardHTML(pp0){

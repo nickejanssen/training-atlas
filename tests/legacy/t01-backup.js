@@ -80,6 +80,20 @@ ok('(a plan edit on the week board is undoable before the restore)',!$(u,'[data-
 click(u,'[data-act="opendata"]');input(u,'#backup-text',pay);click(u,'[data-act="restore-text"]');click(u,'[data-act="restore-text"]');
 go(u,'week');
 ok('after a restore the board has nothing to undo',$(u,'[data-act="undo"]').disabled);
+// a backup with a damaged group is refused, and the groups view copes with a group it does not expect
+{
+ const restore=(q,text)=>{click(q,'[data-act="opendata"]');input(q,'#backup-text',text);click(q,'[data-act="restore-text"]');click(q,'[data-act="restore-text"]');};
+ const B2=JSON.parse(pay),gnow=new Date().toISOString();
+ B2.db.groups={g1:{id:'g1',createdAt:gnow,updatedAt:gnow,deleted:false,name:'Bad',section:'nope'}};
+ const a3=boot();makePlan(a3);restore(a3,JSON.stringify(B2));
+ ok('a backup with a damaged group is refused',/looks damaged \(groups\)/.test($(a3,'#sheet-root').textContent)&&!Object.values(a3.__ta.store.db.groups).length);
+ let opened=false;try{click(a3,'[data-act="closedata"]');go(a3,'groups');opened=/Your groups/.test(txt(a3));}catch(err){}
+ ok('and the groups view still opens',opened);
+ const db3=a3.__ta.store.db;db3.groups.g2={id:'g2',createdAt:gnow,updatedAt:gnow,deleted:false,athleteId:null,name:'Odd',section:'nope'};
+ let coped=false;try{go(a3,'groups');const card=/Odd/.test(txt(a3));click(a3,'[data-act="group-open"][data-id="g2"]');const ed=/Odd/.test(a3.document.querySelector('#sheet-root [data-g="name"]').value);
+  click(a3,'[data-act="closesession"]');go(a3,'week');click(a3,'[data-act="opensession"]');click(a3,'#sheet-root [data-act="pickgroup"][data-sec="main"]');coped=card&&ed&&/Odd/.test(sheetT(a3));}catch(err){}
+ ok('a group with an unknown section and no exercises does not break the groups view, the editor or the group list',coped&&a3.__errs.length===0);
+}
 // file restore path
 const f=boot();click(f,'[data-act="opendata"]');
 const fi=$(f,'#backup-file');Object.defineProperty(fi,'files',{value:[new f.File([pay],'b.json',{type:'application/json'})]});

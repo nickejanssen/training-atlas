@@ -67,5 +67,24 @@ ok('a backup carries both seasons and both blocks',Object.keys(B.db.seasons).len
 
 let n=boot(null,'season-new');
 ok('with no saved plan it says to save one first',/Save a plan first/.test(txt(n)));
+
+// ===== an id from a backup is never markup =====
+{
+ const {input,handPlan:hp}=require('./harness.js');
+ const restore=(z,text)=>{click(z,'[data-act="opendata"]');input(z,'#backup-text',text);click(z,'[data-act="restore-text"]');click(z,'[data-act="restore-text"]');};
+ const EVIL='x" autofocus onfocus="window.__pwned=1" data-evil="1';
+ const a=boot(hp(),'plan');click(a,'[data-act="opendata"]');click(a,'[data-act="export-copy"]');
+ const BB=JSON.parse($(a,'#backup-text').value),g0=Object.values(BB.db.goals).find(g=>!g.deleted);
+ delete BB.db.goals[g0.id];g0.id=EVIL;BB.db.goals[EVIL]=g0;
+ const a2=boot(hp(),'plan');restore(a2,JSON.stringify(BB));
+ ok('a backup with a goal id that is not a plain id is refused, and nothing is replaced',/looks damaged \(goals\)/.test($(a2,'#sheet-root').textContent)&&!Object.keys(D(a2).goals).some(id=>/"/.test(id)));
+ go(a2,'goals');
+ ok('a goal id from a backup is not markup on the goals view',!has(a2,'[data-evil]')&&!a2.__pwned);
+ const a3=boot(hp(),'plan'),g3=liveOf(a3,'goals')[0];
+ D(a3).goals[EVIL]=Object.assign({},g3,{id:EVIL,plate:EVIL});
+ go(a3,'goals');
+ ok('even a goal put straight into the store with such an id shows as text, with no new attributes',!has(a3,'[data-evil]')&&!has(a3,'[onfocus]')&&!has(a3,'[autofocus]')&&$$(a3,'[data-goal-note]').some(el=>el.getAttribute('data-goal-note')===EVIL)&&!a3.__pwned);
+ ok('no runtime errors in the id checks',[a,a2,a3].every(z=>z.__errs.length===0));
+}
 ok('no em dashes',!/\u2014/.test(txt(w)+P));
 finish([w,n]);

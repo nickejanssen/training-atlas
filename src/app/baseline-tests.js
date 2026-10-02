@@ -78,7 +78,7 @@ export function testBriefHTML(t){
   (t.guided!=='whtr'?'<div class="ta-lenses" style="margin-top:14px"><button class="ta-lens" data-act="t-sound" aria-pressed="'+soundOn()+'">Sound cues</button></div>':'')+
   (S.tRun.err?'<p class="ta-body-sm" role="alert" style="margin:14px 0 0;color:var(--danger)">'+esc(S.tRun.err)+'</p>':'')+
   '<div style="margin-top:20px"><button class="ta-btn ta-btn--commit ta-btn--block" data-act="'+(t.guided==='whtr'?'t-savewhtr':'t-start')+'">'+(t.guided==='whtr'?'Save':'Start')+'</button></div>'+
-  (t.guided!=='whtr'?'<p style="margin:10px 0 0;text-align:center"><button class="ta-btn ta-btn--text" data-act="mt-add" data-test="'+t.id+'">Already did it? Enter a result</button></p>':'')+
+  (t.guided!=='whtr'?'<p style="margin:10px 0 0;text-align:center"><button class="ta-btn ta-btn--text" data-act="mt-add" data-test="'+esc(t.id)+'">Already did it? Enter a result</button></p>':'')+
   '</div>';
 }
 export function testLiveHTML(t){
@@ -125,7 +125,7 @@ export function testDoneHTML(t){
   '<div class="ta-display" style="font-size:34px">'+esc(fmtResult(t.id,e))+'</div>'+ch+
   (hl?'<p class="ta-body-sm" style="margin:10px 0 0">'+esc(hl)+'</p>':'')+
   (affects&&ins.length?'<div class="ta-panel" style="margin-top:18px;padding:14px 16px;border-radius:8px"><div style="font-weight:500">What this means for your plan</div>'+ins.map(function(x){return '<div class="ta-body-sm" style="margin-top:6px">'+esc(x)+'</div>';}).join('')+'<div class="ta-muted ta-body-sm" style="margin-top:8px">Starting points only. Change anything in a session. New plans and rebuilt blocks use these automatically.</div>'+(isCommitted()?'<button class="ta-btn ta-btn--quiet" style="margin-top:10px" data-act="bl-apply">Apply to my current sessions</button>':'')+'</div>':'')+
-  '<div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">'+(next?'<button class="ta-btn ta-btn--commit ta-btn--block" data-act="t-next" data-id="'+next.id+'">Next: '+esc(next.name)+(next.opt?' (optional)':'')+'</button><button class="ta-btn ta-btn--text ta-btn--block" data-nav="baseline">Finish for now</button>':'<button class="ta-btn ta-btn--commit ta-btn--block" data-nav="'+tBackNav()+'">Done</button>')+'</div></div>';
+  '<div style="margin-top:22px;display:flex;flex-direction:column;gap:10px">'+(next?'<button class="ta-btn ta-btn--commit ta-btn--block" data-act="t-next" data-id="'+esc(next.id)+'">Next: '+esc(next.name)+(next.opt?' (optional)':'')+'</button><button class="ta-btn ta-btn--text ta-btn--block" data-nav="baseline">Finish for now</button>':'<button class="ta-btn ta-btn--commit ta-btn--block" data-nav="'+tBackNav()+'">Done</button>')+'</div></div>';
 }
 export function testViewHTML(){
  var t=testById(S.tRun.id);
@@ -142,14 +142,14 @@ export function baselinePageHTML(){
   var e=latestEntry(t.id), due=e&&weeksSince(e.date)>=4;
   return '<div style="padding:12px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:12px"><div style="min-width:0"><div style="font-weight:500">'+esc(t.name)+(t.opt?' <span class="ta-muted ta-body-sm">optional</span>':'')+'</div>'+
    '<div class="ta-muted ta-body-sm" style="margin-top:2px">'+(e?esc(fmtResult(t.id,e))+' \u00b7 '+esc(pgDate(e.date))+(due?' \u00b7 ready to retest':''):'Not done yet \u00b7 about '+t.mins+' min')+(keys[t.id]?' \u00b7 key for '+esc(keys[t.id]):'')+'</div></div>'+
-   '<button class="ta-btn ta-btn--quiet" data-act="t-open" data-id="'+t.id+'">'+(e?'Retest':'Start')+'</button></div>';
+   '<button class="ta-btn ta-btn--quiet" data-act="t-open" data-id="'+esc(t.id)+'">'+(e?'Retest':'Start')+'</button></div>';
  }).join('');
  var ins=baselineInsights(currentProfile());
  return '<div class="ta-entry" style="max-width:680px">'+
   pageHeadHTML({back:{nav:'plan',label:'Your plan'},title:'Your baseline'})+
   '<p class="ta-body-sm" style="margin:0">Four short tests, plus two optional ones. They set your starting levels and let you see your own change later. About 35 minutes all together, or do one at a time. Retest every 4 to 6 weeks.</p>'+
   '<p class="ta-muted ta-body-sm" style="margin:8px 0 0">Done in this order, balance comes before you are tired and the walk or run comes last. <button class="ta-btn ta-btn--text" style="padding:0;min-height:0" data-act="t-safety">Safety notes</button> <button class="ta-btn ta-btn--text" style="padding:0;min-height:0" data-nav="progress">Your progress</button></p>'+
-  (nextT?'<div style="margin:18px 0 6px"><button class="ta-btn ta-btn--commit ta-btn--block" data-act="t-open" data-id="'+nextT.id+'">Start: '+esc(nextT.name)+'</button></div>':'<p class="ta-body-sm" style="margin:18px 0 6px">Every test has a result. Retest any of them below when you are ready.</p>')+
+  (nextT?'<div style="margin:18px 0 6px"><button class="ta-btn ta-btn--commit ta-btn--block" data-act="t-open" data-id="'+esc(nextT.id)+'">Start: '+esc(nextT.name)+'</button></div>':'<p class="ta-body-sm" style="margin:18px 0 6px">Every test has a result. Retest any of them below when you are ready.</p>')+
   sectionHTML({title:'The tests',body:rows})+
   sectionHTML({title:'How your results shape your plan',
    body:(ins.length?ins.map(function(x){return '<div class="ta-body-sm" style="margin-top:6px">'+esc(x)+'</div>';}).join(''):'<div class="ta-muted ta-body-sm">After your first tests, your push-up level, leg work, balance work, and cardio type are set from your own results.</div>')+

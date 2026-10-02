@@ -1,6 +1,6 @@
 /* Backup files: write the current format (version 2, all records) and read both formats.
    Reading validates before anything is replaced: a bad file changes nothing. Pure: no DOM, no storage. */
-import { COLLECTIONS, SCHEMA_VERSION, emptyDb } from './records.js';
+import { COLLECTIONS, SCHEMA_VERSION, SECTION_KEYS, emptyDb } from './records.js';
 import { migrateLegacy } from './legacy-keys.js';
 
 /* The values a version 1 backup may carry. Anything else in the file is ignored. */
@@ -24,6 +24,15 @@ const NOT_OURS = 'That is not a Training Atlas backup.';
 const EMPTY = 'That backup is empty.';
 const damaged = what => ({ error: 'The backup has an entry that looks damaged (' + what + ').' });
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+/* Ids the app makes (newId, uid, plate numbers) are letters, digits and a few marks. Anything else in a backup is refused,
+   so a crafted file can never put markup into a screen through an id. */
+const ID_RE = /^[A-Za-z0-9_.:-]{1,100}$/;
+const isId = v => typeof v === 'string' && ID_RE.test(v);
+const isStr = v => typeof v === 'string';
+/* A link from a session row to its group: null, or three plain ids. */
+const goodLink = g => g === undefined || g === null || (isObj(g) && isId(g.id) && isId(g.rowId) && isId(g.inst));
+/* Every list of rows (a session's sections, a group's rows): objects with a plain id. */
+const goodRows = list => Array.isArray(list) && list.every(r => isObj(r) && isId(r.id) && goodLink(r.group));
 
 function readV1(o, ctx) {
   if (!isObj(o.data)) return { error: NOT_OURS };
@@ -33,10 +42,15 @@ function readV1(o, ctx) {
     const v = o.data[k];
     if (typeof v !== 'string' || v.length > 2000000) return damaged(k);
     try {
-      if (k === 'ta2-draft-plan') { const a = JSON.parse(v); if (!Array.isArray(a) || a.some(x => typeof x !== 'string')) return damaged(k); }
+      if (k === 'ta2-draft-plan') { const a = JSON.parse(v); if (!Array.isArray(a) || a.some(x => !isId(x))) return damaged(k); }
       else if (k === 'ta2-practice-plan') {
         const pp = JSON.parse(v);
         if (!isObj(pp) || !isObj(pp.sessions) || !isObj(pp.days) || !Array.isArray(pp.log)) return damaged(k);
+        for (const sid of Object.keys(pp.sessions)) {
+          const s = pp.sessions[sid];
+          if (!isId(sid) || !isObj(s) || (s.id !== undefined && !isId(s.id))) return damaged(k);
+          if (isObj(s.items) && Object.keys(s.items).some(sec => Array.isArray(s.items[sec]) && s.items[sec].some(it => !isObj(it) || !isId(it.id)))) return damaged(k);
+        }
         if ((pp.cycle !== undefined && (!Array.isArray(pp.cycle) || pp.cycle.some(x => typeof x !== 'string'))) ||
             (pp.mode !== undefined && pp.mode !== 'week' && pp.mode !== 'rotation') ||
             (pp.perWeek !== undefined && typeof pp.perWeek !== 'number') ||
@@ -67,8 +81,12 @@ function readV2(o) {
     if (!isObj(coll)) return damaged(c);
     for (const id of Object.keys(coll)) {
       const r = coll[id];
-      if (!isObj(r) || r.id !== id || typeof r.createdAt !== 'string' || typeof r.updatedAt !== 'string' || typeof r.deleted !== 'boolean') return damaged(c);
-      if (c === 'sessions' && !isObj(r.sections)) return damaged(c);
+      if (!isObj(r) || r.id !== id || !isId(id) || typeof r.createdAt !== 'string' || typeof r.updatedAt !== 'string' || typeof r.deleted !== 'boolean') return damaged(c);
+      if (c === 'sessions' && (!isObj(r.sections) || Object.keys(r.sections).some(k => !goodRows(r.sections[k])))) return damaged(c);
+      if (c === 'groups' && (!isStr(r.name) || SECTION_KEYS.indexOf(r.section) < 0 || !goodRows(r.rows))) return damaged(c);
+      if (c === 'goals' && (!isId(r.plate) || typeof r.rank !== 'number')) return damaged(c);
+      if (c === 'activities' && (!isStr(r.name) || !isStr(r.date))) return damaged(c);
+      if (c === 'seasons' && !isStr(r.startedAt)) return damaged(c);
       if (c === 'logs' && !Array.isArray(r.sets)) return damaged(c);
       if (c === 'blocks' && (!isObj(r.days) || typeof r.number !== 'number')) return damaged(c);
       if (c === 'plans' && !Array.isArray(r.plates)) return damaged(c);

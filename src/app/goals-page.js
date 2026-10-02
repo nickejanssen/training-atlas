@@ -21,18 +21,18 @@ export function goalsHTML() {
       '<div class="ta-goal-row__head"><span class="ta-display ta-goal-rank">' + (i + 1) + '</span>' +
       '<span class="ta-goal-title"><span class="ta-goal-name" style="font-weight:500">' + esc(name) + '</span><span class="ta-muted ta-body-sm" style="display:block">' + (i < 5 ? Math.round(ws[i] * 100) + '% of the plan' : 'Not counted. The first five count.') + '</span></span>' +
       '<span class="ta-goal-btns">' +
-      '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="goalup" data-no="' + g.plate + '" aria-label="Rank ' + esc(name) + ' higher"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
-      '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="goaldown" data-no="' + g.plate + '" aria-label="Rank ' + esc(name) + ' lower"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
-      '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="goalrm" data-no="' + g.plate + '" aria-label="Remove ' + esc(name) + '">×</button></span></div>' +
+      '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="goalup" data-no="' + esc(g.plate) + '" aria-label="Rank ' + esc(name) + ' higher"' + (i === 0 ? ' disabled' : '') + '>↑</button>' +
+      '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="goaldown" data-no="' + esc(g.plate) + '" aria-label="Rank ' + esc(name) + ' lower"' + (i === n - 1 ? ' disabled' : '') + '>↓</button>' +
+      '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="goalrm" data-no="' + esc(g.plate) + '" aria-label="Remove ' + esc(name) + '">×</button></span></div>' +
       '<div class="ta-goal-fields">' +
-      '<label class="ta-body-sm ta-muted">What reaching it looks like (optional)<input class="ta-in" maxlength="120" data-goal-note="' + g.id + '" value="' + esc(g.target || '') + '" placeholder="For example, ten full push-ups"></label>' +
-      '<label class="ta-body-sm ta-muted">By when (optional)<input class="ta-in" type="date" data-goal-date="' + g.id + '" value="' + esc(g.date || '') + '"></label>' +
+      '<label class="ta-body-sm ta-muted">What reaching it looks like (optional)<input class="ta-in" maxlength="120" data-goal-note="' + esc(g.id) + '" value="' + esc(g.target || '') + '" placeholder="For example, ten full push-ups"></label>' +
+      '<label class="ta-body-sm ta-muted">By when (optional)<input class="ta-in" type="date" data-goal-date="' + esc(g.id) + '" value="' + esc(g.date || '') + '"></label>' +
       '</div></div>';
   }).join('');
   const have = {}; goals.forEach(g => { have[g.plate] = 1; });
   const spare = PLATES.filter(p => p.group === 'why' && !have[p.no]);
   const chips = spare.length
-    ? '<div class="ta-lenses ta-goal-chips" style="flex-wrap:wrap">' + spare.map(p => '<button class="ta-lens" data-act="goal-add" data-no="' + p.no + '">' + esc(p.name) + '</button>').join('') + '</div>'
+    ? '<div class="ta-lenses ta-goal-chips" style="flex-wrap:wrap">' + spare.map(p => '<button class="ta-lens" data-act="goal-add" data-no="' + esc(p.no) + '">' + esc(p.name) + '</button>').join('') + '</div>'
     : '<p class="ta-muted ta-body-sm" style="margin:0">Every goal in the Atlas is already in your plan.</p>';
   return '<div class="ta-entry" style="max-width:720px">' +
     pageHeadHTML({ back: { nav: 'plan', label: 'Your plan' }, title: 'Your goals', lead: 'Higher goals count more in the review and shape the sessions built for you.' }) +

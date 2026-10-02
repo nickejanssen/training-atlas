@@ -23,14 +23,14 @@ var MEASURES=[['reps','Reps'],['time','Time'],['distance','Distance']];
 var LEVELS=[['easy','Easy'],['hard','Hard'],['max','Max']];
 function shown(target,which){ if(!target) return ''; var v=target[which]; if(target.measure==='time'&&target.unit==='min') v=v/60; return which==='hi'&&target.hi===target.lo?'':String(Math.round(v*100)/100); }
 function stepHTML(rid,key,text,decAct,incAct,decOff,incOff,label){
- return '<div class="ta-rx-step"><button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+decAct+'" data-row="'+rid+'" aria-label="Less '+label+'"'+(decOff?' disabled':'')+'>−</button><span class="ta-data" data-rxv="'+key+'" aria-live="polite">'+esc(text)+'</span><button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+incAct+'" data-row="'+rid+'" aria-label="More '+label+'"'+(incOff?' disabled':'')+'>+</button></div>';
+ return '<div class="ta-rx-step"><button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+decAct+'" data-row="'+esc(rid)+'" aria-label="Less '+label+'"'+(decOff?' disabled':'')+'>−</button><span class="ta-data" data-rxv="'+key+'" aria-live="polite">'+esc(text)+'</span><button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+incAct+'" data-row="'+esc(rid)+'" aria-label="More '+label+'"'+(incOff?' disabled':'')+'>+</button></div>';
 }
 /* Where the sheet's edits go: a group being edited (Task D4), one week of a session, or the session itself. */
 export function sheetTarget(){ return {gid:sheet.gid||null,sessionId:sheet.id,week:sheet.scope==='week'?sheet.week:null}; }
 function weekNoteHTML(base,target){
  if(target.gid) return '';
  var all=Object.keys(base.weeks||{}).filter(function(k){return hasOverride(base,+k);}).map(Number).sort(function(a,b){return a-b;});
- if(target.week) return hasOverride(base,target.week)?'<div class="ta-body-sm" style="margin-top:4px">Changed for week '+target.week+'. <button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="rx-week-clear" data-row="'+base.id+'">Use the every-week version</button></div>':'';
+ if(target.week) return hasOverride(base,target.week)?'<div class="ta-body-sm" style="margin-top:4px">Changed for week '+target.week+'. <button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="rx-week-clear" data-row="'+esc(base.id)+'">Use the every-week version</button></div>':'';
  if(!all.length) return '';
  return '<div class="ta-muted ta-body-sm" style="margin-top:4px">'+(all.length===1?'Week '+all[0]+' differs.':'Weeks '+all.slice(0,-1).join(', ')+' and '+all[all.length-1]+' differ.')+'</div>';
 }
@@ -44,28 +44,28 @@ export function itemRowHTML(sec,it,idx,len){
  var unit=p.load?p.load.unit:unitPref();
  var oldEffort=p.effort&&p.effort.kind!=='level'?'<div class="ta-muted ta-body-sm">From your plan: '+esc(p.effort.kind==='rir'?(p.effort.rir===1?'1 rep left':p.effort.rir+' reps left'):p.effort.text)+'</div>':'';
  var cxr=p.customExerciseId&&ctx.store.db.customExercises[p.customExerciseId];
- var cxNote=cxr&&!cxr.pattern?'<div class="ta-muted ta-body-sm" style="margin-top:4px">Not counted yet. <button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="cx-open" data-row="'+p.id+'">Add details</button></div>':(cxr?'<div style="margin-top:4px"><button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="cx-open" data-row="'+p.id+'">Edit details</button></div>':'');
- return '<div class="ta-panel ta-rx" data-row="'+p.id+'">'+
+ var cxNote=cxr&&!cxr.pattern?'<div class="ta-muted ta-body-sm" style="margin-top:4px">Not counted yet. <button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="cx-open" data-row="'+esc(p.id)+'">Add details</button></div>':(cxr?'<div style="margin-top:4px"><button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="cx-open" data-row="'+esc(p.id)+'">Edit details</button></div>':'');
+ return '<div class="ta-panel ta-rx" data-row="'+esc(p.id)+'">'+
   '<div class="ta-rx-head"><span style="font-weight:500;min-width:0">'+esc(p.name)+'</span><span style="display:flex;gap:4px">'+
-   '<button class="ta-btn ta-btn--text" data-act="rx-swap" data-row="'+p.id+'">Swap</button>'+
-   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+up+'" data-item="'+p.id+'" aria-label="Move up"'+(idx===0?' disabled':'')+'>↑</button>'+
-   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+down+'" data-item="'+p.id+'" aria-label="Move down"'+(idx===len-1?' disabled':'')+'>↓</button>'+
-   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+rm+'" data-item="'+p.id+'" aria-label="Remove exercise">×</button></span></div>'+(inGroup?'':cxNote)+linkNote+weekNoteHTML(base,tg)+
+   '<button class="ta-btn ta-btn--text" data-act="rx-swap" data-row="'+esc(p.id)+'">Swap</button>'+
+   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+up+'" data-item="'+esc(p.id)+'" aria-label="Move up"'+(idx===0?' disabled':'')+'>↑</button>'+
+   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+down+'" data-item="'+esc(p.id)+'" aria-label="Move down"'+(idx===len-1?' disabled':'')+'>↓</button>'+
+   '<button class="ta-btn ta-btn--quiet ta-mini-btn" data-act="'+rm+'" data-item="'+esc(p.id)+'" aria-label="Remove exercise">×</button></span></div>'+(inGroup?'':cxNote)+linkNote+weekNoteHTML(base,tg)+
   '<div class="ta-rx-grid">'+
    '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Sets</div>'+stepHTML(p.id,'sets',String(p.sets),'rx-sets-dec','rx-sets-inc',p.sets<=1,p.sets>=20,'sets')+'</div>'+
    '<div class="ta-rx-field ta-rx-field--wide"><div class="ta-body-sm ta-muted">Target</div>'+
-    '<div class="ta-lenses">'+MEASURES.map(function(m){return '<button class="ta-lens" data-act="rx-measure" data-row="'+p.id+'" data-v="'+m[0]+'" aria-pressed="'+(measure===m[0])+'">'+m[1]+'</button>';}).join('')+'</div>'+
-    '<div class="ta-rx-range"><input class="ta-in" inputmode="decimal" data-rx="lo" data-row="'+p.id+'" value="'+esc(shown(t,'lo'))+'" aria-label="Low end"><span class="ta-muted">to</span><input class="ta-in" inputmode="decimal" data-rx="hi" data-row="'+p.id+'" value="'+esc(shown(t,'hi'))+'" aria-label="High end, optional">'+
-     (measure==='time'?'<button class="ta-btn ta-btn--quiet" data-act="rx-timeunit" data-row="'+p.id+'" aria-label="Switch between seconds and minutes">'+(t&&t.unit==='min'?'min':'s')+'</button>':'')+
+    '<div class="ta-lenses">'+MEASURES.map(function(m){return '<button class="ta-lens" data-act="rx-measure" data-row="'+esc(p.id)+'" data-v="'+m[0]+'" aria-pressed="'+(measure===m[0])+'">'+m[1]+'</button>';}).join('')+'</div>'+
+    '<div class="ta-rx-range"><input class="ta-in" inputmode="decimal" data-rx="lo" data-row="'+esc(p.id)+'" value="'+esc(shown(t,'lo'))+'" aria-label="Low end"><span class="ta-muted">to</span><input class="ta-in" inputmode="decimal" data-rx="hi" data-row="'+esc(p.id)+'" value="'+esc(shown(t,'hi'))+'" aria-label="High end, optional">'+
+     (measure==='time'?'<button class="ta-btn ta-btn--quiet" data-act="rx-timeunit" data-row="'+esc(p.id)+'" aria-label="Switch between seconds and minutes">'+(t&&t.unit==='min'?'min':'s')+'</button>':'')+
      (measure==='distance'?'<span class="ta-data ta-muted">'+esc(t?t.unit:'m')+'</span>':'')+
-     '<button class="ta-lens" data-act="rx-side" data-row="'+p.id+'" aria-pressed="'+!!(t&&t.side)+'">Each side</button></div>'+
+     '<button class="ta-lens" data-act="rx-side" data-row="'+esc(p.id)+'" aria-pressed="'+!!(t&&t.side)+'">Each side</button></div>'+
     (p.targetRaw?'<div class="ta-muted ta-body-sm">Written as "'+esc(p.targetRaw)+'". Set a number to replace it.</div>':'')+'</div>'+
-   '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Load</div><div class="ta-rx-range"><input class="ta-in" inputmode="decimal" data-rx="load" data-row="'+p.id+'" value="'+esc(p.load?String(p.load.value):'')+'" aria-label="Load, optional"><button class="ta-btn ta-btn--quiet" data-act="rx-loadunit" data-row="'+p.id+'" aria-label="Switch between pounds and kilograms">'+unit+'</button></div></div>'+
-   '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Effort</div><div class="ta-lenses">'+LEVELS.map(function(l){return '<button class="ta-lens" data-act="rx-effort" data-row="'+p.id+'" data-v="'+l[0]+'" aria-pressed="'+(level===l[0])+'"'+(rpe?' title="'+rpeLabel(l[0])+'"':'')+'>'+(rpe?rpeLabel(l[0]):l[1])+'</button>';}).join('')+'</div>'+oldEffort+'</div>'+
+   '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Load</div><div class="ta-rx-range"><input class="ta-in" inputmode="decimal" data-rx="load" data-row="'+esc(p.id)+'" value="'+esc(p.load?String(p.load.value):'')+'" aria-label="Load, optional"><button class="ta-btn ta-btn--quiet" data-act="rx-loadunit" data-row="'+esc(p.id)+'" aria-label="Switch between pounds and kilograms">'+unit+'</button></div></div>'+
+   '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Effort</div><div class="ta-lenses">'+LEVELS.map(function(l){return '<button class="ta-lens" data-act="rx-effort" data-row="'+esc(p.id)+'" data-v="'+l[0]+'" aria-pressed="'+(level===l[0])+'"'+(rpe?' title="'+rpeLabel(l[0])+'"':'')+'>'+(rpe?rpeLabel(l[0]):l[1])+'</button>';}).join('')+'</div>'+oldEffort+'</div>'+
    '<div class="ta-rx-field"><div class="ta-body-sm ta-muted">Rest</div>'+stepHTML(p.id,'rest',p.rest?formatRest(p.rest):'No rest','rx-rest-dec','rx-rest-inc',!p.rest,!!(p.rest&&p.rest.sec>=600),'rest')+
     (p.restRaw?'<div class="ta-muted ta-body-sm">Rest written as "'+esc(p.restRaw)+'". Use the stepper to set it.</div>':'')+'</div>'+
   '</div>'+
-  '<label class="ta-body-sm ta-muted" style="display:block;margin-top:8px">Notes<input class="ta-in" data-rx="notes" data-row="'+p.id+'" value="'+esc(p.notes||'')+'"></label></div>';
+  '<label class="ta-body-sm ta-muted" style="display:block;margin-top:8px">Notes<input class="ta-in" data-rx="notes" data-row="'+esc(p.id)+'" value="'+esc(p.notes||'')+'"></label></div>';
 }
 function customHTML(){
  var d=sheet.cx;
