@@ -18,5 +18,6 @@ ok('the week board page takes the wide class and no inline width',has(w,'#app .t
 {const css=w.document.querySelector('style').textContent.replace(/\s+/g,'');
 ok('the stylesheet docks the session and group editors at the right from 1200px',/@media\(min-width:1200px\)\{/.test(css)&&/\.ta-sheetwrap:has\(:is\(\[aria-label=("?)Session\1\],\[aria-label=("?)Group\2\]\)\)\{[^}]*right:0[^}]*width:520px/.test(css));
 ok('the old 880px session sheet rule is gone',!css.includes('max-width:880px'));
-ok('chips, small buttons and text link hit areas reach 44px at the root',/\.ta-lens\{[^}]*min-height:44px/.test(css)&&/\.ta-mini-btn\{[^}]*min-height:44px;min-width:44px/.test(css)&&/\.ta-btn--text::after\{[^}]*inset:-15px-6px/.test(css)&&/\.ta-nava\{[^}]*padding:16px0/.test(css)&&/details>summary\{padding:12px0/.test(css));}
+ok('chips, small buttons and text link hit areas reach 44px at the root',/\.ta-lens\{[^}]*min-height:44px/.test(css)&&/\.ta-mini-btn\{[^}]*min-height:44px;min-width:44px/.test(css)&&/\.ta-btn--text::after\{[^}]*inset:-15px-6px/.test(css)&&/\.ta-nava\{[^}]*padding:16px0/.test(css)&&/details>summary\{padding:12px0/.test(css));
+ok('with reduced motion the old seal stamp does not move, like the other press and tick motions',/@media\(prefers-reduced-motion:reduce\)\{[^{}]*\.is-ticking[^{}]*\.ta-seal\.is-stamping[^{}]*\{animation:none;?\}/.test(css));}
 finish([w]);

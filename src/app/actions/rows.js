@@ -1,5 +1,5 @@
 /* Structured edits to one exercise row in the session sheet. Each is one undo step. */
-import { S, ctx } from '../context.js';
+import { ctx } from '../context.js';
 import { editSheetRow, sheetRow } from '../plan-edit.js';
 import { sheet, openSheet, sheetTarget } from '../session-sheet.js';
 import { render } from '../router.js';

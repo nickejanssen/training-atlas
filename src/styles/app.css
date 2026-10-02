@@ -332,7 +332,7 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 @keyframes ta-press{0%{transform:scale(1.35)}100%{transform:scale(1)}}
 .is-pressing{animation:ta-press 260ms var(--ease-dial)}
 .is-settling{animation:ta-press var(--dur-dial) var(--ease-dial)}
-@media (prefers-reduced-motion:reduce){.is-ticking,.is-pressing,.is-settling{animation:none}}
+@media (prefers-reduced-motion:reduce){.is-ticking,.is-pressing,.is-settling,.ta-seal.is-stamping{animation:none}}
 
 /* ============ WIDE SCREENS: planning uses the width ============ */
 .ta-entry.ta-board-page{max-width:760px}

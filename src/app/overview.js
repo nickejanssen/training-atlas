@@ -52,7 +52,7 @@ function blocksSection(d, season, pp) {
       '<span class="ta-muted ta-body-sm">' + where + ' · ' + plural(n, 'session', 'sessions') + ' logged' + (deloads.length ? ' · ' + (deloads.length === 1 ? 'deload week: ' : 'deload weeks: ') + deloads.join(', ') : '') + '</span></div>' +
       '<div class="ta-ov-weeks" role="img" aria-label="' + (isCur ? 'Week ' + wk + ' of ' + b.weeks : 'All ' + b.weeks + ' weeks finished') + '">' + cells + '</div></div>';
   }).join('');
-  return sectionHTML({ id: 'blocks', title: 'Blocks', desc: 'A block is a run of weeks with the same sessions. At the end you look at what happened and plan the next one.', body: rows });
+  return sectionHTML({ id: 'blocks', title: 'Blocks', actions: '<button class="ta-btn ta-btn--quiet" data-nav="week">Weeks and deloads</button>', desc: 'A block is a run of weeks with the same sessions. At the end you look at what happened and plan the next one.', body: rows });
 }
 
 function weekSection(pp) {

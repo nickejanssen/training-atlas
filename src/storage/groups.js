@@ -4,6 +4,7 @@
 import { addRecord, live, patchRecord, SECTION_KEYS } from './records.js';
 import { currentAthlete } from './plan-queries.js';
 import { parseEffort, parseRest, parseSets, parseTarget } from '../engine/prescription-text.js';
+import { overrideOf, rowForWeek } from '../engine/week-view.js';
 
 /* What a linked row takes from its group. Its id and its single-week changes stay its own. */
 export const GROUP_ROW_FIELDS = ['exerciseId', 'customExerciseId', 'name', 'sets', 'target', 'targetRaw', 'effort', 'rest', 'restRaw', 'load', 'tempo', 'progression', 'notes'];
@@ -84,6 +85,17 @@ export function groupUses(db, groupId) {
   return live(db.sessions).filter(s => SECTION_KEYS.some(k => (s.sections[k] || []).some(r => isOf(r, groupId)))).sort((a, b) => a.order - b.order).map(s => ({ sessionId: s.id, name: s.name }));
 }
 
+/* Drop any single-week change that no longer differs from the row, as the sheet does after an edit. */
+function pruneWeeks(row) {
+  if (!row.weeks) return;
+  let weeks = null;
+  for (const w of Object.keys(row.weeks)) {
+    if (Object.keys(overrideOf(row, rowForWeek(row, +w))).length) continue;
+    weeks = weeks || Object.assign({}, row.weeks); delete weeks[w];
+  }
+  if (weeks) row.weeks = weeks;
+}
+
 /* Bring every linked copy in every session in line with the group. */
 function syncIn(t, g) {
   for (const s of live(t.db.sessions)) editSession(t, s, d => {
@@ -91,7 +103,7 @@ function syncIn(t, g) {
     SECTION_KEYS.forEach(k => (d.sections[k] || []).forEach(r => { if (isOf(r, g.id)) (insts[r.group.inst] = insts[r.group.inst] || []).push({ k, row: r }); }));
     for (const inst of Object.keys(insts)) {
       const have = {}; insts[inst].forEach(x => { have[x.row.group.rowId] = x.row; });
-      const built = g.rows.map(gr => (have[gr.id] ? Object.assign(have[gr.id], fieldsOf(gr)) : sessionRow(t, gr, g.id, inst)));
+      const built = g.rows.map(gr => { if (!have[gr.id]) return sessionRow(t, gr, g.id, inst); const r = Object.assign(have[gr.id], fieldsOf(gr)); pruneWeeks(r); return r; });
       const mine = r => !!r.group && r.group.inst === inst;
       const secs = Array.from(new Set(insts[inst].map(x => x.k)));
       if (secs.length === 1) {              // all in one section: rebuild in the group's order, where the copy starts

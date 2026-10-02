@@ -57,7 +57,8 @@ export function isReturning(){ try{ var v=ctx.LS.getItem(VISIT_KEY); if(!v) retu
 export function markVisit(){ try{ ctx.LS.setItem(VISIT_KEY,String(Date.now())); }catch(e){} }
 export function ppLoad(){ var pp=loadPractice(); if(pp&&!Array.isArray(pp.tray)) pp.tray=[]; return pp; }
 export function mutate(fn){ var pp=ppLoad(); if(!pp) return null; pushUndo(); fn(pp); savePractice(pp); return pp; }
-export function undoLast(){ if(!popUndo()) return false; var pp=ppLoad(); if(sheet.open&&sheet.mode==='edit'&&!(pp&&pp.sessions[sheet.id])) sheet.open=false; return true; }
+export function undoLast(){ if(!popUndo()) return false; S.PLAN=loadPlan(); savePlan(S.PLAN);   // writing the plates again brings the goal records in line with the restored plan
+ var pp=ppLoad(); if(sheet.open&&sheet.mode==='edit'&&!(pp&&pp.sessions[sheet.id])) sheet.open=false; return true; }
 export function planEquipSet(){
  var names=S.PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='how'&&p.cat==='modality';}).map(function(p){return p.name;});
  var set=new Set(names); set.add('Bodyweight'); return set;

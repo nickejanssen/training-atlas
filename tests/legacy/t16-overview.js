@@ -89,5 +89,24 @@ ok('the overview shows the new name, the date, and the note',/Autumn base/.test(
 let ng=boot(null,'goals');
 ok('with no saved plan the goals view says to save one first',/Save a plan first/.test(txt(ng)));
 
+// ===== after Undo the goals on every screen match the plan =====
+{
+ const {handPlan:hp}=require('./harness.js'),D=z=>z.__ta.store.db,liveOf=(z,c)=>Object.values(D(z)[c]).filter(x=>!x.deleted);
+ const u=boot(hp(),'week');
+ click(u,'[data-act="opensession"][data-id="A"]');click(u,'[data-act="rx-sets-inc"][data-row="A-0"]');click(u,'[data-act="closesession"]');
+ go(u,'goals');const keepId=liveOf(u,'goals')[0].id;
+ change(u,'[data-goal-note="'+keepId+'"]','Ten full push-ups');change(u,'[data-goal-date="'+keepId+'"]','2026-12-20');
+ click(u,'[data-act="goal-add"]');
+ ok('(a goal was added after the plan edit)',liveOf(u,'goals').length===2);
+ go(u,'week');click(u,'[data-act="undo"]');
+ const plates=JSON.parse(u.localStorage.getItem('ta2-draft-plan')),goalPlates=liveOf(u,'goals').map(x=>x.plate);
+ ok('after Undo the goal records match the plan\'s plates',goalPlates.length===plates.length&&goalPlates.every(p=>plates.indexOf(p)>-1)&&u.eval('PLAN').join()===plates.join());
+ go(u,'goals');const onGoals=$$(u,'.ta-goal-name').map(e=>e.textContent);go(u,'plan');const onOverview=$$(u,'.ta-ov-goal').map(e=>e.textContent);
+ ok('and the goals view and the overview list the same goals',onGoals.length===plates.length&&onGoals.join()===onOverview.join());
+ const kept=D(u).goals[keepId];
+ ok('a goal that stays keeps its note and its date',!kept.deleted&&kept.target==='Ten full push-ups'&&kept.date==='2026-12-20');
+ ok('the blocks section leads to where weeks and deloads are changed',/Weeks and deloads/.test(($(u,'#sec-blocks [data-nav="week"]')||{}).textContent||'')&&$$(u,'#sec-blocks h2').length===1);
+ ok('no runtime errors after Undo',u.__errs.length===0);
+}
 ok('no em dashes on the overview or the goals view',!/\u2014/.test(T+txt(r)+GT));
 finish([d,w,r,g,ng]);

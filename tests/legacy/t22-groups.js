@@ -138,4 +138,20 @@ go(w,'plan');
 ok('linked rows count like any other',$(w,'#sec-load .ta-bm-row[data-v="quads"] .ta-bm-sets').textContent==='21');
 key(w,'Escape');
 ok('no em dashes',!/\u2014/.test(txt(w)));
+
+// ===== an edit in gym mode follows the same rule as the sheet =====
+{
+ const D=z=>z.__ta.store.db, two=['S1','S2'];
+ const gw=boot(seedPlan(two.map((id,i)=>seedSession(id,'Session '+(i+1),'strength',{warmup:[['jrope','Jump rope',2,'45 s','Easy','30 s'],['legswing','Leg swings',1,'10','Easy','']],main:[['goblet','Goblet squat',3,'8-12','Hard','90 s']]})),{0:['S1'],1:['S2']}),'week');
+ click(gw,'[data-act="opensession"][data-id="S1"]');click(gw,'#sheet-root [data-act="s-select"]');
+ D(gw).sessions.S1.sections.warmup.forEach(r=>click(gw,'[data-act="sel-toggle"][data-row="'+r.id+'"]'));input(gw,'#g-new-name','Warm-up');click(gw,'[data-act="sel-save"]');click(gw,'[data-act="closesession"]');
+ click(gw,'[data-act="opensession"][data-id="S2"]');click(gw,'#sheet-root [data-act="pickgroup"][data-sec="warmup"]');click(gw,'[data-act="g-add-here"]');click(gw,'[data-act="closesession"]');
+ const gg=Object.values(D(gw).groups).find(g=>!g.deleted),s2rope=()=>D(gw).sessions.S2.sections.warmup.find(r=>r.group&&r.name==='Jump rope');
+ go(gw,'today');click(gw,'[data-act="startsession"][data-id="S1"]');click(gw,'[data-act="gymedit"]');input(gw,'#gym-sets','5');click(gw,'[data-act="gymedit"]');
+ click(gw,'[data-act="gymleave"]');click(gw,'[data-act="gymdiscard"]');
+ ok('a gym edit to a linked row changes the group, and so the other sessions that use it',D(gw).sessions.S1.sections.warmup[0].sets===5&&D(gw).groups[gg.id].rows[0].sets===5&&s2rope().sets===5);
+ go(gw,'groups');click(gw,'[data-act="group-open"][data-id="'+gg.id+'"]');click(gw,'[data-act="rx-sets-inc"][data-row="'+D(gw).groups[gg.id].rows[1].id+'"]');click(gw,'[data-act="closesession"]');
+ ok('a gym edit to a linked row is not undone by a later group edit',D(gw).sessions.S1.sections.warmup[0].sets===5&&s2rope().sets===5);
+ ok('no runtime errors in gym mode with a group',gw.__errs.length===0);
+}
 finish([w]);

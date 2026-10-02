@@ -23,7 +23,8 @@ export function replanPromptHTML(pp){
   blockEvidenceHTML(pp,blk)+
   opt('replan-keep','Keep my sessions','Start block '+(blk+1)+' with your sessions exactly as you edited them, including single-week changes and deload weeks.','border-color:var(--rule-strong)')+
   opt('replan-rebuild','Rebuild from my plates','Builds a fresh week from the plates below. Sessions you edited by hand are replaced, and your old week is saved so you can restore it.')+
-  '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px"><button class="ta-btn ta-btn--quiet" data-nav="atlas">Adjust the plates first</button><button class="ta-btn ta-btn--quiet" data-nav="start">Describe or answer questions</button><button class="ta-btn ta-btn--quiet" data-nav="review">See the review</button></div>'+
+  '<button class="ta-panel" style="display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:12px" data-nav="season-new"><span class="ta-display" style="display:block;font-size:19px">Start a new season</span><span class="ta-muted ta-body-sm" style="display:block;margin:6px 0 0">New goals, a fresh block, your sessions carried over. This season moves to Past seasons.</span></button>'+
+  '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px"><button class="ta-btn ta-btn--quiet" data-nav="atlas">Adjust the plates first</button><button class="ta-btn ta-btn--quiet" data-nav="start">Describe or answer questions</button><button class="ta-btn ta-btn--quiet" data-nav="review">See the review</button><button class="ta-btn ta-btn--quiet" data-nav="goals">Edit goals</button><button class="ta-btn ta-btn--quiet" data-nav="groups">Groups</button></div>'+
   '<div class="ta-tiles">'+(plates.length?plates.map(function(p){return tileHTML(p,{});}).join(''):'<p class="ta-muted ta-body-sm">No plates in your draft right now, a rebuild will use general defaults.</p>')+'</div>'+
   '</div>';
 }

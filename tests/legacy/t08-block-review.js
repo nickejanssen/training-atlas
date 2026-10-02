@@ -77,5 +77,17 @@ ok('Keep stays in rotation mode and starts the cycle from the top',PP(o).mode===
 // ===== a block with nothing logged =====
 let z=boot();makePlan(z);z.__shift+=49*DAY;go(z,'plan');
 ok('with nothing logged it says so plainly and still offers both choices',/You logged 0 sessions over 8 weeks/.test(txt(z))&&/0 sessions with sets logged, 0 sets in all/.test(txt(z))&&/Log the same exercise in two sessions to see change here/.test(txt(z))&&$$(z,'[data-act^="replan-"]').length===2);
+// ===== at the end of a block the rest of the plan is still one tap away =====
+{
+ const {handPlan:hp}=require('./harness.js');
+ const e=boot(hp(),'plan');e.__shift=8*7*DAY;go(e,'plan');
+ ok('when the block is over the Plan tab still offers a new season',has(e,'#app [data-nav="season-new"]')&&/Start a new season/.test(txt(e))&&/This season moves to Past seasons/.test(txt(e)));
+ ok('and leads to the goals and the groups',has(e,'#app [data-nav="goals"]')&&has(e,'#app [data-nav="groups"]'));
+ go(e,'week');
+ ok('the week address offers the same',has(e,'#app [data-nav="season-new"]')&&has(e,'#app [data-nav="goals"]')&&has(e,'#app [data-nav="groups"]'));
+ click(e,'#app [data-nav="season-new"]');
+ ok('one tap reaches the new season page',e.location.hash==='#season-new'&&/Start a new season/.test(txt(e)));
+ ok('no runtime errors at the end of a block',e.__errs.length===0);
+}
 ok('no em dashes in the block review',!/\u2014/.test(T+txt(z)));
 finish([w,r,k,d,o,z]);

@@ -111,6 +111,14 @@ describe('using a group', () => {
     expect(t.db.sessions.s3.sections.warmup[0].sets).toBe(5);
     expect(groupUses(t.db, g.id).length).toBe(6);
   });
+  it('a single-week change that the group now matches is dropped, and one that still differs stays', () => {
+    const { t, g } = setup();
+    const row = () => t.db.sessions.s3.sections.warmup[0];
+    t.db.sessions.s3.sections.warmup[0].weeks = { 2: { sets: 5 }, 3: { sets: 6 } };
+    editGroupIn(t, g.id, d => { d.rows[0].sets = 5; });
+    expect(row().sets).toBe(5);
+    expect(row().weeks).toEqual({ 3: { sets: 6 } });
+  });
   it('taking a group out of a session removes its rows there only', () => {
     const { t, g } = setup();
     removeGroupFromSessionIn(t, g.id, 's7');

@@ -1,6 +1,7 @@
 import { goalNames, reviewContext } from './data-access.js';
 import { S, ctx } from './context.js';
 import { watchOtherTabs } from '../storage/boot.js';
+import { onOtherTabSaved } from './other-tabs.js';
 import { tTick } from './baseline-tests.js';
 import { loadPlan, markLensChosen, mutate, ppLoad, savePlan } from './data-access.js';
 import { backupStatus, savedLineText } from './data-sheet.js';
@@ -164,7 +165,7 @@ export function startApp(LS, store, deps, reload){
 
  window.addEventListener('pagehide',function(){ ctx.store.flush(); });
 
- watchOtherTabs(window,ctx.store,function(){ if(ctx.reload) ctx.reload().then(function(){ S.PLAN=loadPlan(); render(); }); });
+ watchOtherTabs(window,ctx.store,function(){ onOtherTabSaved(ctx.reload,function(){ S.PLAN=loadPlan(); render(); }); });
 
 /* ===== Test hooks (test build only; removed from the real build) ===== */
  if (typeof __TA_TEST__ !== 'undefined' && __TA_TEST__) {

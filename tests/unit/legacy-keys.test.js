@@ -383,6 +383,40 @@ describe('the bridge keeps a row\'s group link', () => {
   });
 });
 
+describe('the bridge unlinks a group copy it changes', () => {
+  const linkedPlan = () => {
+    const db = emptyDb(), ctx = makeCtx();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(legacyPlan([session('s1', 'A', [item('a', 'bwsquat', 'Bodyweight squat', '3', '8-12', 'Hard', '90 s'), item('b', 'pushup', 'Push-up', '3', '8-12', 'Hard', '90 s')])])), ctx);
+    db.sessions.s1.sections.main.forEach((r, i) => { r.group = { id: 'g1', rowId: 'gr' + i, inst: 'i1' }; });
+    return { db, ctx, read: JSON.parse(readLegacy(db, 'ta2-practice-plan')) };
+  };
+  it('a replaced or renamed linked row stops the copy following its group', () => {
+    const { db, ctx, read } = linkedPlan();
+    read.sessions.s1.items.main[0] = item('c', null, 'Chair sit-to-stand', '3', '8-10', 'Hard', '');
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
+    expect(db.sessions.s1.sections.main.every(r => !r.group)).toBe(true);
+    const again = linkedPlan();
+    again.read.sessions.s1.items.main[1].name = 'Knee push-up'; again.read.sessions.s1.items.main[1].ex = null;
+    writeLegacy(again.db, 'ta2-practice-plan', JSON.stringify(again.read), again.ctx);
+    expect(again.db.sessions.s1.sections.main.every(r => !r.group)).toBe(true);
+  });
+  it('a copy that loses a row stops following its group', () => {
+    const { db, ctx, read } = linkedPlan();
+    read.sessions.s1.items.main.splice(0, 1);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
+    expect(db.sessions.s1.sections.main.map(r => r.group)).toEqual([null]);
+  });
+  it('a write that changes no exercise keeps the link, even with new sets or a new order', () => {
+    const { db, ctx, read } = linkedPlan();
+    read.sessions.s1.name = 'Renamed';
+    read.sessions.s1.items.main[0].sets = '4';
+    read.sessions.s1.items.main.reverse();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
+    expect(db.sessions.s1.sections.main.map(r => r.group && r.group.inst)).toEqual(['i1', 'i1']);
+    expect(db.sessions.s1.sections.main[1].sets).toBe(4);
+  });
+});
+
 describe('a new block started through the old interface', () => {
   it('ends the old block and carries its deload marks', () => {
     const db = emptyDb(), ctx = makeCtx();

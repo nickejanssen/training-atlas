@@ -1,5 +1,5 @@
 import { rowRecord } from '../gym.js';
-import { editRow, findRow, sessionRecord } from '../plan-edit.js';
+import { editSheetRow, findRow, sessionRecord } from '../plan-edit.js';
 import { effortLevel, parseSets, parseTarget } from '../../engine/prescription-text.js';
 import { weekNumber } from '../../engine/schedule.js';
 import { hasOverride } from '../../engine/week-view.js';
@@ -31,10 +31,11 @@ function act1(act, a, e){
      var se=document.getElementById('gym-sets'), re=document.getElementById('gym-reps');
      var rowId=cur.item.id;
      var wkNow=weekNumber(loadPractice()), recRow=findRow(sessionRecord(gym.sid),rowId);
-     editRow(gym.sid,rowId,recRow&&hasOverride(recRow.row,wkNow)?wkNow:null,function(r){
+     // the same rule as the session sheet: a linked row's every-week change goes to its group, so the next group change cannot undo it
+     editSheetRow({gid:null,sessionId:gym.sid,week:recRow&&hasOverride(recRow.row,wkNow)?wkNow:null},rowId,function(r){
       if(se) r.sets=parseSets(se.value);
       if(re){ var txtv=re.value.trim(), tg=parseTarget(txtv); r.target=tg; r.targetRaw=tg===null&&txtv?txtv:null; }
-     });
+     },false);
     }
     gym.editing=!gym.editing; render(); return;
    }
