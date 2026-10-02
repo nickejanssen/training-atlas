@@ -1,6 +1,7 @@
 /* Changes to the season and its goals. Each takes t = { db, touch, now, newId } and returns { ok } or { ok:false, error }.
    The error text is shown to the person as it is, so it is written in the app's voice. */
-import { patchRecord } from './records.js';
+import { addRecord, patchRecord } from './records.js';
+import { blockSessions, currentBlock, currentPlan, currentSeason } from './plan-queries.js';
 
 export function isDay(text) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(text || ''));
@@ -41,4 +42,31 @@ export function updateGoalIn(t, goalId, fields) {
   }
   patchRecord(t, 'goals', goalId, next);
   return { ok: true };
+}
+
+/* Start a new season: new ranked goals, a date to aim for, and a fresh block with the same sessions.
+   The old season, its goals, its blocks and every log stay as history.
+   o = { name, goals: plate numbers in rank order, targetDate, weeks, isGoalPlate(no) } */
+export function startSeasonIn(t, o) {
+  const plan = currentPlan(t.db), old = currentSeason(t.db), block = currentBlock(t.db);
+  if (!plan || !old || !block) return { ok: false, error: 'Save a plan first.' };
+  const name = String(o.name || '').trim().slice(0, 60);
+  if (!name) return { ok: false, error: 'A season needs a name.' };
+  const targetDate = dayOrNull(o.targetDate);
+  if (targetDate !== null && !isDay(targetDate)) return { ok: false, error: BAD_DAY };
+  const weeks = Math.round(+o.weeks);
+  if (!(weeks >= 1 && weeks <= 26)) return { ok: false, error: 'A block is between 1 and 26 weeks.' };
+  const goals = [];
+  (o.goals || []).forEach(no => { no = String(no); if (o.isGoalPlate(no) && goals.indexOf(no) < 0) goals.push(no); });
+
+  const now = t.now();
+  patchRecord(t, 'seasons', old.id, { endedAt: now });
+  patchRecord(t, 'blocks', block.id, { endedAt: now });
+  const season = addRecord(t, 'seasons', { id: t.newId('season'), planId: plan.id, name, startedAt: now, endedAt: null, targetDate });
+  goals.forEach((no, i) => addRecord(t, 'goals', { id: t.newId('goal'), seasonId: season.id, plate: no, rank: i + 1, target: null, date: null }));
+  const next = addRecord(t, 'blocks', { id: t.newId('block'), seasonId: season.id, number: block.number + 1, startedAt: now, weeks,
+    days: block.days, tray: block.tray || [], cycle: block.cycle || [], cursor: 0, weekKinds: block.weekKinds || {} });
+  blockSessions(t.db, block.id).forEach(s => patchRecord(t, 'sessions', s.id, { blockId: next.id }));
+  patchRecord(t, 'plans', plan.id, { seasonId: season.id, blockId: next.id, plates: goals.concat(plan.plates.filter(no => !o.isGoalPlate(no))) });
+  return { ok: true, season, block: next };
 }

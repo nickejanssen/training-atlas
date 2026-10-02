@@ -381,3 +381,19 @@ describe('the bridge keeps a row\'s group link', () => {
     expect(db.sessions.s1.sections.main[0].group).toBeNull();
   });
 });
+
+describe('a new block started through the old interface', () => {
+  it('ends the old block and carries its deload marks', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    const pp = legacyPlan([session('s1', 'A', [])]);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    const first = live(db.blocks)[0];
+    db.blocks[first.id] = Object.assign({}, first, { weekKinds: { 4: 'deload' } });
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(Object.assign({}, pp, { block: 2, createdAt: '2026-11-23T13:00:00.000Z' })), ctx);
+    const blocks = live(db.blocks).sort((a, b) => a.number - b.number);
+    expect(blocks.map(b => b.number)).toEqual([1, 2]);
+    expect(blocks[0].endedAt).toBe('2026-10-01T10:00:00.000Z');
+    expect(blocks[1].weekKinds).toEqual({ 4: 'deload' });
+    expect(blocks[1].endedAt === undefined || blocks[1].endedAt === null).toBe(true);
+  });
+});

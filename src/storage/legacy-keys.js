@@ -239,7 +239,9 @@ export function writeLegacy(db, key, text, ctx) {
       cycle: Array.isArray(pp.cycle) ? pp.cycle : [], cursor: pp.cursor || 0 };
     if (b && b.number === number) b = change(db, ctx, 'blocks', b, Object.assign({ deleted: false }, layout));
     else {
-      b = makeRecord(Object.assign({ id: ctx.newId('block'), seasonId: p.seasonId, number }, layout), now);
+      const prev = b && !b.deleted ? b : null;
+      if (prev) change(db, ctx, 'blocks', prev, { endedAt: now });
+      b = makeRecord(Object.assign({ id: ctx.newId('block'), seasonId: p.seasonId, number, weekKinds: prev && prev.weekKinds ? prev.weekKinds : {} }, layout), now);
       db.blocks[b.id] = b; ctx.touch('blocks', b.id);
     }
     p = change(db, ctx, 'plans', p, { blockId: b.id, mode: pp.mode === 'rotation' ? 'rotation' : 'week', perWeek: typeof pp.perWeek === 'number' ? pp.perWeek : null });
