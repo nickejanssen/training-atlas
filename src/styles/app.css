@@ -289,3 +289,11 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 @media (min-width:520px){.ta-loadpanel__grid{grid-template-columns:minmax(180px,260px) 1fr;align-items:start}}
 /* The overview's columns are narrow from the width where it splits into columns, so the panel stays single-column there. */
 @media (min-width:760px){.ta-overview .ta-loadpanel__grid{grid-template-columns:1fr}}
+
+/* ============ QUICK LOG AND ACTIVITIES ============ */
+.ta-ql-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:14px;align-items:start}
+@media (max-width:420px){.ta-ql-grid{grid-template-columns:1fr}}
+.ta-ql-chips .ta-lens{min-height:44px}
+.ta-act-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.ta-act-row__btns{display:flex;gap:12px;flex:none}
+.ta-act-row__btns .ta-btn{min-height:44px}

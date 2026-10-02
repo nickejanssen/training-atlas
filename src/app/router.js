@@ -10,6 +10,7 @@ import { goalsHTML } from './goals-page.js';
 import { gym, gymHTML, releaseWake, summaryHTML } from './gym.js';
 import { startChoiceHTML } from './plan-start.js';
 import { mSheet, measureSheetHTML, progressHTML } from './progress-page.js';
+import { logSheet, quickLogHTML } from './quick-log.js';
 import { reviewHTML } from './review-page.js';
 import { sessionSheetHTML, sheet } from './session-sheet.js';
 import { todayHTML } from './today.js';
@@ -79,7 +80,7 @@ export function render(){
  app.innerHTML=((S.current.view==='gym'||(S.current.view==='test'&&S.testFull))?'':headerHTML())+html+navHTML();
  var sr=document.getElementById('sheet-root');
  var oldSh=sr.querySelector('.ta-sheet'), keepTop=oldSh?oldSh.scrollTop:0;
- sr.innerHTML=S.dataOpen?dataSheetHTML():(S.tSafetyOpen?safetySheetHTML():(mSheet.open&&S.current.view!=='gym'?measureSheetHTML():(sheet.open&&S.current.view!=='gym'?sessionSheetHTML():(S.gateOpen?planGateHTML():''))));
+ sr.innerHTML=S.dataOpen?dataSheetHTML():(logSheet.open?quickLogHTML():(S.tSafetyOpen?safetySheetHTML():(mSheet.open&&S.current.view!=='gym'?measureSheetHTML():(sheet.open&&S.current.view!=='gym'?sessionSheetHTML():(S.gateOpen?planGateHTML():'')))));
  var newSh=sr.querySelector('.ta-sheet'); if(newSh&&oldSh&&!S.sheetAnim) newSh.scrollTop=keepTop;
  S.sheetAnim=false;
  if(S.stampQueue){ var el=document.querySelector('[data-stamp="'+S.stampQueue+'"] .ta-seal'); if(el) el.classList.add('is-stamping'); S.stampQueue=null; }

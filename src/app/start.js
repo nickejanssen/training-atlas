@@ -33,9 +33,11 @@ import { actions as customActions } from './actions/custom.js';
 import { actions as settingsActions } from './actions/settings.js';
 import { actions as goalsActions, onGoalsChange } from './actions/goals.js';
 import { actions as loadActions } from './actions/load.js';
+import { actions as quickLogActions } from './actions/quick-log.js';
+import { logSheet } from './quick-log.js';
 
 /* One table per screen, merged. A click on [data-act="name"] runs ACTIONS[name]. */
-const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions, loadActions);
+const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions, loadActions, quickLogActions);
 
 /* Everything that happens once, at start, in the order the original file ran it. */
 export function startApp(LS, store, deps, reload){
@@ -109,6 +111,8 @@ export function startApp(LS, store, deps, reload){
  });
 
  document.addEventListener('input',function(e){
+  if(e.target.id==='ql-name'){ logSheet.name=e.target.value; logSheet.err=''; return; }
+  if(e.target.id==='ql-dist'){ logSheet.distance=e.target.value; return; }
   if(e.target.id==='gym-load'){ gym.load=e.target.value; saveGym(); return; }
   if(e.target.id==='gym-reps'){ gym.reps=e.target.value; saveGym(); return; }
   if(e.target.id==='backup-text'){ S.restoreArmed=false; return; }
@@ -125,6 +129,7 @@ export function startApp(LS, store, deps, reload){
  document.addEventListener('keydown',function(e){
   if(e.key==='Escape'){
    if(S.dataOpen){ S.dataOpen=false; render(); return; }
+   if(logSheet.open){ logSheet.open=false; render(); return; }
    if(S.tSafetyOpen){ S.tSafetyOpen=false; S.tSafetyThen=null; render(); return; }
    if(mSheet.open){ mSheet.open=false; render(); return; }
    if(sheet.open){ if(sheet.mode==='pick'||sheet.mode==='custom'){ sheet.mode='edit'; sheet.swap=null; sheet.cx=null; } else sheet.open=false; render(); return; }
