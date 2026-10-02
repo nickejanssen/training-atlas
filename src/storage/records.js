@@ -28,3 +28,21 @@ export function makeRecord(fields, nowIso) {
 export function live(collection) {
   return Object.values(collection).filter(r => !r.deleted);
 }
+
+/* Change some fields of one record. t = { db, touch, now }. Returns the record, or null when there is none.
+   Nothing is written when nothing changed. */
+export function patchRecord(t, collection, id, fields) {
+  const cur = t.db[collection][id];
+  if (!cur) return null;
+  const next = Object.assign({}, cur, fields);
+  if (JSON.stringify(next) === JSON.stringify(cur)) return cur;
+  next.updatedAt = t.now();
+  t.db[collection][id] = next; t.touch(collection, id);
+  return next;
+}
+
+export function addRecord(t, collection, fields) {
+  const r = makeRecord(fields, t.now());
+  t.db[collection][r.id] = r; t.touch(collection, r.id);
+  return r;
+}
