@@ -21,6 +21,8 @@ click(w,'#sec-load .ta-bm-row[data-v="shoulders"]');
 let det=$(w,'#sec-load .ta-bm-detail').textContent;
 ok('tapping a muscle lists the exercises that feed it',/Overhead press/.test(det)&&/Strength B/.test(det)&&/Goblet squat/.test(det)&&/helper/.test(det));
 ok('and marks it on both figures',$$(w,'#sec-load .ta-bm-m.is-selected').length===2&&$(w,'#sec-load .ta-bm-row[data-v="shoulders"]').getAttribute('aria-pressed')==='true');
+ok('the detail opens right under the row that was tapped',(()=>{const nx=$(w,'#sec-load .ta-bm-row[data-v="shoulders"]').nextElementSibling;return !!nx&&nx.classList.contains('ta-bm-detail')&&$$(w,'#sec-load .ta-bm-detail').length===1;})());
+ok('the Planned and Done so far chips are full-size tap targets',$$(w,'#sec-load .ta-bm-chips .ta-lens').length===2&&/\.ta-bm-chips \.ta-lens\s*\{\s*min-height:\s*44px/.test(w.document.querySelector('style').textContent));
 click(w,'#sec-load .ta-bm-m[data-v="chest"] rect');
 ok('tapping a region on the figure does the same',/Push-up/.test($(w,'#sec-load .ta-bm-detail').textContent)&&$(w,'#sec-load .ta-bm-row[data-v="chest"]').getAttribute('aria-pressed')==='true');
 click(w,'#sec-load .ta-bm-row[data-v="chest"]');
@@ -52,6 +54,19 @@ ok('the week board shows this week',has(w,'#sec-board-load svg.ta-bodymap')&&set
 click(w,'#sec-board-load [data-act="map-scope"][data-v="block"]');
 ok('and the whole block, eight weeks added up',setsOf(w,'#sec-board-load','hamstrings')==='44'&&/8 weeks/.test($(w,'#sec-board-load').textContent));
 click(w,'#sec-board-load [data-act="map-scope"][data-v="week"]');
+
+// ===== the sheet's panel stays open while you add an exercise, and each session opens with it closed =====
+click(w,'[data-act="opensession"][data-id="A"]');
+ok('a session opens with What this works closed',has(w,'#sheet-root [data-act="sheet-load"][aria-expanded="false"]')&&!has(w,'#sheet-root svg.ta-bodymap'));
+click(w,'#sheet-root [data-act="sheet-load"]');
+click(w,'#sheet-root [data-act="pickex"][data-sec="acc"]');
+if(!has(w,'#sheet-root [data-act="pick-add"]')) click(w,'#sheet-root [data-act="pick-mine"]');
+click(w,'#sheet-root [data-act="pick-add"]');
+ok('after adding an exercise the panel is still open',has(w,'#sheet-root svg.ta-bodymap')&&has(w,'#sheet-root [data-act="sheet-load"][aria-expanded="true"]'));
+click(w,'[data-act="closesession"]');
+click(w,'[data-act="opensession"][data-id="A"]');
+ok('opening a session again starts with it closed',!has(w,'#sheet-root svg.ta-bodymap'));
+click(w,'[data-act="closesession"]');
 go(w,'plan');
 
 // ===== not counted, endurance, and an empty plan =====

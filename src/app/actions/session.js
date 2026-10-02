@@ -12,7 +12,7 @@ import { newItem, newSession, suggestSession, uid } from '../../engine/plan-buil
 import { detach, findItem, isRot, placeSession, rotAdd, rotRemove } from '../../engine/schedule.js';
 
 function act0(act, a, e){ var sr2=sheet.id, want=act.dataset.v==='1'; mutate(function(pp){ if(want) rotAdd(pp,sr2); else rotRemove(pp,sr2); }); render(); return; }
-function act1(act, a, e){ sheet.id=act.dataset.id; sheet.q=''; sheet.all=false; sheet.mine=true; openSheet('edit'); render(); return; }
+function act1(act, a, e){ sheet.id=act.dataset.id; sheet.q=''; sheet.all=false; sheet.mine=true; sheet.loadOpen=false; openSheet('edit'); render(); return; }
 function act2(act, a, e){ sheet.open=false; sheet.confirmDelete=false; render(); return; }
 function act3(act, a, e){ openSheet('new'); render(); return; }
 function act4(act, a, e){
@@ -21,7 +21,7 @@ function act4(act, a, e){
      var ns=(how==='suggest')?suggestSession(ty,pp,reviewContext()):newSession({name:TYPES[ty].label,type:ty,int:(ty==='recovery'||ty==='mobility')?'easy':'moderate',min:40});
      pp.sessions[ns.id]=ns; pp.tray=pp.tray||[]; pp.tray.push(ns.id); if(isRot(pp)) rotAdd(pp,ns.id); sheet.id=ns.id;
     });
-    openSheet('edit'); render(); return;
+    sheet.loadOpen=false; openSheet('edit'); render(); return;
    }
 function act5(act, a, e){
     var v=act.dataset.v, sid=sheet.id;

@@ -17,17 +17,17 @@ const NAME = {}; MUSCLES.forEach(m => { NAME[m.id] = m.name; });
 const PATTERN_NAME = { squat: 'Squat', hinge: 'Hinge', single: 'Single leg', legs: 'Other leg work', push: 'Push', pull: 'Pull', arms: 'Arms', core: 'Core', carry: 'Carry', cardio: 'Cardio', mob: 'Mobility', power: 'Power', balance: 'Balance', warm: 'Warm-up', breath: 'Breathing' };
 const num = v => String(Math.round(v * 10) / 10);
 const plural = (n, one, many) => num(n) + ' ' + (Math.round(n * 10) / 10 === 1 ? one : many);
-const o0 = week => ({ week: week || null, byId: ctx.deps.exerciseIndex.byId, custom: db().customExercises, sessions: db().sessions });
+const loadOpts = week => ({ week: week || null, byId: ctx.deps.exerciseIndex.byId, custom: db().customExercises, sessions: db().sessions });
 
-export function weekPlanLoad(week) { return planLoad(weekEntries(db()), o0(week)); }
-export function blockPlanLoad() { const b = currentBlock(db()); return blockLoad(weekEntries(db()), b ? b.weeks : 1, o0()); }
-export function sessionPlanLoad(sessionId, week) { const s = db().sessions[sessionId]; return s && !s.deleted ? planLoad([{ session: s, weight: 1, day: -1 }], o0(week)) : null; }
+export function weekPlanLoad(week) { return planLoad(weekEntries(db()), loadOpts(week)); }
+export function blockPlanLoad() { const b = currentBlock(db()); return blockLoad(weekEntries(db()), b ? b.weeks : 1, loadOpts()); }
+export function sessionPlanLoad(sessionId, week) { const s = db().sessions[sessionId]; return s && !s.deleted ? planLoad([{ session: s, weight: 1, day: -1 }], loadOpts(week)) : null; }
 export function weekDoneLoad() {
   const t0 = weekStartMs(), t1 = t0 + 7 * 86400000, d = db();
   const inWeek = r => { const t = new Date(r.date).getTime(); return t >= t0 && t < t1; };
-  return doneLoad(live(d.logs).filter(inWeek), live(d.activities).filter(inWeek), o0());
+  return doneLoad(live(d.logs).filter(inWeek), live(d.activities).filter(inWeek), loadOpts());
 }
-export function logLoad(log) { return doneLoad([log], [], o0()); }
+export function logLoad(log) { return doneLoad([log], [], loadOpts()); }
 export function latestLog() { return live(db().logs).sort((a, b) => (a.date < b.date ? 1 : -1))[0] || null; }
 
 function enduranceLine(e) {
@@ -52,6 +52,7 @@ const RULES = '<details class="ta-bm-more"><summary class="ta-body-sm">How this 
 
 /* load: a result from the load engine. o = { freq: show sessions per muscle, emptyText } */
 export function loadPanelHTML(load, o) {
+  if (!load) return '';
   o = o || {};
   const ids = Object.keys(load.muscles).filter(m => load.muscles[m].sets > 0).sort((a, b) => load.muscles[b].sets - load.muscles[a].sets || (NAME[a] < NAME[b] ? -1 : 1));
   const tail = patternLine(load.patterns) + enduranceLine(load.endurance) + uncountedHTML(load.uncounted);
@@ -59,22 +60,23 @@ export function loadPanelHTML(load, o) {
   const max = load.muscles[ids[0]].sets, levels = {};
   ids.forEach(m => { levels[m] = load.muscles[m].sets / max; });
   const sel = ids.indexOf(mapState.muscle) > -1 ? mapState.muscle : null;
+  /* The detail sits right under its row, so on a phone it opens where the tap was. */
+  const detailHTML = sel ? '<div class="ta-panel ta-bm-detail" role="status"><div style="font-weight:500">' + esc(NAME[sel] || sel) + ': ' + plural(load.muscles[sel].sets, 'set', 'sets') + '</div>' +
+    load.muscles[sel].rows.map(r => '<div class="ta-bm-src"><span>' + esc(r.name) + ' <span class="ta-muted ta-body-sm">' + esc(r.session) + '</span></span><span class="ta-data ta-body-sm">' + num(r.sets) + ' ' + (r.part === 'main' ? 'main' : 'helper') + '</span></div>').join('') + '</div>' : '';
   const list = ids.map(m => {
     const x = load.muscles[m];
-    return '<button class="ta-bm-row" data-act="map-muscle" data-v="' + m + '" aria-pressed="' + (sel === m) + '">' +
+    return '<button class="ta-bm-row" data-act="map-muscle" data-v="' + esc(m) + '" aria-pressed="' + (sel === m) + '">' +
       '<span class="ta-bm-name">' + esc(NAME[m] || m) + '</span>' +
       (o.freq && x.sessions ? '<span class="ta-muted ta-body-sm ta-bm-freq">' + plural(x.sessions, 'session', 'sessions') + '</span>' : '<span></span>') +
       '<span class="ta-data ta-bm-sets">' + num(x.sets) + '</span>' +
-      '<span class="ta-meter ta-bm-bar" aria-hidden="true"><i style="width:' + Math.round(100 * levels[m]) + '%"></i></span></button>';
+      '<span class="ta-meter ta-bm-bar" aria-hidden="true"><i style="width:' + Math.round(100 * levels[m]) + '%"></i></span></button>' + (sel === m ? detailHTML : '');
   }).join('');
-  const detail = sel ? '<div class="ta-panel ta-bm-detail" role="status"><div style="font-weight:500">' + esc(NAME[sel]) + ': ' + plural(load.muscles[sel].sets, 'set', 'sets') + '</div>' +
-    load.muscles[sel].rows.map(r => '<div class="ta-bm-src"><span>' + esc(r.name) + ' <span class="ta-muted ta-body-sm">' + esc(r.session) + '</span></span><span class="ta-data ta-body-sm">' + num(r.sets) + ' ' + (r.part === 'main' ? 'main' : 'helper') + '</span></div>').join('') + '</div>' : '';
   return '<div class="ta-loadpanel">' +
-    '<div class="ta-loadpanel__grid"><div class="ta-loadpanel__map">' + bodyMapSVG(levels, { selected: sel, label: 'Body map, front and back. Most worked: ' + NAME[ids[0]] + ', ' + plural(max, 'set', 'sets') + '.' }) +
+    '<div class="ta-loadpanel__grid"><div class="ta-loadpanel__map">' + bodyMapSVG(levels, { selected: sel, label: 'Body map, front and back. Most worked: ' + (NAME[ids[0]] || ids[0]) + ', ' + plural(max, 'set', 'sets') + '.' }) +
     '<div class="ta-muted ta-body-sm ta-bm-caption"><span>Front</span><span>Back</span></div></div>' +
     '<div class="ta-loadpanel__list"><div class="ta-muted ta-body-sm" style="margin-bottom:4px">Sets for each muscle. Tap one to see where they come from.</div>' + list + '</div></div>' +
-    detail + tail + RULES + '</div>';
+    tail + RULES + '</div>';
 }
 
-export function modeChipsHTML() { return '<div class="ta-lenses" style="margin-bottom:10px">' + chipRow([['plan', 'Planned'], ['done', 'Done so far']], 'map-mode', mapState.mode) + '</div>'; }
-export function scopeChipsHTML(week) { return '<div class="ta-lenses" style="margin-bottom:10px">' + chipRow([['week', 'Week ' + week], ['block', 'Whole block']], 'map-scope', mapState.scope) + '</div>'; }
+export function modeChipsHTML() { return '<div class="ta-lenses ta-bm-chips" style="margin-bottom:10px">' + chipRow([['plan', 'Planned'], ['done', 'Done so far']], 'map-mode', mapState.mode) + '</div>'; }
+export function scopeChipsHTML(week) { return '<div class="ta-lenses ta-bm-chips" style="margin-bottom:10px">' + chipRow([['week', 'Week ' + week], ['block', 'Whole block']], 'map-scope', mapState.scope) + '</div>'; }

@@ -280,11 +280,12 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 .ta-bm-row[aria-pressed=true]{background:var(--paper-raised);box-shadow:inset 2px 0 0 var(--ink)}
 .ta-bm-bar{grid-column:1/-1;height:4px;margin:2px 0 0}
 .ta-bm-sets{min-width:36px;text-align:right}
-.ta-bm-detail{margin-top:12px;padding:12px 14px;border-radius:8px}
+.ta-bm-detail{margin:8px 0;padding:12px 14px;border-radius:8px}
 .ta-bm-src{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--rule);margin-top:6px}
 .ta-bm-line{margin:12px 0 0}
 .ta-bm-more{margin-top:10px}
 .ta-bm-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.ta-bm-chips .ta-lens{min-height:44px}
 @media (min-width:520px){.ta-loadpanel__grid{grid-template-columns:minmax(180px,260px) 1fr;align-items:start}}
 /* The overview's columns are narrow from the width where it splits into columns, so the panel stays single-column there. */
 @media (min-width:760px){.ta-overview .ta-loadpanel__grid{grid-template-columns:1fr}}

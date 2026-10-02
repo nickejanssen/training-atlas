@@ -125,4 +125,4 @@ export function sessionSheetHTML(){
   '<div style="display:flex;gap:8px;margin-top:22px;border-top:1px solid var(--rule);padding-top:14px"><button class="ta-btn ta-btn--quiet" data-act="s-dup">Duplicate</button><button class="ta-btn ta-btn--text" style="color:var(--danger)" data-act="s-del">'+(sheet.confirmDelete?'Tap again to delete':'Delete session')+'</button></div>'+
   wrap1;
 }
-export function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; sheet.loadOpen=false; S.sheetAnim=true; }
+export function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; S.sheetAnim=true; }
