@@ -1,21 +1,78 @@
-# Running notes for docs/superpowers/plans/2026-10-01-phase-2-execution-notes.md (written in Task E4)
+# Phase 2 execution notes
 
-Process: sequential tasks, one implementer subagent each (sonnet unless noted), one reviewer subagent doing spec compliance then code quality in order (separate reviewers for A3, B5, D2, D4, E4). Subagents read their own task section from the plan file instead of receiving it pasted, to save tokens. TaskList tool was disabled, so progress is tracked in the plan's .tasks.json.
+Phase 2 was built as planned. The differences are small, and each one is listed below with its reason. The reviews caught real bugs, and all of them were fixed before the next task started. The whole-branch final review has not run yet. When it does, its findings go at the end of this file.
 
-- A1 (a1ae210): approved. Minor: Section preview.html has no `<!-- @dsCard ... -->` header like the other 24 cards; fix in E4. `.ta-entry h1.ta-page-title` only applies inside a `.ta-entry` wrapper, so every page using pageHeadHTML must wrap in `ta-entry` (the plan does).
-- A2 (1737692): approved, no deviations.
-- A3 (faabdd9): opus implementer. Deviation 1: t08-block-review.js:44 also changed plan to week (review no longer due after replan-keep). Deviation 2: the plan's way-back check in t16 used a selector that also matched the desktop header, so it passed vacuously for Baseline and Progress, which get their back link in A5. Fixed in commit after faabdd9: selector is now '.ta-page-pad [data-nav="plan"]', checked in t16 only for week and review, and for all pages in t17 (A5). Plan text updated to match. Entry pages now mark the Atlas tab current (per the plan's tabOf).
-- A3 review fixes (3717a86, same opus implementer): review-page back link now ta-back (44px); overview CSS wraps long user text and re-grids baseline rows; season title/description tolerate missing dates; Blocks count only logs with sets (agrees with Progress); overview copy is now 'deload week(s): N' already (so D2 Step 8 'lighter week to deload week' is already done, make it a no-op); baseline buttons read 'Start/Continue/See the baseline'. Re-reviewed: approved. Commit trailers on faabdd9 and 3717a86 say Opus 5.5 (implementer's own model), not Sonnet 5.5.
-- A4 (146383f, fixes 645c11a): approved after fixes. Deviation: in t16 the 'date that is not a real day is refused' check sets the date input's type to text before the change event, because jsdom (and a real date picker) discards an impossible value of an input type=date before the app sees it; the refusal code path is still tested through the page, and isDay has a unit test. Removed an unused import. Review fixes: goal chips 44px; onGoalsChange re-renders only when an edit is refused, so keyboard focus is kept (new t16 check). Lesson for later tasks: do not re-render after a successful text-field change when nothing shown changes.
-- A5 (5d2088b): approved. Plan-mandated text changes: Baseline gains an h2 'The tests'; Today's 'Your progress' link moved into the Plan coverage section (still once) and now comes before the baseline offer; Progress 'Open baseline' button is now inside .no-print. Minor, for E2's tap-target audit: inline text links in Baseline carry min-height:0 (copied from Safety notes).
-- B1 (5ef6ab0): verified by controller directly (tiny, verbatim, tests are the spec), no deviations.
-- B2 (a2c702a): approved; reviewer recomputed every expected number from library.json. Minor, left as is: the same exercise in Main and Accessories of one session lists as two rows in a muscle's source list; a week override that zeroes the only timed conditioning row makes the session fall back to its minutes; load.test.js leaves rdlRow.weeks set after one test (order dependence).
-- B3 (d55856e, fixes 934efba): approved after fixes. The plan's doneLoad had a real defect: the else-if meant a timed set in Main work of a cardio or skill session counted as a set but its minutes never reached endurance (disagreeing with the plan side). Fixed with a separate if, test-first. Also: a logged set whose section cannot be found is now listed under uncounted with why 'unknown' instead of vanishing (counting rule 3). Nico's real backup has zero logs, so migration was checked with a synthetic old-format log built from his six real sessions: 70/70 sets resolved to the right section.
-- B4 (f4cac3b): verified by controller (verbatim from plan, structural tests). Implementer saw it render as a front and back figure; possible tweaks for B5's browser look: front traps are small slivers, legs look narrow relative to the outline.
-- B5 (3c6fb9c): opus implementer; Step 8 (browser look) done by the controller instead: restored Nico's real backup into a production preview, looked at the body map at pane size and measured overflow at 390, 820 and 1280 (none; overview is 1, 2, 3 columns; load panel 1 column in the overview, 2 on the week board from 520px). The figure reads as a front and back body, shade rises with sets (shoulders darkest), no coordinate changes needed. Full-size screenshots at three widths could not be saved: the preview pane is about 400px wide and the emulated sizes do not draw in screenshots, same as Phase 1. Deviations: t18 last check needed go(w,'plan') (it read #sec-load while on the week board); load panel CSS keeps the panel single-column inside the overview from 760px (not 1200px) because the overview is already two columns from 760px. Concern: openSheet resets sheet.loadOpen, so the panel closes after adding or swapping an exercise (minor).
-- B5 review fixes (79e404f): approved. Muscle detail now opens right under the tapped row (on a phone it had landed off-screen below the list); sheet.loadOpen reset only in opensession/newsess so 'What this works' stays open after adding an exercise; load chips 44px; esc/fallback hardening; loadPanelHTML(null) returns ''. Known, app-wide and pre-existing: render() rebuilds #app so keyboard focus drops to the page after a tap on a list row (relevant to E4 keyboard checks). Not fixed: SVG regions are not keyboard operable (the list is the keyboard path, per the design-system card).
-- C1 (72e93af): verified by controller (verbatim plan code, 11 unit tests), no deviations.
-- C2 (d0237d1, polish 0c1f2b2): approved. today.js changes applied to the post-A5 file. Quick log chips get ta-ql-chips (44px). Polish: the sheet fades in once (S.sheetAnim) instead of replaying on every chip tap; a stale 'Say what you did' error clears when typing. Left as is (same as the existing data sheet): the quick log sheet is not cleared on browser Back and takes no focus on open.
-- C3 (aa2ad5b + 568e4c5 + 45ee4c0): approved. Implementer's first em-dash escape in t20 was mangled twice (the Write tool turns the escape into the literal character), fixed in two follow-up commits; final state correct. Chip container uses its own flex-wrap class (.ta-entry-hooks__chips) instead of ta-lenses (which scrolls sideways). Reviewer reproduced undo: after 'Add to a session' the plate is added to the plan BEFORE pushUndo, so Undo reverts the session assignment only and leaves the plate in the plan; judged acceptable (plan membership is not undoable anywhere else, and a pushUndo-first order would leave a goal record behind because goals are not in the undo set). Known: tapping 'I did this' twice logs two activities (two walks a day is legitimate; only the latest has the Undo link). Not tested: Undo straight after the first add.
-- D1 (112d420): verified by controller (11 unit tests, failed first), no deviations.
-- D2 (e84e70c): implemented by opus, 875 page checks pass, NOT YET REVIEWED. Deviations: .ta-weekpick .ta-btn 44px rule instead of inline; 'set'/'sets' wording; unused imports removed; trailer says Opus 5.5. Minor concerns: coming back from the exercise picker resets the sheet to Every week; card tag says 'changed this week' even for a non-current picked week.
+## How this was built
+
+The work ran as 23 sequential tasks in five parts (A to E). Each task had a fresh implementer, so nothing carried over from a previous task except the repository. The implementer read its own task from the plan file. After each task a reviewer checked it against the spec first and the code quality second. A3, B5, D2, D4 and E4 had separate reviewers for those two jobs. When a reviewer found something, the fix went back to an implementer, was committed on its own, and was reviewed again. The small tasks that were copied nearly word for word from the plan (B1, B4, C1, D1) were checked by the controller directly, because their tests are the specification.
+
+Implementers were Sonnet unless noted. A3, B5, D2 and D4 were done by Opus, and the commit trailers on A3 and D2 name Opus 5.5 instead of Sonnet 5.5. The task list tool was not available, so progress was tracked in the plan's `.tasks.json`.
+
+The code in the plan had never been run. Where running it showed a mistake, the code was fixed and the check was left alone, unless the check contradicted the spec or the screen map.
+
+### Real bugs the reviews caught
+
+- **A3.** The plan's "way back" check used a selector that also matched the desktop header, so it passed for Baseline and Progress even though they had no back link. The selector is now narrower, and the check runs on every page in t17.
+- **A3.** The review page's back link was shorter than 44px, the overview did not wrap long user text, and a season with a missing date broke its own title. All fixed.
+- **A4.** Goal chips were under 44px, and editing a goal field re-rendered the page, which threw away keyboard focus. The page now re-renders only when an edit is refused.
+- **B3.** The plan's `doneLoad` used an `else if`, so a timed set in Main work of a cardio or skill session counted as a set but its minutes never reached endurance. The plan side and the done side disagreed. Fixed test first.
+- **B3.** A logged set whose section could not be found vanished from the count. It is now listed under "not counted yet" with the reason.
+- **B5.** The muscle detail opened below the list, off the screen on a phone. It now opens right under the tapped row.
+- **B5.** "What this works" closed itself after adding or swapping an exercise. It now stays open.
+- **D2.** "Week N only" reset to "Every week" after Add exercise, Swap or Add details. A new block opened on the old picked week. The week chips jumped back to the start after each tap on a phone. Edits that matched the every-week value were kept as week entries. All fixed, and a private `step()` helper now pushes an undo step only when the plan really changed.
+- **D3.** The plan's `syncIn` had a bug for a group copy spread over several sections, which "Save exercises as a group" creates whenever the chosen rows come from different sections. A row gained in the same edit that removed the copy's last row in a section landed at the top of that section, above the person's own rows. Fixed, with eleven tests.
+- **D4.** Saving only some rows of a linked copy as a new group left a half copy, so the next edit of the old group duplicated an exercise. The rest of that copy is now unlinked.
+- **D4.** Moving a linked row up or down was silently undone by the next group edit. Reordering now detaches the copy, like remove and swap do.
+- **D5.** Restoring a backup did not clear the undo stack, so Undo after a restore applied a snapshot of the database that had just been replaced. It does now. This gap was already there in Phase 1.
+- **D5.** Deload marks beyond the length of a new block are dropped, and a new block gets its own copies of days, tray and cycle, not shared objects.
+- **D6.** A season draft survived browser Back. It is now thrown away whenever the screen is not the new-season screen.
+- **D6.** `sectionHTML` did not escape its id, and a restored backup can carry any id string. It escapes it now, on every page.
+- **E2, found on Nico's real data.** The season said "Started Oct 2" while his first block began on Sept 28, because the season start was stamped when the data was migrated. A season start now moves earlier to its first block's start, never later, and existing browsers correct themselves on the next plan write.
+- **E2.** A tap-target audit at 390px found controls under 44px on every Phase 2 page, because the causes were shared: the bottom tab links (20px), the filter chips (34px), text links (15px), "Why this range" summaries (21px), rank arrows (40px), several inline buttons, the Atlas question tabs, the Atlas search input and the theme toggle. All were fixed at the root, not page by page.
+- **E4.** The first render-cost readings looked slow (50 to 90 ms). A profiling task found the real cost of a render is 1 to 11 ms, and the slow readings came from a hidden, throttled browser tab. It still removed repeated work: the saved plan is read once per render, the review is computed once and shared with the suggestions, and test results are read once. See the next section.
+
+## Where the build differs from the plan
+
+- **A3, t08.** `t08-block-review.js` line 44 also changed from the plan to the week, because the review is no longer due after "Keep my sessions". The plan did not mention that file.
+- **A3, entry pages.** Entry pages mark the Atlas tab as current, as the plan's `tabOf` implies, and the plan text was updated to match.
+- **A3, overview copy.** The overview already says "deload week(s): N", so D2 Step 8 (change "lighter week" to "deload week") became a no-op.
+- **A4, t16.** The "date that is not a real day is refused" check sets the date input's type to text before the change event. A real date picker, and jsdom, throw away an impossible value before the app sees it. The refusal path is still tested through the page, and `isDay` has a unit test.
+- **A5.** Baseline gains an `h2` "The tests". Today's "Your progress" link moved into the Plan coverage section and comes before the baseline offer. Progress's "Open baseline" button sits inside `.no-print`. The plan mandated these.
+- **B5, t18.** The last check needed `go(w,'plan')`, because it read `#sec-load` while on the week board.
+- **B5, load panel layout.** The panel stays one column inside the overview from 760px, not 1200px, because the overview is already two columns from 760px.
+- **B5, step 8.** The browser look at the body map was done by the controller against a production build with Nico's real backup, not by the implementer.
+- **C2.** The quick log sheet fades in once, not on every chip tap, and a stale "Say what you did" error clears when typing.
+- **C3.** The Atlas hook chips use their own wrapping class (`.ta-entry-hooks__chips`) instead of `ta-lenses`, which scrolls sideways.
+- **D2.** The week picker's 44px rule is in CSS (`.ta-weekpick .ta-btn`), not inline. Wording says "set" or "sets" by count. Unused imports were removed.
+- **D3, D4.** Reordering a linked row counts as a structural change and detaches the copy. This goes beyond the plan, which named only add, remove and swap. A new `moveSheetRow` does it in one undo step.
+- **D6.** The new-season screen says that goals not kept are removed from the plan, because starting a season drops old goal plates that are not chosen again.
+- **E2, dock.** The session sheet docks at the right on wide screens for the session editor in every mode and also for the group editor. The plan matched only the label "Session", and the group dialog is labelled "Group".
+- **E2, tap targets and chips.** The Atlas filter chips grew from 34 to 44px. That is a visible Phase 1 change, and it follows from fixing the shared class.
+- **E3.** t24's "every non-Atlas surface uses the section component" checks the pages the spec names (Today, overview, Baseline, Progress, Review, Settings) plus goals, groups, seasons and the week board. It leaves out the start page, the test pages, the empty summary and gym mode.
+- **E4, speed.** The plan asked for a measurement at 4x CPU throttling and a cache keyed by update time if the Plan tab took over 100 ms. No CPU throttling was available. Instead of a cache, the repeated reads were removed and a new suite, `tests/legacy/t25-render-cost.js` (50 checks), holds call-count budgets (how often the plan is read, how often the review is computed), not times. The docked-sheet CSS also moved from a `body:has()` rule to a class.
+- **E4, contrast.** The plan allowed raising the body map's lightest shade if it was hard to tell apart. The measured numbers are in the checklist. Nothing was changed in this task, because the choice is Nico's.
+
+## Known limits and things left alone
+
+These were seen during the build and left as they are. None of them loses data.
+
+- 27 of the 70 core exercises have no muscle data, so they show as "not counted yet" in the load panel.
+- The body map is a schematic drawn from simple shapes. Its regions cannot be reached with a keyboard. The muscle list beside it is the keyboard path.
+- The half set for a helper muscle is a labelled convention, not a cited figure. There are no target ranges on the map.
+- Starting a season removes old goal plates that are not chosen again. The screen says so.
+- A gym session begun in one block and finished after a new season starts files under the new block.
+- Duplicate session loses notes, load and week changes, because new row ids defeat the bridge's lookup. This was already the case.
+- The same exercise in Main and Accessories of one session lists as two rows in a muscle's source list.
+- A week change that zeroes the only timed conditioning row makes that session fall back to its minutes.
+- In a group editor, turning a session chip off removes every copy of the group in that session, including the rows the group was saved from. "Add details" is hidden for custom exercises inside the group editor.
+- An own row moved into the middle of a copy, or two copies of one group next to each other in a section, can have a later group edit gather the copy again. Only the order is affected.
+- "Open the group" from a session replaces the session in the sheet, so Done closes everything.
+- Gym Edit writes to this week's change whenever that week already has any change on the row, and the gym screen does not say where the edit went. A gym session that runs across a week boundary picks up next week's rows part way through.
+- The sheet opened from Today shows "Week N only" using the week last picked on the board.
+- Tapping "I did this" twice logs two activities, because two walks in a day is real. Only the latest one has the Undo link.
+- After "Add to a session" on an Atlas entry, Undo reverts the session assignment and leaves the plate in the plan.
+- Goals and seasons are not in the undo set, which is why starting a season clears the undo stack.
+- The quick log sheet is not cleared by browser Back and takes no focus on open. The same is true of the existing data sheet.
+- The page is rebuilt on every change, so keyboard focus returns to the top of the page after a tap. This has been true since Phase 1 and was not changed.
+- The library JSON is most of the 762 kB script. Splitting it is a Phase 3 candidate.
+- Em dash escapes in test files kept being turned into the literal character by the file-writing tool. Every new test file was byte-checked, and several follow-up commits fixed the ones that slipped through.

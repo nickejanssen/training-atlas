@@ -1,6 +1,6 @@
 # Phase 2 screen map
 
-Status: agreed by Nico on 2026-10-01 ("Screen map looks right"). He noted the Atlas may gain more plates later, so nothing here or in the build assumes a count of plates.
+Status: agreed by Nico on 2026-10-01 and built in Phase 2. ("Screen map looks right"; he noted the Atlas may gain more plates later, so nothing here or in the build assumes a count of plates.)
 
 The three tabs stay: Atlas, Plan, Today. Every screen below is one tap from its parent and has a way back to it.
 
