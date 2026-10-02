@@ -191,6 +191,20 @@ export function editSheetRow(target, rowId, fn, structural) {
   return out;
 }
 
+/* Move a row one place up (dir -1) or down (dir 1) within its section. A linked copy is detached first, in the same undo step,
+   because the order of a linked copy follows its group. Returns { detached: group name } when a copy was detached. */
+export function moveSheetRow(sessionId, rowId, dir) {
+  const at = sheetRow({ gid: null, sessionId, week: null }, rowId), out = {};
+  if (!at) return out;
+  const f = findRow(sessionRecord(sessionId), rowId), j = f.index + dir;
+  if (j < 0 || j >= f.list.length) return out;
+  step(t => {
+    if (at.group) { detachIn(t, sessionId, at.base.group.inst); out.detached = at.group.name; }
+    editSessionIn(t, sessionId, s => { const g = findRow(s, rowId); if (!g) return; const x = g.list[j]; g.list[j] = g.list[g.index]; g.list[g.index] = x; });
+  });
+  return out;
+}
+
 /* Take a row out of a session. A linked copy is detached first. One undo step. */
 export function removeSheetRow(sessionId, rowId) {
   const at = sheetRow({ gid: null, sessionId, week: null }, rowId), out = {};

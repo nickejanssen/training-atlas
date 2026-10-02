@@ -14,6 +14,32 @@ ok('the library starts empty and says how to begin',w.location.hash==='#groups'&
 // ===== make a group from scratch =====
 click(w,'[data-act="group-new"]');
 ok('New group opens the group editor',groups(w).length===1&&/Goes into/.test(sheetT(w))&&$(w,'#sheet-root [data-g="name"]').value==='New group');
+const clearToasts=()=>{$(w,'#toast-root').innerHTML='';};
+// a name that is refused, and a group with nothing in it yet
+change(w,'#sheet-root [data-g="name"]','   ');
+ok('an empty name is refused in plain words and the box gets the old name back',/A group needs a name\./.test(toastT(w))&&$(w,'#sheet-root [data-g="name"]').value==='New group'&&groups(w)[0].name==='New group');
+ok('an empty group cannot be put in a session yet, and says why',$$(w,'[data-act="g-use"]').length===7&&$$(w,'[data-act="g-use"]').every(b=>b.disabled&&b.getAttribute('aria-disabled')==='true')&&/Add an exercise first, then choose where it is used\./.test(sheetT(w)));
+click(w,'[data-act="g-use"][data-id="S1"]');
+ok('tapping a session does nothing while the group is empty',SIDS.every(id=>sec(w,id,'warmup').length===0));
+click(w,'#sheet-root [data-act="pickex"]');key(w,'Escape');
+ok('Escape in the picker goes back to the group',/Goes into/.test(sheetT(w))&&has(w,'#sheet-root [data-g="name"]'));
+click(w,'[data-act="g-delete"]');key(w,'Escape');
+ok('Escape in the group editor closes it',$(w,'#sheet-root').textContent==='');
+go(w,'week');click(w,'[data-act="opensession"][data-id="S1"]');
+ok('the next sheet is the session, not the group',$(w,'#sheet-root .ta-sheet').getAttribute('aria-label')==='Session'&&/Delete session/.test(sheetT(w))&&!/Tap again/.test(sheetT(w)));
+click(w,'#sheet-root [data-act="pickgroup"][data-sec="cool"]');clearToasts();
+click(w,'[data-act="g-add-here"]');
+ok('an empty group is not added to a session, and it says why',/That group has no exercises yet\./.test(toastT(w))&&sec(w,'S1','cool').length===0&&has(w,'[data-act="g-add-here"]'));
+key(w,'Escape');
+ok('Escape in the group list goes back to the session',/Changes apply to/.test(sheetT(w)));
+click(w,'#sheet-root [data-act="s-select"]');click(w,'[data-act="sel-toggle"]');input(w,'#g-new-name','Half typed');key(w,'Escape');
+ok('Escape in Save exercises as a group goes back to the session',/Changes apply to/.test(sheetT(w))&&groups(w).length===1);
+click(w,'#sheet-root [data-act="s-select"]');
+ok('what was ticked before does not carry over',$$(w,'[data-act="sel-toggle"][aria-pressed="true"]').length===0&&$(w,'#g-new-name').value==='');
+key(w,'Escape');key(w,'Escape');clearToasts();
+go(w,'groups');click(w,'[data-act="undo"]');
+ok('none of that took an undo step: one Undo takes back the new group',groups(w).length===0&&$(w,'#app [data-act="undo"]').disabled);
+click(w,'[data-act="group-new"]');
 change(w,'#sheet-root [data-g="name"]','Warm-up A');
 ok('it can be named',groups(w)[0].name==='Warm-up A');
 ok('it goes into the warm-up unless you say otherwise',$(w,'[data-act="g-section"][aria-pressed="true"]').getAttribute('data-v')==='warmup');
@@ -37,6 +63,20 @@ click(w,'[data-act="g-rowdown"][data-item="'+G().rows[0].id+'"]');
 ok('reordering the group reorders every session',SIDS.every(id=>sec(w,id,'warmup').map(r=>r.name).join()==='Leg swings,Jump rope'));
 click(w,'[data-act="closesession"]');
 ok('the library shows the group, its size and its uses',/Warm-up A/.test(txt(w))&&/2 exercises/.test(txt(w))&&/used in 7 sessions/.test(txt(w)));
+
+// ===== moving a linked row in one session detaches that copy =====
+const order=id=>sec(w,id,'warmup').map(r=>r.name).join();
+go(w,'week');click(w,'[data-act="opensession"][data-id="S4"]');clearToasts();
+click(w,'#sheet-root [data-act="itemdown"][data-item="'+sec(w,'S4','warmup')[0].id+'"]');
+ok('moving a linked row detaches that session\'s copy first, and says so',order('S4')==='Jump rope,Leg swings'&&sec(w,'S4','warmup').every(r=>!r.group)&&/Detached from Warm-up A, so only this session changed\./.test(toastT(w))&&order('S5')==='Leg swings,Jump rope');
+click(w,'[data-act="closesession"]');click(w,'[data-act="undo"]');
+ok('and Undo puts the order and the links back in one step',order('S4')==='Leg swings,Jump rope'&&sec(w,'S4','warmup').every(r=>r.group&&r.group.id===G().id));
+click(w,'[data-act="opensession"][data-id="S4"]');click(w,'#sheet-root [data-act="itemdown"][data-item="'+sec(w,'S4','warmup')[0].id+'"]');click(w,'[data-act="closesession"]');
+go(w,'groups');click(w,'[data-act="group-open"]');
+click(w,'#sheet-root [data-act="rx-rest-inc"][data-row="'+G().rows[0].id+'"]');
+click(w,'[data-act="closesession"]');
+ok('a later change to the group leaves the moved copy alone',order('S4')==='Jump rope,Leg swings'&&sec(w,'S4','warmup').every(r=>!r.group)&&order('S5')==='Leg swings,Jump rope'&&G().rows[0].rest&&G().rows[0].rest.sec===15&&sec(w,'S5','warmup')[0].rest&&sec(w,'S5','warmup')[0].rest.sec===15&&sec(w,'S4','warmup')[1].rest===null);
+clearToasts();
 
 // ===== inside a session =====
 go(w,'week');click(w,'[data-act="opensession"][data-id="S1"]');
@@ -85,6 +125,9 @@ click(w,'[data-act="closesession"]');
 go(w,'groups');click(w,$$(w,'[data-act="group-open"]').find(b=>/Warm-up A/.test(b.textContent)));
 click(w,'[data-act="g-delete"]');
 ok('deleting asks for a second tap',groups(w).length===2&&/Tap again to delete/.test(sheetT(w)));
+key(w,'Escape');click(w,$$(w,'[data-act="group-open"]').find(b=>/Warm-up A/.test(b.textContent)));
+ok('a first tap on Delete is forgotten once the editor closes',/Delete group/.test(sheetT(w))&&!/Tap again/.test(sheetT(w))&&groups(w).length===2);
+click(w,'[data-act="g-delete"]');
 click(w,'[data-act="g-delete"]');
 ok('the group goes and its exercises stay in the sessions, unlinked',groups(w).length===1&&sec(w,'S5','warmup').length===2&&sec(w,'S5','warmup').every(r=>!r.group)&&/Its exercises stay in your sessions/.test(toastT(w)));
 click(w,'[data-act="undo"]');

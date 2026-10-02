@@ -50,7 +50,11 @@ export function groupFromRowsIn(t, sessionId, rowIds, name) {
   const inst = t.newId('gi'), map = {};
   const rows = picked.map(p => { const gr = Object.assign({ id: t.newId('gr') }, fieldsOf(p.row)); map[p.row.id] = gr.id; return gr; });
   const group = patchRecord(t, 'groups', made.group.id, { rows });
-  editSession(t, s, d => SECTION_KEYS.forEach(k => (d.sections[k] || []).forEach(r => { if (map[r.id]) r.group = { id: group.id, rowId: map[r.id], inst }; })));
+  const oldInsts = new Set(picked.filter(p => p.row.group).map(p => p.row.group.inst));   // a copy that loses some rows is no longer whole: the rest stand on their own
+  editSession(t, s, d => SECTION_KEYS.forEach(k => (d.sections[k] || []).forEach(r => {
+    if (map[r.id]) r.group = { id: group.id, rowId: map[r.id], inst };
+    else if (r.group && oldInsts.has(r.group.inst)) r.group = null;
+  })));
   return { ok: true, group };
 }
 

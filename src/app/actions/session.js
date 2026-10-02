@@ -1,6 +1,6 @@
 import { customIdFor } from './custom.js';
 import { addExerciseToGroup } from './groups.js';
-import { editSheetRow, removeSheetRow, sheetRow } from '../plan-edit.js';
+import { editSheetRow, moveSheetRow, removeSheetRow, sheetRow } from '../plan-edit.js';
 import { reviewContext } from '../data-access.js';
 import { S } from '../context.js';
 import { mutate } from '../data-access.js';
@@ -31,7 +31,11 @@ function act5(act, a, e){
    }
 function act6(act, a, e){
     var iid=act.dataset.item, sid2=sheet.id;
-    if(a==='itemrm'){ var at6=sheetRow({gid:null,sessionId:sid2,week:null},iid); if(at6&&at6.group){ var out6=removeSheetRow(sid2,iid); render(); toast('Detached from '+out6.detached+', so only this session changed.'); return; } }
+    var at6=sheetRow({gid:null,sessionId:sid2,week:null},iid);
+    if(at6&&at6.group){   // removing or moving a linked row is a change to this session only: its copy is detached first, in the same undo step
+     var out6=a==='itemrm'?removeSheetRow(sid2,iid):moveSheetRow(sid2,iid,a==='itemup'?-1:1);
+     render(); if(out6.detached) toast('Detached from '+out6.detached+', so only this session changed.'); return;
+    }
     mutate(function(pp){ var ss=pp.sessions[sid2]; if(!ss) return; var f=findItem(ss,iid); if(!f) return;
      if(a==='itemrm') f.arr.splice(f.idx,1);
      else { var j=f.idx+(a==='itemup'?-1:1); if(j<0||j>=f.arr.length) return; var t=f.arr[j]; f.arr[j]=f.arr[f.idx]; f.arr[f.idx]=t; }

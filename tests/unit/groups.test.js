@@ -42,6 +42,17 @@ describe('making a group', () => {
     expect(groupFromRowsIn(t, 's1', ['w1'], '').error).toBe('A group needs a name.');
     expect(live(t.db.groups)).toEqual([]);
   });
+  it('saving some rows of a linked copy as a new group leaves no half copy behind', () => {
+    const t = tools(db1());
+    const a = groupFromRowsIn(t, 's1', ['w1', 'w2'], 'Warm-up A').group;
+    groupFromRowsIn(t, 's1', ['w1'], 'Just rope');
+    editGroupIn(t, a.id, g => { g.rows[1].sets = 5; });
+    expect(names(t.db, 's1', 'warmup')).toEqual(['Jump rope', 'Leg swings', 'Cat-cow']);
+    const w = t.db.sessions.s1.sections.warmup;
+    expect(w[0].group.id).not.toBe(a.id);
+    expect(w[1].group).toBeNull();
+    expect(w[1].sets).toBe(1);
+  });
 });
 
 describe('using a group', () => {

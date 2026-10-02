@@ -16,6 +16,7 @@ function newGroup() { const r = step(t => createGroupIn(t, { name: 'New group', 
 function open(act) { openGroup(attr(act, 'id')); }
 function section(act) { editGroup(g => { g.section = attr(act, 'v'); }); render(); }
 function use(act) {
+  const g = db().groups[sheet.gid]; if (!g || g.deleted || !g.rows.length) return;   // an empty group has nothing to put in a session yet
   const id = attr(act, 'id'), on = act.getAttribute('aria-pressed') !== 'true';
   step(t => (on ? addGroupToSessionIn(t, sheet.gid, id) : removeGroupFromSessionIn(t, sheet.gid, id)));
   render();
@@ -37,6 +38,7 @@ function detach(act) { const inst = attr(act, 'inst'); step(t => detachIn(t, she
 function pickGroup(act) { sheet.sec = attr(act, 'sec'); sheet.mode = 'pickgroup'; S.sheetAnim = true; render(); }
 function addHere(act) {
   const g = db().groups[attr(act, 'id')]; if (!g || g.deleted) return;
+  if (!g.rows.length) { toast('That group has no exercises yet.'); return; }
   step(t => addGroupToSessionIn(t, g.id, sheet.id, sheet.sec));
   sheet.mode = 'edit'; S.sheetAnim = true; render(); toast(g.name + ' added.');
 }

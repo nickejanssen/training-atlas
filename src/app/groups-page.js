@@ -11,7 +11,7 @@ import { groupUses } from '../storage/groups.js';
 import { SECTION_KEYS, live } from '../storage/records.js';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
-const sorted = () => live(db().groups).sort((a, b) => (a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1));
+const sorted = () => live(db().groups).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
 
 export function groupsHTML() {
   if (!isCommitted()) return needsPlanHTML('Groups');
@@ -33,14 +33,15 @@ export function groupEditorHTML() {
   const d = db(), g = d.groups[sheet.gid], pp = ppLoad();
   if (!g || g.deleted) return '<p class="ta-body-sm">That group is not here any more.</p><button class="ta-btn" data-act="closesession">Close</button>';
   const used = {}; groupUses(d, g.id).forEach(u => { used[u.sessionId] = 1; });
-  const ids = pp ? Object.keys(pp.sessions) : [];
+  const ids = pp ? Object.keys(pp.sessions) : [], none = !g.rows.length;
   return '<div style="display:flex;gap:10px;align-items:center"><input class="ta-in" style="height:44px;font:500 20px/1.2 var(--f-display)" maxlength="40" data-g="name" value="' + esc(g.name) + '" aria-label="Group name"><button class="ta-btn" data-act="closesession">Done</button></div>' +
     '<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Goes into</div><div class="ta-lenses ta-group-chips" style="flex-wrap:wrap" role="group" aria-label="Goes into">' + chipRow(SECTIONS.map(s => [s.k, s.label]), 'g-section', g.section) + '</div>' +
     '<div style="margin:18px 0 8px"><span style="font-weight:500">Exercises</span> <span class="ta-muted ta-body-sm">A change here changes every session that uses this group.</span></div>' +
     g.rows.map((r, i) => itemRowHTML(g.section, { id: r.id }, i, g.rows.length)).join('') +
     '<button class="ta-btn ta-btn--quiet" data-act="pickex" data-sec="' + esc(g.section) + '">Add exercise</button>' +
     '<div style="margin:22px 0 6px"><span style="font-weight:500">Used in</span> <span class="ta-muted ta-body-sm">Tap a session to add this group to it, or to take it out.</span></div>' +
-    (ids.length ? '<div class="ta-lenses ta-group-chips" style="flex-wrap:wrap" role="group" aria-label="Used in">' + ids.map(id => '<button class="ta-lens" data-act="g-use" data-id="' + esc(id) + '" aria-pressed="' + !!used[id] + '">' + esc(pp.sessions[id].name) + '</button>').join('') + '</div>' : '<p class="ta-muted ta-body-sm" style="margin:0">Your plan has no sessions yet.</p>') +
+    (ids.length && none ? '<p class="ta-muted ta-body-sm" style="margin:0 0 6px">Add an exercise first, then choose where it is used.</p>' : '') +
+    (ids.length ? '<div class="ta-lenses ta-group-chips" style="flex-wrap:wrap" role="group" aria-label="Used in">' + ids.map(id => '<button class="ta-lens" data-act="g-use" data-id="' + esc(id) + '" aria-pressed="' + !!used[id] + '"' + (none ? ' disabled aria-disabled="true"' : '') + '>' + esc(pp.sessions[id].name) + '</button>').join('') + '</div>' : '<p class="ta-muted ta-body-sm" style="margin:0">Your plan has no sessions yet.</p>') +
     '<div style="margin-top:22px;border-top:1px solid var(--rule);padding-top:14px"><button class="ta-btn ta-btn--text" style="color:var(--danger)" data-act="g-delete">' + (sheet.confirmDelete ? 'Tap again to delete. Its exercises stay in your sessions.' : 'Delete group') + '</button></div>';
 }
 
