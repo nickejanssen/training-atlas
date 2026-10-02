@@ -113,16 +113,18 @@ function sectionOfLogged(set, session, byId) {
   return x && x.section ? x.section : null;
 }
 
-/* logs: log records. activities: activity records. o = { byId, custom, sessions } where sessions is the sessions collection. */
+/* logs: log records. activities: activity records. o = { byId, custom, sessions } where sessions is the sessions collection.
+   Callers must pass live (not deleted) logs and activities. */
 export function doneLoad(logs, activities, o) {
   const out = emptyLoad();
   for (const log of logs) {
     const s = o.sessions ? o.sessions[log.sessionId] : null, hit = {};
     for (const set of (log.sets || [])) {
       const sec = sectionOfLogged(set, s, o.byId);
-      if (WORK_SECTIONS.indexOf(sec) > -1) {
-        addSets(out, exerciseOf(set, o.byId, o.custom), 1, { key: log.sessionId + '/' + (set.exerciseId || set.customExerciseId || set.name), sessionId: log.sessionId, session: log.name, rowId: null, name: set.name }, hit);
-      } else if (set.kind === 'time' && set.durationSec && (sec === 'cond' || (sec === 'main' && s && isEndurance(s)))) {
+      const src = { key: log.sessionId + '/' + (set.exerciseId || set.customExerciseId || set.name), sessionId: log.sessionId, session: log.name, rowId: null, name: set.name };
+      if (WORK_SECTIONS.indexOf(sec) > -1) addSets(out, exerciseOf(set, o.byId, o.custom), 1, src, hit);
+      else if (!sec) out.uncounted.push({ sessionId: src.sessionId, session: src.session, rowId: null, name: set.name, sets: 1, why: 'unknown' });
+      if (set.kind === 'time' && set.durationSec && (sec === 'cond' || (sec === 'main' && s && isEndurance(s)))) {
         addMinutes(out, levelFor(set.effort ? { kind: 'level', level: set.effort } : null, s ? s.int : 'moderate'), set.durationSec / 60);
       }
     }

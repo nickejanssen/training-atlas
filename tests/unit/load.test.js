@@ -155,3 +155,27 @@ describe('load from what was logged', () => {
     expect(doneLoad([], acts, opts({ sessions }))).toMatchObject({ sets: 0, endurance: { easy: 30, moderate: 0, hard: 60, minutes: 90, km: 8.22 } });
   });
 });
+
+describe('load from what was logged, review fixes', () => {
+  const set = (exerciseId, extra) => Object.assign({ exerciseId, customExerciseId: null, name: byId[exerciseId].name, kind: 'time', i: 0, set: 1, t: 1 }, extra || {});
+  const when = '2026-10-01T10:00:00.000Z';
+  it('counts a timed set in Main work of a cardio session as a set and as endurance minutes', () => {
+    const sessions = { C: session('C', 'Cardio', 'cardio', { main: [row('z2bike', 1)] }, { int: 'easy' }) };
+    const log = { sessionId: 'C', name: 'Cardio', date: when, sets: [set('z2bike', { sec: 'main', durationSec: 1800 })] };
+    const load = doneLoad([log], [], opts({ sessions }));
+    expect(load.sets).toBe(1); expect(sets(load, 'quads')).toBe(1);
+    expect(load.endurance).toEqual({ easy: 30, moderate: 0, hard: 0, minutes: 30, km: 0 });
+  });
+  it('adds no endurance for a timed set in Main work of a strength session, or in Accessories', () => {
+    const sessions = { S: session('S', 'Strength', 'strength', { main: [row('z2bike', 1)], acc: [row('plank', 1)] }) };
+    const log = { sessionId: 'S', name: 'Strength', date: when, sets: [set('z2bike', { sec: 'main', durationSec: 1800 }), set('plank', { sec: 'acc', durationSec: 60 })] };
+    const load = doneLoad([log], [], opts({ sessions }));
+    expect(load.sets).toBe(2); expect(load.endurance.minutes).toBe(0);
+  });
+  it('lists a set whose section cannot be found as not counted', () => {
+    const log = { sessionId: 'gone', name: 'Old session', date: when, sets: [{ exerciseId: null, customExerciseId: 'cx1', name: 'Sled drag', kind: 'reps', i: 0, set: 1, t: 1 }] };
+    const load = doneLoad([log], [], opts({ sessions: {} }));
+    expect(load.sets).toBe(0);
+    expect(load.uncounted).toEqual([{ sessionId: 'gone', session: 'Old session', rowId: null, name: 'Sled drag', sets: 1, why: 'unknown' }]);
+  });
+});
