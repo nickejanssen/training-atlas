@@ -4,7 +4,9 @@ import { S, ctx } from './context.js';
 import { storageBannerGymHTML } from './chrome.js';
 import { loadPractice, ppLoad, savePractice, unitPref } from './data-access.js';
 import { esc } from './html.js';
+import { latestLog, loadPanelHTML, logLoad } from './load-panel.js';
 import { render } from './router.js';
+import { sectionHTML } from './section.js';
 import { lighten } from '../engine/plan-builder.js';
 import { fmtSet, groupSets } from '../engine/progress.js';
 import { flatItems, isRot, restSeconds, rotIds, setsOf, weekNumber } from '../engine/schedule.js';
@@ -21,6 +23,7 @@ export function summaryHTML(){
  var when=''; try{ when=new Date(l.date).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); }catch(e){}
  return '<div class="ta-entry" style="max-width:640px"><div class="ta-muted ta-body-sm">'+esc(when)+'</div><h1 class="ta-display" style="font-size:28px;margin:6px 0 4px">Session logged.</h1>'+
   '<p class="ta-muted ta-body-sm" style="margin:0 0 16px">'+esc(l.name||'Session')+' \u00b7 about '+mins+' min \u00b7 '+l.sets.length+' set'+(l.sets.length===1?'':'s')+' across '+groups.length+' exercise'+(groups.length===1?'':'s')+'</p>'+rows+
+  (function(){ var lg=latestLog(); return lg?sectionHTML({id:'summary-load',title:'What this session worked',body:loadPanelHTML(logLoad(lg),{emptyText:'Nothing in Main work or Accessories was logged.'})}):''; })()+
   '<div style="margin-top:24px"><button class="ta-btn ta-btn--commit ta-btn--block" data-nav="today">Back to Today</button><p style="margin:12px 0 0;text-align:center"><button class="ta-btn ta-btn--text" data-nav="progress">See your progress</button></p></div></div>';
 }
 

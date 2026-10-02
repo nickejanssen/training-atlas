@@ -32,9 +32,10 @@ import { actions as rowActions, onRowChange } from './actions/rows.js';
 import { actions as customActions } from './actions/custom.js';
 import { actions as settingsActions } from './actions/settings.js';
 import { actions as goalsActions, onGoalsChange } from './actions/goals.js';
+import { actions as loadActions } from './actions/load.js';
 
 /* One table per screen, merged. A click on [data-act="name"] runs ACTIONS[name]. */
-const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions);
+const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions, loadActions);
 
 /* Everything that happens once, at start, in the order the original file ran it. */
 export function startApp(LS, store, deps, reload){
@@ -82,7 +83,7 @@ export function startApp(LS, store, deps, reload){
   if(lens){ atlasState.lens=lens.dataset.lens; markLensChosen(); render(); return; }
   var act=e.target.closest('[data-act]');
   if(act){
-   var a=act.dataset.act;
+   var a=act.getAttribute('data-act');
    var fn=ACTIONS[a]; if(fn){ fn(act,a,e); return; }
   }
  });

@@ -2,7 +2,9 @@ import { reviewContext } from './data-access.js';
 import { S, ctx } from './context.js';
 import { mutate, ppLoad } from './data-access.js';
 import { chipRow, esc } from './html.js';
+import { blockPlanLoad, loadPanelHTML, mapState, scopeChipsHTML, weekPlanLoad } from './load-panel.js';
 import { render } from './router.js';
+import { sectionHTML } from './section.js';
 import { byNo } from '../data/atlas.js';
 import { DAYS, INT, TYPES } from '../engine/constants.js';
 import { reviewCompute } from '../engine/review.js';
@@ -61,7 +63,10 @@ export function weekBoardHTML(){
   '<div class="ta-lenses" style="margin:0 0 6px">'+chipRow([['week','Fixed days'],['rotation','Rotation']],'set-mode',rot?'rotation':'week')+'</div>'+
   '<p class="ta-muted ta-body-sm" style="margin:0 0 18px">'+(rot?'Sessions run in order, on whatever days you train. The next one is always waiting.':'Each session lives on a set day.')+'</p>'+
   (Object.keys(pp.sessions).length?'':'<div class="ta-panel" style="margin:0 0 18px;padding:14px 16px;border-radius:8px"><div class="ta-display" style="font-size:19px">This plan is blank.</div><div class="ta-muted ta-body-sm" style="margin:6px 0 12px">Add a session, then give it exercises and a day. You can start empty or from a suggestion.</div><button class="ta-btn ta-btn--commit" data-act="addsession">Add your first session</button></div>')+
-  (rot?rotBodyHTML(pp):fixedBodyHTML(pp))+'</div>';
+  (rot?rotBodyHTML(pp):fixedBodyHTML(pp))+
+  sectionHTML({id:'board-load',title:'Training load',desc:mapState.scope==='block'?'Every week of this block added up: '+pp.weeks+' weeks.':'What week '+wk+' asks of each muscle.',
+   body:scopeChipsHTML(wk)+loadPanelHTML(mapState.scope==='block'?blockPlanLoad():weekPlanLoad(wk),{freq:mapState.scope!=='block'})})+
+  '</div>';
 }
 export function wireWeekDrag(){
  var root=document.getElementById('app');

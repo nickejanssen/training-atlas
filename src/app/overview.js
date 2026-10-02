@@ -2,6 +2,7 @@
 import { db } from './db.js';
 import { latestEntry, ppLoad, reviewContext } from './data-access.js';
 import { esc, pgDate } from './html.js';
+import { loadPanelHTML, mapState, modeChipsHTML, weekDoneLoad, weekPlanLoad } from './load-panel.js';
 import { fmtResult } from './progress-page.js';
 import { pageHeadHTML, sectionHTML } from './section.js';
 import { rotWeekHTML, weekStripHTML } from './today.js';
@@ -61,6 +62,13 @@ function weekSection(pp) {
     body: (rot ? rotWeekHTML(pp) : weekStripHTML(pp)) + '<p class="ta-body-sm" style="margin:0">' + esc(line) + '</p>' });
 }
 
+function loadSection(pp) {
+  const done = mapState.mode === 'done';
+  return sectionHTML({ id: 'load', title: 'Training load',
+    desc: done ? 'What you have logged since Monday.' : 'What this week asks of each muscle, counted from your plan.',
+    body: modeChipsHTML() + loadPanelHTML(done ? weekDoneLoad() : weekPlanLoad(weekNumber(pp)), { freq: !done, emptyText: done ? 'Nothing logged this week yet.' : '' }) });
+}
+
 function reviewSection(pp) {
   const rc = reviewContext(), rv = reviewCompute(pp, rc), scored = rv.m.scheduled > 0, top = scored ? buildSuggestions(pp, rc)[0] : null;
   return sectionHTML({ id: 'review', title: 'Review',
@@ -96,7 +104,7 @@ export function overviewHTML() {
     pageHeadHTML({ kicker: 'Block ' + (pp.block || 1) + ' · week ' + weekNumber(pp) + ' of ' + pp.weeks, title: 'Your plan' }) +
     '<div class="ta-overview">' +
     '<div class="ta-overview__col">' + seasonSection(d, season) + blocksSection(d, season, pp) + '</div>' +
-    '<div class="ta-overview__col">' + weekSection(pp) + reviewSection(pp) + '</div>' +
+    '<div class="ta-overview__col">' + weekSection(pp) + loadSection(pp) + reviewSection(pp) + '</div>' +
     '<div class="ta-overview__col">' + baselineSection() + progressSection(pp) + '</div>' +
     '</div></div>';
 }

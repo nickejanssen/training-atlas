@@ -11,10 +11,11 @@ import { LIB } from '../data/library.js';
 import MUSCLES from '../../data/muscles.json';
 import { DAYS, SECMAP, SECTIONS, TYPES, TYPE_ORDER } from '../engine/constants.js';
 import { sessionNotes } from '../engine/review.js';
-import { isRot, whereIs } from '../engine/schedule.js';
+import { isRot, weekNumber, whereIs } from '../engine/schedule.js';
+import { loadPanelHTML, sessionPlanLoad } from './load-panel.js';
 
 /* ===== Planner workspace: week board, Unscheduled tray, session sheet ===== */
-export var sheet={open:false,mode:'edit',id:null,sec:null,q:'',all:false,mine:true,muscle:null,confirmDelete:false};
+export var sheet={open:false,mode:'edit',id:null,sec:null,q:'',all:false,mine:true,muscle:null,confirmDelete:false,loadOpen:false};
 var MEASURES=[['reps','Reps'],['time','Time'],['distance','Distance']];
 var LEVELS=[['easy','Easy'],['hard','Hard'],['max','Max']];
 function shown(target,which){ if(!target) return ''; var v=target[which]; if(target.measure==='time'&&target.unit==='min') v=v/60; return which==='hi'&&target.hi===target.lo?'':String(Math.round(v*100)/100); }
@@ -119,8 +120,9 @@ export function sessionSheetHTML(){
   (isRot(pp)?'<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Rotation</div><div class="ta-lenses">'+chipRow([[1,'In the rotation'],[0,'Not in the rotation']],'s-rot',(pp.cycle||[]).indexOf(s.id)>-1?1:0)+'</div>':'<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Day</div><div class="ta-lenses" style="flex-wrap:wrap">'+chipRow(DAYS.map(function(x,i){return [i,x];}).concat([[-1,'Not scheduled']]),'s-day',d)+'</div>')+
   '<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px">'+fieldHTML('Minutes','data-f="min" inputmode="numeric"',s.min||'')+fieldHTML('Notes','data-f="notes"',s.notes||'')+'</div>'+
   (notes.length?'<div class="ta-panel" style="margin-top:16px;padding:10px 12px;border-radius:8px" role="status">'+notes.map(function(t){return '<div class="ta-body-sm" style="margin:2px 0">'+esc(t)+'</div>';}).join('')+'</div>':'')+
+  '<div style="margin-top:14px"><button class="ta-btn ta-btn--quiet" data-act="sheet-load" aria-expanded="'+!!sheet.loadOpen+'">'+(sheet.loadOpen?'Hide what this works':'What this works')+'</button>'+(sheet.loadOpen?'<div style="margin-top:12px">'+loadPanelHTML(sessionPlanLoad(s.id,weekNumber(pp)),{})+'</div>':'')+'</div>'+
   secs+
   '<div style="display:flex;gap:8px;margin-top:22px;border-top:1px solid var(--rule);padding-top:14px"><button class="ta-btn ta-btn--quiet" data-act="s-dup">Duplicate</button><button class="ta-btn ta-btn--text" style="color:var(--danger)" data-act="s-del">'+(sheet.confirmDelete?'Tap again to delete':'Delete session')+'</button></div>'+
   wrap1;
 }
-export function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; S.sheetAnim=true; }
+export function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; sheet.loadOpen=false; S.sheetAnim=true; }
