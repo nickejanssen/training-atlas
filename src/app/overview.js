@@ -26,15 +26,17 @@ function seasonSection(d, season) {
           (g.target ? '<span class="ta-muted ta-body-sm ta-ov-goal-note">' + esc(g.target) + (g.date ? ', by ' + esc(pgDate(g.date)) : '') + '</span>' : '') + '</li>';
       }).join('') + '</ol>'
     : '<p class="ta-muted ta-body-sm" style="margin:0">No goals chosen. The review uses general fitness until you pick one.</p>';
-  return sectionHTML({ id: 'season', title: season.name,
-    desc: 'Started ' + pgDate(season.startedAt) + (season.targetDate ? '. Aiming for ' + pgDate(season.targetDate) : '') + '.',
+  const started = pgDate(season.startedAt), aim = pgDate(season.targetDate);
+  const parts = (started ? ['Started ' + started] : []).concat(aim ? ['Aiming for ' + aim] : []);
+  return sectionHTML({ id: 'season', title: season.name || 'Season',
+    desc: parts.length ? parts.join('. ') + '.' : '',
     body: list });
 }
 
 function blocksSection(d, season, pp) {
   const cur = currentBlock(d), wk = weekNumber(pp);
   const rows = seasonBlocks(d, season.id).map(b => {
-    const isCur = !!cur && b.id === cur.id, n = blockLogs(d, b.number).length, kinds = b.weekKinds || {};
+    const isCur = !!cur && b.id === cur.id, n = blockLogs(d, b.number).filter(l => l.sets && l.sets.length).length, kinds = b.weekKinds || {};
     let cells = '';
     for (let i = 1; i <= b.weeks; i++) {
       const st = !isCur || i < wk ? 'done' : (i === wk ? 'now' : 'ahead');
@@ -43,7 +45,7 @@ function blocksSection(d, season, pp) {
     const deloads = Object.keys(kinds).filter(k => kinds[k] === 'deload');
     const where = isCur ? 'Week ' + wk + ' of ' + b.weeks : 'Finished';
     return '<div class="ta-ov-block"><div class="ta-ov-block__head"><span style="font-weight:500">Block ' + b.number + '</span>' +
-      '<span class="ta-muted ta-body-sm">' + where + ' · ' + plural(n, 'session', 'sessions') + ' logged' + (deloads.length ? ' · lighter week: ' + deloads.join(', ') : '') + '</span></div>' +
+      '<span class="ta-muted ta-body-sm">' + where + ' · ' + plural(n, 'session', 'sessions') + ' logged' + (deloads.length ? ' · ' + (deloads.length === 1 ? 'deload week: ' : 'deload weeks: ') + deloads.join(', ') : '') + '</span></div>' +
       '<div class="ta-ov-weeks" role="img" aria-label="' + (isCur ? 'Week ' + wk + ' of ' + b.weeks : 'All ' + b.weeks + ' weeks finished') + '">' + cells + '</div></div>';
   }).join('');
   return sectionHTML({ id: 'blocks', title: 'Blocks', desc: 'A block is a run of weeks with the same sessions. At the end you look at what happened and plan the next one.', body: rows });
@@ -76,7 +78,7 @@ function baselineSection() {
   const rows = done.map(t => { const e = latestEntry(t.id);
     return '<div class="ta-ov-row"><span>' + esc(t.name) + '</span><span class="ta-data ta-body-sm">' + esc(fmtResult(t.id, e)) + '</span><span class="ta-muted ta-body-sm">' + esc(pgDate(e.date)) + '</span></div>'; }).join('');
   return sectionHTML({ id: 'baseline', title: 'Baseline', desc: line,
-    actions: '<button class="ta-btn ta-btn--quiet" data-nav="baseline">' + (todo ? (done.length ? 'Continue' : 'Start') : 'Open') + '</button>', body: rows });
+    actions: '<button class="ta-btn ta-btn--quiet" data-nav="baseline">' + (todo ? (done.length ? 'Continue the baseline' : 'Start the baseline') : 'See the baseline') + '</button>', body: rows });
 }
 
 function progressSection(pp) {

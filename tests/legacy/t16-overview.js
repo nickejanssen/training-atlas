@@ -40,6 +40,9 @@ go(w,'today');click(w,'[data-act="startsession"]');
 while(!/That is the session/.test(txt(w))) click(w,'[data-act="gymdone"]');
 click(w,'[data-act="gymfinish"]');go(w,'plan');
 ok('after a session the block and progress say one is logged',/1 session logged/.test(sec(w,'blocks'))&&/1 session logged since/.test(sec(w,'progress')));
+go(w,'today');click(w,'[data-act="startsession"]');click(w,'[data-act="gymleave"]');click(w,'[data-act="gymfinish"]');go(w,'plan');
+const nLogged=s=>{const m=/(\d+) sessions? logged/.exec(s);return m?+m[1]:-1;};
+ok('a session left with no sets is not counted, and Blocks and Progress agree',PP(w).log.some(l=>l.status==='skipped'&&!l.sets.length)&&nLogged(sec(w,'blocks'))===1&&nLogged(sec(w,'progress'))===1);
 w.__shift+=7*DAY;w.eval('render()');
 ok('a week later the timeline has moved on',/Week 2 of 8/.test(sec(w,'blocks'))&&$$(w,'#sec-blocks .ta-ov-week.is-done').length===1);
 

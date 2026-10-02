@@ -239,8 +239,10 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 .ta-ov-week.is-now{background:transparent;border:1.5px solid var(--rule-strong)}
 .ta-ov-week.is-deload{height:8px;align-self:flex-end}
 .ta-ov-score .ta-display{font-size:44px;line-height:1}
-.ta-ov-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--rule)}
-.ta-ov-row>:last-child{grid-column:1/-1}
+.ta-ov-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.ta-ov-row>:last-child{grid-column:2;grid-row:1}
+.ta-ov-row>:nth-child(2){grid-column:1/-1;grid-row:2}
+.ta-ov-goals li,.ta-ov-goal-note,.ta-overview .ta-section h2{overflow-wrap:anywhere;min-width:0}
 @media (min-width:760px){
  .ta-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--space-8);align-items:start}
  .ta-overview>.ta-overview__col>.ta-section:first-child{border-top:0;margin-top:18px;padding-top:0}
