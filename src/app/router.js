@@ -8,6 +8,7 @@ import { dataLinkHTML, dataSheetHTML } from './data-sheet.js';
 import { planGateHTML } from './draft-plan.js';
 import { goalsHTML } from './goals-page.js';
 import { groupsHTML } from './groups-page.js';
+import { seasonNewHTML, seasonsHTML } from './seasons-page.js';
 import { gym, gymHTML, releaseWake, summaryHTML } from './gym.js';
 import { startChoiceHTML } from './plan-start.js';
 import { mSheet, measureSheetHTML, progressHTML } from './progress-page.js';
@@ -37,6 +38,8 @@ export function route(){
  if(hash==='week') return {view:'week'};
  if(hash==='goals') return {view:'goals'};
  if(hash==='groups') return {view:'groups'};
+ if(hash==='season-new') return {view:'season-new'};
+ if(hash==='seasons') return {view:'seasons'};
  if(hash==='start') return {view:'startchoice'};
  if(hash==='atlas') return {view:'atlas',firstVisit:!hasChosenLens()};
  if(!hash && isCommitted()) return {view:'today'};
@@ -61,6 +64,10 @@ export function render(){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+goalsHTML()+'</div>';
  } else if(S.current.view==='groups'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+groupsHTML()+'</div>';
+ } else if(S.current.view==='season-new'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+seasonNewHTML()+'</div>';
+ } else if(S.current.view==='seasons'){
+  html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+seasonsHTML()+'</div>';
  } else if(S.current.view==='today'){
   html='<div class="ta-app ta-page-pad">'+storageBannerHTML()+todayHTML()+dataLinkHTML()+'</div>';
  } else if(S.current.view==='baseline'){

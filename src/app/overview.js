@@ -13,7 +13,7 @@ import { rankWeights } from '../engine/plan-builder.js';
 import { weeksSince } from '../engine/progress.js';
 import { buildSuggestions, reviewCompute } from '../engine/review.js';
 import { isRot, nextSessionForToday, todayIndex, weekNumber } from '../engine/schedule.js';
-import { blockLogs, currentBlock, currentSeason, seasonBlocks, seasonGoals } from '../storage/plan-queries.js';
+import { blockLogs, currentBlock, currentSeason, pastSeasons, seasonBlocks, seasonGoals } from '../storage/plan-queries.js';
 import { live } from '../storage/records.js';
 
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
@@ -33,7 +33,8 @@ function seasonSection(d, season) {
   return sectionHTML({ id: 'season', title: season.name || 'Season',
     desc: parts.length ? parts.join('. ') + '.' : '',
     actions: '<button class="ta-btn ta-btn--quiet" data-nav="goals">Edit goals</button>',
-    body: list });
+    body: list + '<p class="ta-ov-links"><button class="ta-btn ta-btn--text" data-nav="season-new">Start a new season</button>' +
+      (pastSeasons(d).length ? '<button class="ta-btn ta-btn--text" data-nav="seasons">Past seasons (' + pastSeasons(d).length + ')</button>' : '') + '</p>' });
 }
 
 function blocksSection(d, season, pp) {

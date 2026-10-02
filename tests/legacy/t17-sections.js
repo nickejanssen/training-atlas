@@ -1,6 +1,6 @@
 /* Every sectioned page outside the Atlas is built from the one section component. */
 const {boot,ok,$,$$,has,txt,go,makePlan,finish}=require('./harness.js');
-const PAGES=['today','plan','goals','groups','review','progress','baseline','settings'];
+const PAGES=['today','plan','goals','groups','season-new','seasons','review','progress','baseline','settings'];
 let w=boot();makePlan(w);
 for(const r of PAGES){
  go(w,r);
@@ -10,7 +10,7 @@ for(const r of PAGES){
  ok(r+': one page title',$$(w,'#app h1').length===1);
  ok(r+': the old section class is gone',!has(w,'.ta-rv-sec'));
 }
-for(const r of ['goals','groups','review','progress','baseline']){go(w,r);ok(r+': links back to the plan',has(w,'.ta-page-pad [data-nav="plan"]'));}
+for(const r of ['goals','groups','season-new','seasons','review','progress','baseline']){go(w,r);ok(r+': links back to the plan',has(w,'.ta-page-pad [data-nav="plan"]'));}
 go(w,'settings');ok('settings links back to Today',has(w,'.ta-page-pad [data-nav="today"]'));
 ok('the stylesheet no longer has the old section class',!/\.ta-rv-sec/.test(w.document.querySelector('style').textContent));
 finish([w]);

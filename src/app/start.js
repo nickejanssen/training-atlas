@@ -37,10 +37,11 @@ import { actions as quickLogActions } from './actions/quick-log.js';
 import { actions as entryHookActions } from './actions/entry-hooks.js';
 import { actions as weekActions } from './actions/weeks.js';
 import { actions as groupActions, onGroupChange } from './actions/groups.js';
+import { actions as seasonActions, onSeasonDraftChange } from './actions/seasons.js';
 import { logSheet } from './quick-log.js';
 
 /* One table per screen, merged. A click on [data-act="name"] runs ACTIONS[name]. */
-const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions, loadActions, quickLogActions, entryHookActions, weekActions, groupActions);
+const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions, loadActions, quickLogActions, entryHookActions, weekActions, groupActions, seasonActions);
 
 /* Everything that happens once, at start, in the order the original file ran it. */
 export function startApp(LS, store, deps, reload){
@@ -56,6 +57,7 @@ export function startApp(LS, store, deps, reload){
  S.sheetAnim=false;
  S.undoStack=[];
  S.boardWeek=null; S.lightenAsk=null;
+ S.newSeason=null;
  S.tRun={id:null,phase:'brief',variant:null,leg:null,timer:null,err:'',count:null,value:null,olsTries:0,olsPass:null,seq:false,saved:null};
  S.tSafetyOpen=false; S.tSafetyThen=null;
  S.actx=null;
@@ -78,7 +80,7 @@ export function startApp(LS, store, deps, reload){
   var qequip=e.target.closest('[data-q-equip]');
   if(qequip){ var en=qequip.dataset.qEquip, ei=S.qState.equip.indexOf(en); if(ei>-1) S.qState.equip.splice(ei,1); else S.qState.equip.push(en); render(); return; }
   var nav=e.target.closest('[data-nav]');
-  if(nav){ e.preventDefault(); S.startMode=null; location.hash=nav.dataset.nav; render(); window.scrollTo(0,0); return; }
+  if(nav){ e.preventDefault(); S.startMode=null; if(nav.dataset.nav!=='season-new') S.newSeason=null; location.hash=nav.dataset.nav; render(); window.scrollTo(0,0); return; }
   var open=e.target.closest('[data-open]');
   if(open){ location.hash='plate:'+open.dataset.open; render(); window.scrollTo(0,0); return; }
   var showall=e.target.closest('[data-showall]');
@@ -105,6 +107,7 @@ export function startApp(LS, store, deps, reload){
   if(t.dataset.rx){ onRowChange(t); return; }
   if(t.dataset.season||t.dataset.goalNote||t.dataset.goalDate){ onGoalsChange(t); return; }
   if(t.dataset.g){ onGroupChange(t); return; }
+  if(t.dataset.ns){ onSeasonDraftChange(t); return; }
   if(e.target&&e.target.id==='backup-file'){
    var f=e.target.files&&e.target.files[0]; if(!f) return;
    if(f.size>3000000){ backupStatus('That file is too large to be a backup.',true); return; }
