@@ -265,3 +265,4 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 .ta-goal-fields label{display:flex;flex-direction:column;gap:3px;min-width:0}
 .ta-goal-fields .ta-in{height:44px}
 @media (min-width:760px){.ta-goal-fields{grid-template-columns:2fr 1fr}}
+.ta-goal-chips .ta-lens{min-height:44px}

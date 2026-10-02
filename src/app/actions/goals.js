@@ -23,6 +23,7 @@ export function onGoalsChange(el) {
     if (el.dataset.goalNote) return updateGoalIn(t, el.dataset.goalNote, { target: el.value });
     return updateGoalIn(t, el.dataset.goalDate, { date: el.value });
   });
-  if (!r.ok) toast(r.error);
-  render();
+  /* A saved edit changes nothing shown here, so leave the page alone and keep keyboard focus.
+     A refused edit re-renders so the field snaps back to the saved value. */
+  if (!r.ok) { toast(r.error); render(); }
 }

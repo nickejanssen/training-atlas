@@ -32,7 +32,7 @@ export function goalsHTML() {
   const have = {}; goals.forEach(g => { have[g.plate] = 1; });
   const spare = PLATES.filter(p => p.group === 'why' && !have[p.no]);
   const chips = spare.length
-    ? '<div class="ta-lenses" style="flex-wrap:wrap">' + spare.map(p => '<button class="ta-lens" data-act="goal-add" data-no="' + p.no + '">' + esc(p.name) + '</button>').join('') + '</div>'
+    ? '<div class="ta-lenses ta-goal-chips" style="flex-wrap:wrap">' + spare.map(p => '<button class="ta-lens" data-act="goal-add" data-no="' + p.no + '">' + esc(p.name) + '</button>').join('') + '</div>'
     : '<p class="ta-muted ta-body-sm" style="margin:0">Every goal in the Atlas is already in your plan.</p>';
   return '<div class="ta-entry" style="max-width:720px">' +
     pageHeadHTML({ back: { nav: 'plan', label: 'Your plan' }, title: 'Your goals', lead: 'Higher goals count more in the review and shape the sessions built for you.' }) +
