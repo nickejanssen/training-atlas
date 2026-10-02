@@ -18,13 +18,16 @@ ok('no guilt and no streaks on a rest day',!/missed|streak|behind|should/i.test(
 
 // ===== the quick log =====
 click(w,'.ta-panel [data-act="ql-open"]');
+ok('the sheet fades in when it opens',$(w,'#sheet-root .ta-sheet').classList.contains('ta-enter'));
 ok('the sheet asks what, what kind, how long and how hard',/Log something you did/.test(sheetT(w))&&has(w,'#ql-name')&&$$(w,'[data-act="ql-type"]').length===6&&$$(w,'[data-act="ql-int"]').length===3&&has(w,'[data-act="ql-min-inc"]'));
 ok('minutes start at 30 and moderate is preselected',$(w,'[data-ql="minutes"]').textContent==='30'&&$(w,'[data-act="ql-int"][aria-pressed="true"]').getAttribute('data-v')==='moderate');
 ok('distance is not asked until the kind is cardio or skill',!has(w,'#ql-dist'));
 click(w,'[data-act="ql-save"]');
 ok('it will not save without a name, and says so',/Say what you did/.test(sheetT(w))&&acts(w).length===0&&has(w,'#ql-name'));
 input(w,'#ql-name','Walk with the dog');
+ok('typing a name clears the shown error',$(w,'#ql-err').textContent===''&&$(w,'#ql-name').value==='Walk with the dog');
 click(w,'[data-act="ql-type"][data-v="cardio"]');
+ok('tapping a chip does not replay the fade',!$(w,'#sheet-root .ta-sheet').classList.contains('ta-enter'));
 ok('typing survives tapping a chip, and distance now shows',$(w,'#ql-name').value==='Walk with the dog'&&has(w,'#ql-dist'));
 click(w,'[data-act="ql-min-inc"]');click(w,'[data-act="ql-min-inc"]');
 ok('minutes move in fives',$(w,'[data-ql="minutes"]').textContent==='40');

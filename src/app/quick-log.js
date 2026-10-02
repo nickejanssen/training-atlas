@@ -1,4 +1,5 @@
 /* The quick log: one sheet for training that did not come from the plan. */
+import { S } from './context.js';
 import { db } from './db.js';
 import { unitPref } from './data-access.js';
 import { chipRow, esc } from './html.js';
@@ -24,7 +25,7 @@ export function editQuickLog(a) {
 
 export function quickLogHTML() {
   const s = logSheet;
-  return '<div class="ta-scrim" data-act="ql-close"></div><div class="ta-sheetwrap" style="max-width:520px"><div class="ta-sheet ta-enter" style="max-height:90vh;overflow:auto" role="dialog" aria-modal="true" aria-label="Log something you did">' +
+  return '<div class="ta-scrim" data-act="ql-close"></div><div class="ta-sheetwrap" style="max-width:520px"><div class="ta-sheet' + (S.sheetAnim ? ' ta-enter' : '') + '" style="max-height:90vh;overflow:auto" role="dialog" aria-modal="true" aria-label="Log something you did">' +
     '<h2 class="ta-title" style="margin:0 0 4px">' + (s.id ? 'Change what you logged' : 'Log something you did') + '</h2>' +
     '<p class="ta-muted ta-body-sm" style="margin:0 0 14px">For training outside your plan: a walk, a class, a game.</p>' +
     '<label class="ta-body-sm ta-muted" style="display:block">What<input id="ql-name" class="ta-in" maxlength="60" value="' + esc(s.name) + '" placeholder="For example, a walk"></label>' +

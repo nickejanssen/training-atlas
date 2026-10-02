@@ -1,13 +1,14 @@
 /* The quick log sheet, and the activities listed on Today. */
+import { S } from '../context.js';
 import { change, db } from '../db.js';
 import { toast } from '../html.js';
 import { editQuickLog, logSheet, openQuickLog } from '../quick-log.js';
 import { render } from '../router.js';
 import { logActivityIn, removeActivityIn, updateActivityIn } from '../../storage/activities.js';
 
-function open() { openQuickLog(); render(); }
+function open() { openQuickLog(); S.sheetAnim = true; render(); }
 function close() { logSheet.open = false; render(); }
-function edit(act) { const a = db().activities[act.getAttribute('data-id')]; if (!a || a.deleted) return; editQuickLog(a); render(); }
+function edit(act) { const a = db().activities[act.getAttribute('data-id')]; if (!a || a.deleted) return; editQuickLog(a); S.sheetAnim = true; render(); }
 function type(act) { logSheet.type = act.getAttribute('data-v'); render(); }
 function intensity(act) { logSheet.intensity = act.getAttribute('data-v'); render(); }
 function minutes(act, a) { logSheet.minutes = Math.max(0, Math.min(600, logSheet.minutes + (a === 'ql-min-inc' ? 5 : -5))); render(); }

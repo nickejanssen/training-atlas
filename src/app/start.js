@@ -111,7 +111,7 @@ export function startApp(LS, store, deps, reload){
  });
 
  document.addEventListener('input',function(e){
-  if(e.target.id==='ql-name'){ logSheet.name=e.target.value; logSheet.err=''; return; }
+  if(e.target.id==='ql-name'){ logSheet.name=e.target.value; logSheet.err=''; var qe=document.getElementById('ql-err'); if(qe) qe.textContent=''; return; }
   if(e.target.id==='ql-dist'){ logSheet.distance=e.target.value; return; }
   if(e.target.id==='gym-load'){ gym.load=e.target.value; saveGym(); return; }
   if(e.target.id==='gym-reps'){ gym.reps=e.target.value; saveGym(); return; }
