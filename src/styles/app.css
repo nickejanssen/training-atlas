@@ -297,3 +297,11 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 .ta-act-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
 .ta-act-row__btns{display:flex;gap:12px;flex:none}
 .ta-act-row__btns .ta-btn{min-height:44px}
+
+/* ============ ATLAS ENTRY: TRAINING ACTIONS ============ */
+.ta-entry-hooks__btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ta-entry-hooks__btns .ta-btn:only-child{grid-column:1/-1}
+.ta-entry-hooks__chips{display:flex;flex-wrap:wrap;gap:8px}
+.ta-entry-hooks__chips .ta-lens{min-height:44px}
+.ta-entry-hooks__logged{margin:12px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ta-entry-hooks__logged .ta-btn{min-height:44px;padding:0 8px}

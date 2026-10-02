@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { snapshotPlan, restorePlan, editSessionIn, findRow } from '../../src/app/plan-edit.js';
+import { snapshotPlan, restorePlan, editSessionIn, findRow, setSessionPlateIn } from '../../src/app/plan-edit.js';
 import { emptyDb } from '../../src/storage/records.js';
 
 const rec = (id, extra) => Object.assign({ id, createdAt: 'a', updatedAt: 'a', deleted: false }, extra);
@@ -61,5 +61,24 @@ describe('undo snapshots', () => {
     restorePlan(t, snap);
     expect(Object.keys(t.db.logs).sort()).toEqual(['l', 'l2']);
     expect(t.db.logs.l2.deleted).toBe(false);
+  });
+});
+
+describe('a plate on a session', () => {
+  it('is added once, and removed', () => {
+    const t = tools(db1());
+    expect(setSessionPlateIn(t, 's1', '115', true)).toBe(true);
+    expect(t.db.sessions.s1.plates).toEqual(['115']);
+    setSessionPlateIn(t, 's1', '115', true);
+    expect(t.db.sessions.s1.plates).toEqual(['115']);
+    setSessionPlateIn(t, 's1', '204', true);
+    setSessionPlateIn(t, 's1', '115', false);
+    expect(t.db.sessions.s1.plates).toEqual(['204']);
+  });
+  it('touches only when something changed, and reports a missing session', () => {
+    const t = tools(db1());
+    setSessionPlateIn(t, 's1', '115', false);
+    expect(t.touched).toEqual([]);
+    expect(setSessionPlateIn(t, 'nope', '115', true)).toBe(false);
   });
 });

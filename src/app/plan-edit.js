@@ -46,6 +46,16 @@ export function editSessionIn(t, sessionId, fn) {
   return true;
 }
 
+/* Put a plate on a session, or take it off. The plates on a session are the pips shown on its card. */
+export function setSessionPlateIn(t, sessionId, plateNo, on) {
+  return editSessionIn(t, sessionId, s => {
+    const list = Array.isArray(s.plates) ? s.plates.slice() : [], i = list.indexOf(plateNo);
+    if (on && i < 0) list.push(plateNo);
+    if (!on && i > -1) list.splice(i, 1);
+    if (list.length || Array.isArray(s.plates)) s.plates = list;
+  });
+}
+
 const live = () => ({ db: ctx.store.db, touch: ctx.store.touch, now: () => new Date().toISOString() });
 
 /* Take an undo step now. Call before any change to the plan. */
