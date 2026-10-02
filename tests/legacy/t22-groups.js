@@ -94,5 +94,5 @@ ok('undo brings the group and its links back',groups(w).length===2&&sec(w,'S5','
 go(w,'plan');
 ok('linked rows count like any other',$(w,'#sec-load .ta-bm-row[data-v="quads"] .ta-bm-sets').textContent==='21');
 key(w,'Escape');
-ok('no em dashes',!/—/.test(txt(w)));
+ok('no em dashes',!/\u2014/.test(txt(w)));
 finish([w]);
