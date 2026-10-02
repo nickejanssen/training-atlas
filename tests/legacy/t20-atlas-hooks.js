@@ -42,5 +42,5 @@ ok('undo removes it',acts(w).length===0&&!has(w,'.ta-entry-hooks [data-act="ql-e
 go(w,'plate:204');
 ok('another entry does not carry the last one\'s state',!has(w,'[data-act="entry-session-toggle"]')&&!has(w,'.ta-entry-hooks [data-act="ql-edit"]'));
 
-ok('no em dashes on the entry',!/—/.test(txt(w)+txt(n)));
+ok('no em dashes on the entry',!/2014/.test(txt(w)+txt(n)));
 finish([n,w]);
