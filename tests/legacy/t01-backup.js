@@ -74,6 +74,12 @@ z=boot(dump(z));
 ok('(and it resumes on reload)',has(z,'.ta-gym'));
 z.eval('dataOpen=true;render()');input(z,'#backup-text',pay);click(z,'[data-act="restore-text"]');click(z,'[data-act="restore-text"]');
 ok('restoring ends a session in progress',KV(z,'ta2-gym-state')===null&&z.eval('gym.sid')===null&&!has(z,'.ta-gym'));
+// restore clears undo: an Undo after a restore must not apply a snapshot of the replaced plan
+const u=boot();makePlan(u);go(u,'week');click(u,'[data-act="board-week"][data-v="4"]');click(u,'[data-act="week-deload"]');
+ok('(a plan edit on the week board is undoable before the restore)',!$(u,'[data-act="undo"]').disabled);
+click(u,'[data-act="opendata"]');input(u,'#backup-text',pay);click(u,'[data-act="restore-text"]');click(u,'[data-act="restore-text"]');
+go(u,'week');
+ok('after a restore the board has nothing to undo',$(u,'[data-act="undo"]').disabled);
 // file restore path
 const f=boot();click(f,'[data-act="opendata"]');
 const fi=$(f,'#backup-file');Object.defineProperty(fi,'files',{value:[new f.File([pay],'b.json',{type:'application/json'})]});
@@ -94,5 +100,5 @@ setTimeout(()=>{
  click(n,'[data-act="closedata"]');click(n,'[data-act="startsession"]');
  ok('gym mode warns that sets will not be remembered',/Not saving on this device/.test(txt(n)));
  ok('no em dashes in the data sheet or banners',!/\u2014/.test(sheetT(y)+txt(n)));
- finish([w,y,z,f,n]);
+ finish([w,y,z,u,f,n]);
 },500);

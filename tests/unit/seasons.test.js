@@ -133,6 +133,20 @@ describe('starting a new season', () => {
     expect(startSeasonIn(t, opts({ weeks: 27 })).ok).toBe(false);
     expect(t.touched).toEqual([]); expect(live(t.db.seasons).length).toBe(1);
   });
+  it('keeps only the deload marks that fit the new block length', () => {
+    const db = planDb(); db.blocks.b.weekKinds = { 4: 'deload', 8: 'deload' };
+    const t = tools(db); startSeasonIn(t, opts({ weeks: 6 }));
+    expect(currentBlock(t.db).weekKinds).toEqual({ 4: 'deload' });
+    expect(t.db.blocks.b.weekKinds).toEqual({ 4: 'deload', 8: 'deload' });
+  });
+  it('gives the new block its own copies, not the objects of the old block', () => {
+    const t = tools(planDb()); startSeasonIn(t, opts());
+    const block = currentBlock(t.db);
+    block.days[0].push('x'); block.days[5] = ['y']; block.tray.push('z'); block.cycle.push('c'); block.weekKinds[2] = 'deload';
+    expect(t.db.blocks.b.days).toEqual({ 0: ['s1'], 3: ['s2'] });
+    expect(t.db.blocks.b.tray).toEqual(['s3']); expect(t.db.blocks.b.cycle).toEqual([]);
+    expect(t.db.blocks.b.weekKinds).toEqual({ 4: 'deload' });
+  });
   it('needs a saved plan', () => {
     expect(startSeasonIn(tools(db1()), opts())).toEqual({ ok: false, error: 'Save a plan first.' });
   });

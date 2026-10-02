@@ -9,7 +9,8 @@ export function isDay(text) {
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   return d.getUTCFullYear() === +m[1] && d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3];
 }
-const BAD_DAY = 'That date is not a real day.';
+const copy = v => JSON.parse(JSON.stringify(v));
+const BAD_DAY ='That date is not a real day.';
 const dayOrNull = v => (v === null || v === undefined || String(v).trim() === '' ? null : String(v).trim());
 
 export function updateSeasonIn(t, seasonId, fields) {
@@ -65,7 +66,8 @@ export function startSeasonIn(t, o) {
   const season = addRecord(t, 'seasons', { id: t.newId('season'), planId: plan.id, name, startedAt: now, endedAt: null, targetDate });
   goals.forEach((no, i) => addRecord(t, 'goals', { id: t.newId('goal'), seasonId: season.id, plate: no, rank: i + 1, target: null, date: null }));
   const next = addRecord(t, 'blocks', { id: t.newId('block'), seasonId: season.id, number: block.number + 1, startedAt: now, weeks,
-    days: block.days, tray: block.tray || [], cycle: block.cycle || [], cursor: 0, weekKinds: block.weekKinds || {} });
+    days: copy(block.days || {}), tray: copy(block.tray || []), cycle: copy(block.cycle || []), cursor: 0,
+    weekKinds: Object.fromEntries(Object.entries(block.weekKinds || {}).filter(([k]) => +k >= 1 && +k <= weeks)) });
   blockSessions(t.db, block.id).forEach(s => patchRecord(t, 'sessions', s.id, { blockId: next.id }));
   patchRecord(t, 'plans', plan.id, { seasonId: season.id, blockId: next.id, plates: goals.concat(plan.plates.filter(no => !o.isGoalPlate(no))) });
   return { ok: true, season, block: next };

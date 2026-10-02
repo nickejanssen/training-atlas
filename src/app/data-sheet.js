@@ -18,7 +18,7 @@ export function applyBackup(b){
  ctx.store.setDb(b.db,{persist:true}); ctx.LS.invalidate();
  if(b.theme) ctx.LS.setItem('ta2-theme',b.theme);
  stopGymTimers(); gym.sid=null; gym.leaving=false; gym.resting=false;
- S.PLAN=loadPlan(); S.sessionBackCached=null; S.startMode=null; S.boardWeek=null; S.lightenAsk=null;
+ S.PLAN=loadPlan(); S.sessionBackCached=null; S.startMode=null; S.boardWeek=null; S.lightenAsk=null; S.undoStack=[];
  try{ var t=ctx.LS.getItem('ta2-theme'); if(t) document.documentElement.setAttribute('data-theme',t); }catch(e){}
 }
 export function fmtBackup(){

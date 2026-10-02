@@ -63,6 +63,12 @@ click(r,'[data-act="restore-prev"]');
 ok('Restore it brings the old sessions back and stays in the new block',JSON.stringify(PP(r).sessions)===oldSessions&&PP(r).block===2&&KV(r,'ta2-previous-week')===null&&/Previous week restored/.test(toastT(r)));
 let k=boot(snap,'plan');k.__shift=shift;k.eval('render()');click(k,'[data-act="replan-rebuild"]');go(k,'week');click(k,'[data-act="drop-prev"]');
 ok('Keep the new week discards the saved copy and the offer',KV(k,'ta2-previous-week')===null&&!has(k,'[data-act="restore-prev"]')&&PP(k).block===2);
+// ===== a rebuild starts clean: deload marks stay with the old block =====
+let d=boot(snap,'plan');d.__shift=shift;
+const blocksOf=x=>Object.values(x.__ta.store.db.blocks).filter(b=>!b.deleted).sort((a,b)=>a.number-b.number);
+{const b0=blocksOf(d)[0];d.__ta.store.db.blocks[b0.id]=Object.assign({},b0,{weekKinds:{4:'deload'}});d.__ta.store.touch('blocks',b0.id);d.eval('render()');}
+click(d,'[data-act="replan-rebuild"]');
+ok('Rebuild starts a new block with no deload marks, and the old block keeps its mark',blocksOf(d).length===2&&blocksOf(d)[1].number===2&&Object.keys(blocksOf(d)[1].weekKinds||{}).length===0&&blocksOf(d)[0].weekKinds['4']==='deload');
 // ===== rotation carries through Keep =====
 let o=boot(snap,'plan');o.__shift=shift;edit(o,p=>{p.mode='rotation';p.cycle=Object.keys(p.sessions);p.perWeek=3;p.cursor=2;});
 ok('in a rotation, room in the plan is workouts per week times weeks',/the plan had room for about 24/.test(txt(o)));
@@ -72,4 +78,4 @@ ok('Keep stays in rotation mode and starts the cycle from the top',PP(o).mode===
 let z=boot();makePlan(z);z.__shift+=49*DAY;go(z,'plan');
 ok('with nothing logged it says so plainly and still offers both choices',/You logged 0 sessions over 8 weeks/.test(txt(z))&&/0 sessions with sets logged, 0 sets in all/.test(txt(z))&&/Log the same exercise in two sessions to see change here/.test(txt(z))&&$$(z,'[data-act^="replan-"]').length===2);
 ok('no em dashes in the block review',!/\u2014/.test(T+txt(z)));
-finish([w,r,k,o,z]);
+finish([w,r,k,d,o,z]);
