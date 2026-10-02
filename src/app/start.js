@@ -31,9 +31,10 @@ import { actions as actions10 } from './actions/session.js';
 import { actions as rowActions, onRowChange } from './actions/rows.js';
 import { actions as customActions } from './actions/custom.js';
 import { actions as settingsActions } from './actions/settings.js';
+import { actions as goalsActions, onGoalsChange } from './actions/goals.js';
 
 /* One table per screen, merged. A click on [data-act="name"] runs ACTIONS[name]. */
-const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions);
+const ACTIONS = Object.assign({}, actions0, actions1, actions2, actions3, actions4, actions5, actions6, actions7, actions8, actions9, actions10, rowActions, customActions, settingsActions, goalsActions);
 
 /* Everything that happens once, at start, in the order the original file ran it. */
 export function startApp(LS, store, deps, reload){
@@ -95,6 +96,7 @@ export function startApp(LS, store, deps, reload){
    mutate(function(pp){ var ss=pp.sessions[sid]; if(ss) ss[f]=v; }); return;
   }
   if(t.dataset.rx){ onRowChange(t); return; }
+  if(t.dataset.season||t.dataset.goalNote||t.dataset.goalDate){ onGoalsChange(t); return; }
   if(e.target&&e.target.id==='backup-file'){
    var f=e.target.files&&e.target.files[0]; if(!f) return;
    if(f.size>3000000){ backupStatus('That file is too large to be a backup.',true); return; }

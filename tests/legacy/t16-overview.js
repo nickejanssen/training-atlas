@@ -55,5 +55,36 @@ go(w,'week');ok('and so does the week address',/Time to plan your next block/.te
 let r=boot();makePlan(r);go(r,'week');click(r,'[data-act="set-mode"][data-v="rotation"]');go(r,'plan');
 ok('in a rotation the overview says so',/Your rotation/.test(sec(r,'week'))&&/Next in the rotation: /.test(sec(r,'week')));
 
-ok('no em dashes on the overview',!/\u2014/.test(T+txt(r)));
-finish([d,w,r]);
+// ===== goals, edited from the overview =====
+let g=boot();makePlan(g);go(g,'plan');
+ok('the season section offers Edit goals',has(g,'#sec-season [data-nav="goals"]'));
+click(g,'#sec-season [data-nav="goals"]');let GT=txt(g);
+ok('one tap reaches the goals view, under the Plan tab, with a way back',g.location.hash==='#goals'&&/Your goals/.test(GT)&&current(g)==='plan'&&has(g,'#app .ta-back[data-nav="plan"]'));
+const goalNames=()=>$$(g,'.ta-goal-row .ta-goal-name').map(x=>x.textContent);
+const recGoals=()=>Object.values(g.__ta.store.db.goals).filter(x=>!x.deleted).sort((a,b)=>a.rank-b.rank);
+ok('it lists the two ranked goals',goalNames().length===2&&recGoals().length===2);
+const first=goalNames()[0];
+change(g,'[data-goal-note="'+recGoals()[0].id+'"]','Ten full push-ups');
+change(g,'[data-goal-date="'+recGoals()[0].id+'"]','2026-12-20');
+ok('a note and a date are saved on the goal',recGoals()[0].target==='Ten full push-ups'&&recGoals()[0].date==='2026-12-20');
+click(g,'[data-act="goaldown"]');
+ok('ranking lower moves it and keeps its note and date',goalNames()[1]===first&&recGoals()[1].target==='Ten full push-ups'&&recGoals()[1].date==='2026-12-20');
+// a date input drops a value that is not a real day before the app sees it, so type it into a plain text field, as a browser without a date picker shows
+$(g,'[data-goal-date="'+recGoals()[1].id+'"]').type='text';
+change(g,'[data-goal-date="'+recGoals()[1].id+'"]','2026-02-30');
+ok('a date that is not a real day is refused in plain words',/not a real day/.test(toastT(g))&&recGoals()[1].date==='2026-12-20');
+const before=PLANNOS(g).length;
+click(g,'[data-act="goal-add"]');
+ok('one tap adds a goal that was not in the plan',PLANNOS(g).length===before+1&&goalNames().length===3&&recGoals().length===3);
+click(g,$$(g,'[data-act="goalrm"]')[2]);
+ok('a goal can be removed',goalNames().length===2&&recGoals().length===2);
+change(g,'[data-season="name"]','Autumn base');change(g,'[data-season="targetDate"]','2026-12-20');
+change(g,'[data-season="name"]','   ');
+ok('the season can be renamed, and an empty name is refused',/A season needs a name/.test(toastT(g))&&Object.values(g.__ta.store.db.seasons)[0].name==='Autumn base');
+go(g,'plan');
+ok('the overview shows the new name, the date, and the note',/Autumn base/.test(sec(g,'season'))&&/Aiming for /.test(sec(g,'season'))&&/Ten full push-ups/.test(sec(g,'season')));
+let ng=boot(null,'goals');
+ok('with no saved plan the goals view says to save one first',/Save a plan first/.test(txt(ng)));
+
+ok('no em dashes on the overview or the goals view',!/\u2014/.test(T+txt(r)+GT));
+finish([d,w,r,g,ng]);

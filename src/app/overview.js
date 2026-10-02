@@ -30,6 +30,7 @@ function seasonSection(d, season) {
   const parts = (started ? ['Started ' + started] : []).concat(aim ? ['Aiming for ' + aim] : []);
   return sectionHTML({ id: 'season', title: season.name || 'Season',
     desc: parts.length ? parts.join('. ') + '.' : '',
+    actions: '<button class="ta-btn ta-btn--quiet" data-nav="goals">Edit goals</button>',
     body: list });
 }
 

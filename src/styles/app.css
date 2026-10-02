@@ -253,3 +253,15 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 @media (min-width:1200px){
  .ta-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--space-12)}
 }
+
+/* ============ GOALS VIEW ============ */
+.ta-goal-row{padding:12px 14px;margin-bottom:8px;border-radius:8px}
+.ta-goal-row__head{display:flex;align-items:center;gap:10px}
+.ta-goal-rank{font-size:22px;width:24px;text-align:center;flex:none}
+.ta-goal-title{flex:1;min-width:0}
+.ta-goal-btns{display:flex;gap:4px;flex:none}
+.ta-goal-btns .ta-mini-btn{min-width:44px;min-height:44px}
+.ta-goal-fields{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.ta-goal-fields label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ta-goal-fields .ta-in{height:44px}
+@media (min-width:760px){.ta-goal-fields{grid-template-columns:2fr 1fr}}
