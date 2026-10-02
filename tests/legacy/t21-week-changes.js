@@ -1,5 +1,5 @@
 /* One week of a block can differ from the others. */
-const {boot,ok,$,$$,has,click,change,txt,sheetT,toastT,go,PP,handPlan,finish}=require('./harness.js');
+const {boot,ok,$,$$,has,click,change,txt,sheetT,toastT,go,PP,DAY,handPlan,seedPlan,seedSession,finish}=require('./harness.js');
 const rowOf=(w,sid,i)=>w.__ta.store.db.sessions[sid].sections.main[i];
 const block=w=>Object.values(w.__ta.store.db.blocks).filter(b=>!b.deleted)[0];
 const shownSets=(w,row)=>$(w,'#sheet-root [data-row="'+row+'"] [data-rxv="sets"]').textContent;
@@ -66,6 +66,35 @@ ok('the logged set records this week\'s version as what was prescribed',first.pr
 // ===== a rotation has the picker too =====
 let r=boot(handPlan(),'week');click(r,'[data-act="set-mode"][data-v="rotation"]');
 ok('a rotation has the week picker too',$$(r,'[data-act="board-week"]').length===8);
+ok('the week chips wrap instead of scrolling, as one labelled group',(()=>{const g=$(r,'.ta-weekpick .ta-lenses');return !!g&&g.getAttribute('role')==='group'&&/flex-wrap:\s*wrap/.test(g.getAttribute('style')||'');})());
+
+// ===== week-only mode survives the exercise picker =====
+let p=boot(handPlan(),'week');
+click(p,'[data-act="board-week"][data-v="4"]');click(p,'[data-act="opensession"][data-id="B"]');click(p,'[data-act="sheet-scope"][data-v="week"]');
+ok('the Changes apply to chips are one labelled group',$(p,'#sheet-root [data-act="sheet-scope"]').parentElement.getAttribute('role')==='group'&&$(p,'#sheet-root [data-act="sheet-scope"]').parentElement.getAttribute('aria-label')==='Changes apply to');
+click(p,'[data-act="pickex"][data-sec="main"]');click(p,'[data-act="pickback"]');
+ok('coming back from the exercise picker keeps Week 4 only',$(p,'[data-act="sheet-scope"][aria-pressed="true"]').getAttribute('data-v')==='week');
+click(p,'[data-act="closesession"]');click(p,'[data-act="opensession"][data-id="B"]');
+ok('opening a session again starts on Every week',$(p,'[data-act="sheet-scope"][aria-pressed="true"]').getAttribute('data-v')==='all');
+click(p,'[data-act="closesession"]');
+
+// ===== a new block starts on its own week =====
+let nb=boot(handPlan(),'week');
+click(nb,'[data-act="board-week"][data-v="8"]');
+nb.__shift+=60*DAY;go(nb,'plan');click(nb,'[data-act="replan-keep"]');go(nb,'week');
+ok('after Keep my sessions the board shows week 1 of the new block',$(nb,'[data-act="board-week"][aria-pressed="true"]').getAttribute('data-v')==='1');
+
+// ===== no empty undo steps =====
+const ones=seedSession('O','One set','strength',{main:[['goblet','Goblet squat',1,'8-12','Hard','90 s']],acc:[['curl','Biceps curl',1,'10-15','Hard','60 s']]});
+let u=boot(seedPlan([ones],{0:['O']}),'week');
+click(u,'[data-act="board-week"][data-v="4"]');click(u,'[data-act="week-deload"]');click(u,'[data-act="week-lighten"]');
+ok('taking a set off when every row is at one set changes nothing and says so',/Nothing to take off/.test(toastT(u)));
+click(u,'[data-act="undo"]');
+ok('so the next Undo takes back the deload mark itself',!('4' in (Object.values(u.__ta.store.db.blocks).filter(b=>!b.deleted)[0].weekKinds||{}))&&$(u,'[data-act="undo"]').disabled);
+let ge=boot(handPlan(),'today');
+click(ge,'[data-act="startsession"]');click(ge,'[data-act="gymedit"]');click(ge,'[data-act="gymedit"]');
+click(ge,'[data-act="gymleave"]');click(ge,'[data-act="gymdiscard"]');go(ge,'week');
+ok('gym Edit then Save with no change adds no undo step',$(ge,'[data-act="undo"]').disabled);
 
 ok('no em dashes',!/\u2014/.test(txt(w)+txt(r)));
-finish([w,r]);
+finish([w,r,p,nb,u,ge]);

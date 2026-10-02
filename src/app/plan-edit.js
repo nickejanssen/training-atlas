@@ -59,10 +59,21 @@ export function setSessionPlateIn(t, sessionId, plateNo, on) {
 
 /* Change one row. week = null changes the every-week version. A week number changes that week only:
    fn is given the row as it is that week, and only what then differs from the every-week version is kept. */
+/* Drop any week entry that no longer differs from the every-week version. */
+function pruneWeeks(row) {
+  if (!row.weeks) return;
+  let weeks = null;
+  for (const w of Object.keys(row.weeks)) {
+    if (Object.keys(overrideOf(row, rowForWeek(row, +w))).length) continue;
+    weeks = weeks || Object.assign({}, row.weeks); delete weeks[w];
+  }
+  if (weeks) row.weeks = weeks;
+}
+
 export function editRowIn(t, sessionId, rowId, week, fn) {
   return editSessionIn(t, sessionId, s => {
     const f = findRow(s, rowId); if (!f) return;
-    if (!week) { fn(f.row); return; }
+    if (!week) { fn(f.row); pruneWeeks(f.row); return; }
     const view = JSON.parse(JSON.stringify(rowForWeek(f.row, week)));
     fn(view);
     const diff = overrideOf(f.row, view), weeks = Object.assign({}, f.row.weeks || {});
@@ -97,7 +108,7 @@ export function lightenWeekIn(t, blockId, week) {
     editSessionIn(t, s.id, d => {
       for (const sec of ['main', 'acc']) for (const row of (d.sections[sec] || [])) {
         const now = rowForWeek(row, week);
-        if (now.sets > 1) { row.weeks = Object.assign({}, row.weeks || {}, { [week]: Object.assign({}, (row.weeks || {})[week] || {}, { sets: now.sets - 1 }) }); changed++; }
+        if (now.sets > 1) { row.weeks = Object.assign({}, row.weeks || {}, { [week]: Object.assign({}, (row.weeks || {})[week] || {}, { sets: now.sets - 1 }) }); pruneWeeks(row); changed++; }
       }
     });
   }
@@ -129,8 +140,20 @@ export function sessionRecord(sessionId) {
   return s && !s.deleted ? s : null;
 }
 
-/* Each of these is one undo step. */
-export function editRow(sessionId, rowId, week, fn) { pushUndo(); const ok = editRowIn(live(), sessionId, rowId, week, fn); ctx.LS.invalidate(); return ok; }
-export function clearWeek(sessionId, rowId, week) { pushUndo(); clearWeekIn(live(), sessionId, rowId, week); ctx.LS.invalidate(); }
-export function setWeekKind(blockId, week, kind) { pushUndo(); const ok = setWeekKindIn(live(), blockId, week, kind); ctx.LS.invalidate(); return ok; }
-export function lightenWeek(blockId, week) { pushUndo(); const n = lightenWeekIn(live(), blockId, week); ctx.LS.invalidate(); return n; }
+/* Run one change as one undo step. A change that leaves the plan as it was takes no undo step. */
+function step(run) {
+  const before = snapshotPlan(ctx.store.db);
+  const result = run(live());
+  if (snapshotPlan(ctx.store.db) !== before) {
+    S.undoStack.push(before);
+    if (S.undoStack.length > 30) S.undoStack.shift();
+  }
+  ctx.LS.invalidate();
+  return result;
+}
+
+/* Each of these is one undo step, or none when nothing changes. */
+export function editRow(sessionId, rowId, week, fn) { return step(t => editRowIn(t, sessionId, rowId, week, fn)); }
+export function clearWeek(sessionId, rowId, week) { step(t => clearWeekIn(t, sessionId, rowId, week)); }
+export function setWeekKind(blockId, week, kind) { return step(t => setWeekKindIn(t, blockId, week, kind)); }
+export function lightenWeek(blockId, week) { return step(t => lightenWeekIn(t, blockId, week)); }

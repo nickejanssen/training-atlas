@@ -14,7 +14,7 @@ function act2(act, a, e){ S.gateMode=null; S.gateOpen=true; render(); return; }
 function act3(act, a, e){ S.gateOpen=false; S.gateMode=null; render(); return; }
 function act4(act, a, e){
     var bp={createdAt:new Date().toISOString(),weeks:BLOCK_WEEKS,days:{0:[],1:[],2:[],3:[],4:[],5:[],6:[]},sessions:{},tray:[],log:[],mode:'week',block:1};
-    savePractice(bp); S.undoStack=[]; S.sessionBackCached=null;
+    savePractice(bp); S.undoStack=[]; S.sessionBackCached=null; S.boardWeek=null; S.lightenAsk=null;
     try{ ctx.LS.setItem(COMMIT_KEY,'1'); }catch(err){}
     markStartChoice(); S.gateOpen=false; S.gateMode=null; sheet.open=false;
     location.hash='week'; render(); toast('Blank plan ready. Add your first session.');
@@ -24,7 +24,7 @@ function act5(act, a, e){
     var pp=buildPracticePlan(S.PLAN.slice(),reviewContext());
     savePractice(pp);
     try{ ctx.LS.setItem(COMMIT_KEY,'1'); }catch(err){}
-    S.gateOpen=false;
+    S.gateOpen=false; S.boardWeek=null; S.lightenAsk=null;
     location.hash='today';
     render();
     toast('Plan saved. Your week is scheduled.');

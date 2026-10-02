@@ -122,6 +122,13 @@ describe('changing a row for every week or for one week', () => {
     editRowIn(t, 's1', 'r1', null, r => { r.sets = 6; });
     expect(rowOf(t.db, 'r1').sets).toBe(6); expect(rowOf(t.db, 'r1').weeks[4]).toEqual({ sets: 2 });
   });
+  it('an every-week change that matches a week\'s own value removes that week, and keeps the others', () => {
+    const t = tools(db2());
+    editRowIn(t, 's1', 'r1', 4, r => { r.sets = 2; });
+    editRowIn(t, 's1', 'r1', 6, r => { r.sets = 1; });
+    editRowIn(t, 's1', 'r1', null, r => { r.sets = 2; });
+    expect(rowOf(t.db, 'r1').sets).toBe(2); expect(rowOf(t.db, 'r1').weeks).toEqual({ 6: { sets: 1 } });
+  });
   it('a week cannot change which exercise the row is', () => {
     const t = tools(db2());
     editRowIn(t, 's1', 'r1', 4, r => { r.exerciseId = 'bench'; r.name = 'Bench press'; });
@@ -164,5 +171,12 @@ describe('weeks of a block', () => {
     editRowIn(t, 's1', 'r1', 4, r => { r.sets = 2; r.notes = 'easy'; });
     lightenWeekIn(t, 'b', 4);
     expect(rowOf(t.db, 'r1').weeks[4]).toEqual({ sets: 1, notes: 'easy' });
+  });
+  it('lightening that lands on the every-week value leaves no week entry', () => {
+    const t = tools(db2());
+    editRowIn(t, 's1', 'r1', 4, r => { r.sets = 4; });
+    expect(lightenWeekIn(t, 'b', 4)).toBe(2);
+    expect(rowOf(t.db, 'r1').weeks).toEqual({});
+    expect(rowOf(t.db, 'r1').sets).toBe(3);
   });
 });

@@ -22,7 +22,7 @@ function weekPickerHTML(pp){
  var sel=boardWeek(pp), now=weekNumber(pp), b=currentBlock(db()), kinds=(b&&b.weekKinds)||{}, chips='';
  for(var i=1;i<=pp.weeks;i++) chips+='<button class="ta-lens" data-act="board-week" data-v="'+i+'" aria-pressed="'+(i===sel)+'"'+(i===now?' aria-current="date"':'')+'>Week '+i+(kinds[i]==='deload'?', deload':'')+(i===now?' (now)':'')+'</button>';
  var isD=kinds[sel]==='deload';
- return '<div class="ta-weekpick"><div class="ta-lenses" aria-label="Week of the block">'+chips+'</div>'+
+ return '<div class="ta-weekpick"><div class="ta-lenses" style="flex-wrap:wrap" role="group" aria-label="Week of the block">'+chips+'</div>'+
   '<div class="ta-weekpick__line"><span class="ta-muted ta-body-sm">Showing week '+sel+(sel===now?', this week':'')+'. Sessions are the same every week unless you change one for a single week.</span>'+
   '<button class="ta-btn ta-btn--text" data-act="week-deload" data-v="'+sel+'">'+(isD?'Not a deload week':'Mark as a deload week')+'</button></div>'+
   (S.lightenAsk===sel&&isD?'<div class="ta-panel" style="margin-top:8px;padding:12px 14px;border-radius:8px"><div class="ta-body-sm">Week '+sel+' is marked as a deload, a lighter week. Take one set off each exercise in Main work and Accessories, for this week only? You can change any of them after.</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="ta-btn ta-btn--quiet" data-act="week-lighten" data-v="'+sel+'">Take one set off</button><button class="ta-btn ta-btn--text" data-act="week-keep">Leave the sessions as they are</button></div></div>':'')+

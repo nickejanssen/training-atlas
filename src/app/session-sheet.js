@@ -130,7 +130,7 @@ export function sessionSheetHTML(){
   '<div style="display:flex;gap:10px;align-items:center"><input class="ta-in" style="height:44px;font:500 20px/1.2 var(--f-display)" data-f="name" value="'+esc(s.name)+'" aria-label="Session name"><button class="ta-btn" data-act="closesession">Done</button></div>'+
   '<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Type</div><div class="ta-lenses" style="flex-wrap:wrap">'+chipRow(TYPE_ORDER.map(function(k){return [k,TYPES[k].label];}),'s-type',s.type)+'</div>'+
   '<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">How hard</div><div class="ta-lenses">'+chipRow([['easy','Easy'],['moderate','Moderate'],['hard','Hard']],'s-int',s.int)+'</div>'+
-  '<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Changes apply to</div><div class="ta-lenses">'+chipRow([['all','Every week'],['week','Week '+sheet.week+' only']],'sheet-scope',sheet.scope)+'</div>'+
+  '<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Changes apply to</div><div class="ta-lenses" style="flex-wrap:wrap" role="group" aria-label="Changes apply to">'+chipRow([['all','Every week'],['week','Week '+sheet.week+' only']],'sheet-scope',sheet.scope)+'</div>'+
   (sheet.scope==='week'?'<p class="ta-muted ta-body-sm" style="margin:6px 0 0">Sets, target, load, effort, rest and notes can differ for this week. Adding, removing, swapping and reordering always apply to every week.</p>':'')+
   (isRot(pp)?'<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Rotation</div><div class="ta-lenses">'+chipRow([[1,'In the rotation'],[0,'Not in the rotation']],'s-rot',(pp.cycle||[]).indexOf(s.id)>-1?1:0)+'</div>':'<div style="margin:14px 0 6px" class="ta-body-sm ta-muted">Day</div><div class="ta-lenses" style="flex-wrap:wrap">'+chipRow(DAYS.map(function(x,i){return [i,x];}).concat([[-1,'Not scheduled']]),'s-day',d)+'</div>')+
   '<div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:14px">'+fieldHTML('Minutes','data-f="min" inputmode="numeric"',s.min||'')+fieldHTML('Notes','data-f="notes"',s.notes||'')+'</div>'+
@@ -140,4 +140,4 @@ export function sessionSheetHTML(){
   '<div style="display:flex;gap:8px;margin-top:22px;border-top:1px solid var(--rule);padding-top:14px"><button class="ta-btn ta-btn--quiet" data-act="s-dup">Duplicate</button><button class="ta-btn ta-btn--text" style="color:var(--danger)" data-act="s-del">'+(sheet.confirmDelete?'Tap again to delete':'Delete session')+'</button></div>'+
   wrap1;
 }
-export function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; sheet.scope='all'; S.sheetAnim=true; }
+export function openSheet(mode){ sheet.open=true; sheet.mode=mode; sheet.confirmDelete=false; S.sheetAnim=true; }
