@@ -1,7 +1,8 @@
 /* Editing saved plan records directly, and the snapshots undo uses.
    The *In functions take { db, touch, now } so they can be tested without the app. The plain ones use the running app. */
 import { ctx, S } from './context.js';
-import { SECTION_KEYS } from '../storage/records.js';
+import { SECTION_KEYS, newId, patchRecord } from '../storage/records.js';
+import { overrideOf, rowForWeek } from '../engine/week-view.js';
 
 const UNDO_COLLECTIONS = ['plans', 'blocks', 'sessions'];     // plan editing only: never logs or test results
 
@@ -56,7 +57,54 @@ export function setSessionPlateIn(t, sessionId, plateNo, on) {
   });
 }
 
-const live = () => ({ db: ctx.store.db, touch: ctx.store.touch, now: () => new Date().toISOString() });
+/* Change one row. week = null changes the every-week version. A week number changes that week only:
+   fn is given the row as it is that week, and only what then differs from the every-week version is kept. */
+export function editRowIn(t, sessionId, rowId, week, fn) {
+  return editSessionIn(t, sessionId, s => {
+    const f = findRow(s, rowId); if (!f) return;
+    if (!week) { fn(f.row); return; }
+    const view = JSON.parse(JSON.stringify(rowForWeek(f.row, week)));
+    fn(view);
+    const diff = overrideOf(f.row, view), weeks = Object.assign({}, f.row.weeks || {});
+    if (Object.keys(diff).length) weeks[week] = diff; else delete weeks[week];
+    f.row.weeks = weeks;
+  });
+}
+
+export function clearWeekIn(t, sessionId, rowId, week) {
+  return editSessionIn(t, sessionId, s => {
+    const f = findRow(s, rowId); if (!f || !f.row.weeks || !(week in f.row.weeks)) return;
+    const weeks = Object.assign({}, f.row.weeks); delete weeks[week]; f.row.weeks = weeks;
+  });
+}
+
+/* Mark a week of the block. The only kind so far is 'deload'. kind = null removes the mark. */
+export function setWeekKindIn(t, blockId, week, kind) {
+  const b = t.db.blocks[blockId];
+  if (!b || b.deleted || !(week >= 1 && week <= b.weeks)) return false;
+  const kinds = Object.assign({}, b.weekKinds || {});
+  if (kind) kinds[week] = kind; else delete kinds[week];
+  patchRecord(t, 'blocks', blockId, { weekKinds: kinds });
+  return true;
+}
+
+/* One set off every Main work and Accessories row, in that week only, never below one. Returns how many rows changed.
+   The person asks for this with a button. It is their edit, done in one tap, not a rule the app applies. */
+export function lightenWeekIn(t, blockId, week) {
+  let changed = 0;
+  for (const s of Object.values(t.db.sessions)) {
+    if (s.deleted || s.blockId !== blockId) continue;
+    editSessionIn(t, s.id, d => {
+      for (const sec of ['main', 'acc']) for (const row of (d.sections[sec] || [])) {
+        const now = rowForWeek(row, week);
+        if (now.sets > 1) { row.weeks = Object.assign({}, row.weeks || {}, { [week]: Object.assign({}, (row.weeks || {})[week] || {}, { sets: now.sets - 1 }) }); changed++; }
+      }
+    });
+  }
+  return changed;
+}
+
+const live = () => ({ db: ctx.store.db, touch: ctx.store.touch, now: () => new Date().toISOString(), newId });
 
 /* Take an undo step now. Call before any change to the plan. */
 export function pushUndo() {
@@ -80,3 +128,9 @@ export function sessionRecord(sessionId) {
   const s = ctx.store.db.sessions[sessionId];
   return s && !s.deleted ? s : null;
 }
+
+/* Each of these is one undo step. */
+export function editRow(sessionId, rowId, week, fn) { pushUndo(); const ok = editRowIn(live(), sessionId, rowId, week, fn); ctx.LS.invalidate(); return ok; }
+export function clearWeek(sessionId, rowId, week) { pushUndo(); clearWeekIn(live(), sessionId, rowId, week); ctx.LS.invalidate(); }
+export function setWeekKind(blockId, week, kind) { pushUndo(); const ok = setWeekKindIn(live(), blockId, week, kind); ctx.LS.invalidate(); return ok; }
+export function lightenWeek(blockId, week) { pushUndo(); const n = lightenWeekIn(live(), blockId, week); ctx.LS.invalidate(); return n; }
