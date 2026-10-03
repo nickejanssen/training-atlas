@@ -1,12 +1,13 @@
 /* Structured edits to one exercise row in the session sheet. Each is one undo step. */
-import { S, ctx } from '../context.js';
-import { editSession, findRow } from '../plan-edit.js';
-import { sheet, openSheet } from '../session-sheet.js';
+import { ctx } from '../context.js';
+import { editSheetRow, sheetRow } from '../plan-edit.js';
+import { sheet, openSheet, sheetTarget } from '../session-sheet.js';
 import { render } from '../router.js';
 import { toast } from '../html.js';
 import { unitPref } from '../data-access.js';
 
-const edit = (rowId, fn) => { editSession(sheet.id, s => { const f = findRow(s, rowId); if (f) fn(f.row); }); render(); };
+/* A row edit goes where the sheet points: a group, one week of a session, or the session (and its group, when the row is linked). */
+const edit = (rowId, fn) => { editSheetRow(sheetTarget(), rowId, fn, false); render(); };
 const DEFAULT_UNIT = { reps: null, time: 's', distance: 'm' };
 
 function sets(act, a) { const d = a === 'rx-sets-inc' ? 1 : -1; edit(act.dataset.row, r => { r.sets = Math.max(1, Math.min(20, r.sets + d)); }); }
@@ -23,7 +24,7 @@ function rest(act, a) {
   const d = a === 'rx-rest-inc' ? 15 : -15;
   edit(act.dataset.row, r => { const sec = Math.max(0, Math.min(600, (r.rest ? r.rest.sec : 0) + d)); r.rest = sec ? { sec, unit: sec % 60 === 0 && sec >= 120 ? 'min' : 's', note: r.rest ? r.rest.note || '' : '' } : null; r.restRaw = null; });
 }
-function swap(act) { sheet.swap = act.dataset.row; const s = ctx.store.db.sessions[sheet.id], f = findRow(s, act.dataset.row); sheet.sec = f ? f.section : 'main'; sheet.q = ''; sheet.all = true; sheet.muscle = null; openSheet('pick'); render(); }
+function swap(act) { sheet.swap = act.dataset.row; const at = sheetRow(sheetTarget(), act.dataset.row); sheet.sec = at ? at.section : 'main'; sheet.q = ''; sheet.all = true; sheet.muscle = null; openSheet('pick'); render(); }
 
 export const actions = { 'rx-sets-inc': sets, 'rx-sets-dec': sets, 'rx-measure': measure, 'rx-timeunit': timeunit, 'rx-side': side,
   'rx-loadunit': loadunit, 'rx-effort': effort, 'rx-rest-inc': rest, 'rx-rest-dec': rest, 'rx-swap': swap };
@@ -31,7 +32,8 @@ export const actions = { 'rx-sets-inc': sets, 'rx-sets-dec': sets, 'rx-measure':
 /* change events from the number boxes and the notes box */
 export function onRowChange(el) {
   const key = el.dataset.rx, id = el.dataset.row, raw = el.value.trim();
-  const s = ctx.store.db.sessions[sheet.id], f = s && findRow(s, id); if (!f) return;
+  const at = sheetRow(sheetTarget(), id); if (!at) return;
+  const f = { row: at.row };
   const back = msg => { toast(msg); render(); };
   if (key === 'notes') { edit(id, r => { r.notes = raw.slice(0, 200); }); return; }
   if (key === 'load') {

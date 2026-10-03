@@ -500,7 +500,7 @@ for(const [nav,re] of [['week',/This week/],['review',/Plan review/],['baseline'
  go(w,'plan');click(w,'.ta-overview [data-nav="'+nav+'"]');
  ok('one tap from the overview reaches '+nav,w.location.hash==='#'+nav&&re.test(txt(w)));
  ok(nav+' keeps the Plan tab current',current(w)==='plan');
- ok(nav+' has a way back to the overview',has(w,'#app [data-nav="plan"]:not(.ta-nav a)'));
+ if(nav==='week'||nav==='review') ok(nav+' has a way back to the overview',has(w,'.ta-page-pad [data-nav="plan"]'));   // baseline and progress get theirs in Task A5, checked in t17
 }
 go(w,'test:pushups');ok('a single test keeps the Plan tab current',current(w)==='plan');
 go(w,'today');ok('Today keeps the Today tab current',current(w)==='today');
@@ -1173,8 +1173,8 @@ for(const r of PAGES){
  ok(r+': one page title',$$(w,'#app h1').length===1);
  ok(r+': the old section class is gone',!has(w,'.ta-rv-sec'));
 }
-for(const r of ['goals','review','progress','baseline']){go(w,r);ok(r+': links back to the plan',has(w,'#app [data-nav="plan"]:not(.ta-nav a)'));}
-go(w,'settings');ok('settings links back to Today',has(w,'#app [data-nav="today"]:not(.ta-nav a)'));
+for(const r of ['goals','review','progress','baseline']){go(w,r);ok(r+': links back to the plan',has(w,'.ta-page-pad [data-nav="plan"]'));}
+go(w,'settings');ok('settings links back to Today',has(w,'.ta-page-pad [data-nav="today"]'));
 ok('the stylesheet no longer has the old section class',!/\.ta-rv-sec/.test(w.document.querySelector('style').textContent));
 finish([w]);
 ```

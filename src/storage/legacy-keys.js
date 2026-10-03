@@ -100,17 +100,19 @@ function itemToPrescription(db, ctx, item, where, prev) {
   const keep = prev || {};
   const p = { id: item.id, exerciseId: link.exerciseId, customExerciseId: link.customExerciseId, name: item.name,
     sets: parseSets(item.sets), target, targetRaw, effort: parseEffort(item.eff), rest, restRaw,
-    load: keep.load || null, tempo: keep.tempo || null, progression: keep.progression || null, notes: keep.notes || '', weeks: keep.weeks || {} };
+    load: keep.load || null, tempo: keep.tempo || null, progression: keep.progression || null, notes: keep.notes || '', weeks: keep.weeks || {},
+    group: item.g !== undefined ? (item.g || null) : (keep.group || null) };
   if (item.baseline) p.baseline = item.baseline;
   return p;
 }
-function prescriptionToItem(p) {
+export function prescriptionToItem(p) {
   const item = { id: p.id, ex: p.exerciseId || null, name: p.name, sets: String(p.sets),
     reps: p.targetRaw !== null && p.targetRaw !== undefined ? p.targetRaw : formatTarget(p.target),
     eff: formatEffort(p.effort),
     rest: p.restRaw !== null && p.restRaw !== undefined ? p.restRaw : formatRest(p.rest), act: '' };
   if (p.baseline) item.baseline = p.baseline;
   if (p.customExerciseId) item.cx = p.customExerciseId;
+  if (p.group) item.g = p.group;
   return item;
 }
 
@@ -118,7 +120,7 @@ function prescriptionToItem(p) {
 function setToRecord(db, ctx, s, where) {
   const link = linkExercise(db, ctx, { ex: s.ex, name: s.name }, where);
   const r = { exerciseId: link.exerciseId, customExerciseId: link.customExerciseId, name: s.name, i: s.i, set: s.set, kind: s.kind, t: s.t,
-    prescribed: s.prescribed || null, effort: s.effort || null, durationSec: s.durationSec === undefined ? null : s.durationSec };
+    prescribed: s.prescribed || null, effort: s.effort || null, durationSec: s.durationSec === undefined ? null : s.durationSec, sec: s.sec || null };
   if (s.kind === 'reps') { r.load = s.load === undefined ? null : s.load; r.reps = s.reps === undefined ? null : s.reps; r.unit = s.unit || 'lb'; }
   else r.target = s.target || '';
   return r;
@@ -130,6 +132,7 @@ function recordToSet(r) {
   if (r.effort) s.effort = r.effort;
   if (r.prescribed) s.prescribed = r.prescribed;
   if (r.durationSec !== null && r.durationSec !== undefined) s.durationSec = r.durationSec;
+  if (r.sec) s.sec = r.sec;
   return s;
 }
 const logSig = l => String(l.date) + '|' + String(l.sessionId);
@@ -236,9 +239,16 @@ export function writeLegacy(db, key, text, ctx) {
       cycle: Array.isArray(pp.cycle) ? pp.cycle : [], cursor: pp.cursor || 0 };
     if (b && b.number === number) b = change(db, ctx, 'blocks', b, Object.assign({ deleted: false }, layout));
     else {
-      b = makeRecord(Object.assign({ id: ctx.newId('block'), seasonId: p.seasonId, number }, layout), now);
+      const prev = b && !b.deleted ? b : null;
+      if (prev) change(db, ctx, 'blocks', prev, { endedAt: now });
+      b = makeRecord(Object.assign({ id: ctx.newId('block'), seasonId: p.seasonId, number, weekKinds: prev && prev.weekKinds ? prev.weekKinds : {} }, layout), now);
       db.blocks[b.id] = b; ctx.touch('blocks', b.id);
     }
+    // The season was made before the plan was read, so it starts at the first write. If this is the first block of the season
+    // and it started earlier, the season started then. A season start never moves later, and a season with more blocks is left alone.
+    const season = db.seasons[p.seasonId];
+    if (season && !season.deleted && live(db.blocks).filter(x => x.seasonId === p.seasonId).length === 1
+        && Date.parse(b.startedAt) < Date.parse(season.startedAt)) change(db, ctx, 'seasons', season, { startedAt: b.startedAt });
     p = change(db, ctx, 'plans', p, { blockId: b.id, mode: pp.mode === 'rotation' ? 'rotation' : 'week', perWeek: typeof pp.perWeek === 'number' ? pp.perWeek : null });
     // sessions: update, create, or mark deleted. A deleted session keeps its record, so undo and history still find it.
     const seen = {};
@@ -247,6 +257,14 @@ export function writeLegacy(db, key, text, ctx) {
       const sections = {};
       const old = {}; if (db.sessions[id]) SECTION_KEYS.forEach(k => { (db.sessions[id].sections[k] || []).forEach(r => { old[r.id] = r; }); });
       SECTION_KEYS.forEach(k => { sections[k] = ((s.items || {})[k] || []).map(it => itemToPrescription(db, ctx, it, s.name, old[it.id])); });
+      // A linked copy this write breaks (one of its rows gone, or now a different exercise) no longer follows its group:
+      // every row of that copy stands on its own, the same rule as saving some rows of a copy as a new group.
+      // A write that only moves rows or changes their numbers or notes keeps the link. The check reads what was sent, not the
+      // converted rows: converting looks a custom exercise up by name again, which can find a library exercise of the same name.
+      const sent = {}; SECTION_KEYS.forEach(k => ((s.items || {})[k] || []).forEach(it => { sent[it.id] = it; }));
+      const broken = new Set();
+      Object.values(old).forEach(r => { if (!r.group) return; const inc = sent[r.id]; if (!inc || (inc.ex || null) !== (r.exerciseId || null) || inc.name !== r.name) broken.add(r.group.inst); });
+      if (broken.size) SECTION_KEYS.forEach(k => sections[k].forEach(r => { if (r.group && broken.has(r.group.inst)) r.group = null; }));
       const fields = { id, blockId: b.id, order, name: s.name, type: s.type, int: s.int, min: s.min, format: s.format, rx: s.rx, notes: s.notes,
         plates: Array.isArray(s.plates) ? s.plates : null, sections, deleted: false };
       if (db.sessions[id]) change(db, ctx, 'sessions', db.sessions[id], fields);

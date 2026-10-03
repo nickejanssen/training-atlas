@@ -1,7 +1,8 @@
-import { mutate } from '../data-access.js';
 import { rowRecord } from '../gym.js';
-import { effortLevel, parseSets } from '../../engine/prescription-text.js';
-import { findItem } from '../../engine/schedule.js';
+import { editSheetRow, findRow, sessionRecord } from '../plan-edit.js';
+import { effortLevel, parseSets, parseTarget } from '../../engine/prescription-text.js';
+import { weekNumber } from '../../engine/schedule.js';
+import { hasOverride } from '../../engine/week-view.js';
 import { ctx } from '../context.js';
 import { loadPractice, unitPref } from '../data-access.js';
 import { endGym, finishGym, gym, gymSession, gymTick, itemKey, numOrNull, resetPrefill, saveGym, setKind, startGymTimers } from '../gym.js';
@@ -29,7 +30,12 @@ function act1(act, a, e){
      var s=gymSession(), flat=flatItems(s), cur=flat[gym.i];
      var se=document.getElementById('gym-sets'), re=document.getElementById('gym-reps');
      var rowId=cur.item.id;
-     mutate(function(pp){ var f=findItem(pp.sessions[gym.sid],rowId); if(!f) return; if(se) f.item.sets=String(parseSets(se.value)); if(re) f.item.reps=re.value.trim(); });
+     var wkNow=weekNumber(loadPractice()), recRow=findRow(sessionRecord(gym.sid),rowId);
+     // the same rule as the session sheet: a linked row's every-week change goes to its group, so the next group change cannot undo it
+     editSheetRow({gid:null,sessionId:gym.sid,week:recRow&&hasOverride(recRow.row,wkNow)?wkNow:null},rowId,function(r){
+      if(se) r.sets=parseSets(se.value);
+      if(re){ var txtv=re.value.trim(), tg=parseTarget(txtv); r.target=tg; r.targetRaw=tg===null&&txtv?txtv:null; }
+     },false);
     }
     gym.editing=!gym.editing; render(); return;
    }
@@ -41,7 +47,7 @@ function act6(act, a, e){
     var s=gymSession(); if(!s) return;
     var flat=flatItems(s), cur=flat[gym.i], total=setsOf(cur.item);
     if(gym.resting){ gym.resting=false; gym.setStartedAt=Date.now(); if(gym.timer){ clearInterval(gym.timer); gym.timer=null; } saveGym(); render(); return; }
-    var kind=setKind(cur.item), en={key:itemKey(cur.item),name:cur.item.name,ex:cur.item.ex||null,i:gym.i,set:gym.setNo,kind:kind,t:Date.now()};
+    var kind=setKind(cur.item), en={key:itemKey(cur.item),name:cur.item.name,ex:cur.item.ex||null,i:gym.i,set:gym.setNo,kind:kind,t:Date.now(),sec:cur.sec};
     if(kind==='reps'){ en.load=numOrNull(gym.load,0,2000); en.reps=numOrNull(gym.reps,0,999); en.unit=unitPref(); } else { en.target=cur.item.reps||''; }
     var rr=rowRecord(cur.item);
     en.effort=kind==='reps'?(gym.effort||null):null;

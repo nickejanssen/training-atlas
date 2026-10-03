@@ -5,6 +5,10 @@ import { sheet } from './session-sheet.js';
 import { byNo } from '../data/atlas.js';
 import { BASE_TESTS } from '../engine/baseline.js';
 import { entryVariant } from '../engine/progress.js';
+import { SECTIONS } from '../engine/constants.js';
+import { weekNumber } from '../engine/schedule.js';
+import { rowForWeek } from '../engine/week-view.js';
+import { prescriptionToItem } from '../storage/legacy-keys.js';
 
 /* ===== Storage layer: real localStorage when it works, in-memory fallback when it does not ===== */
 
@@ -53,7 +57,8 @@ export function isReturning(){ try{ var v=ctx.LS.getItem(VISIT_KEY); if(!v) retu
 export function markVisit(){ try{ ctx.LS.setItem(VISIT_KEY,String(Date.now())); }catch(e){} }
 export function ppLoad(){ var pp=loadPractice(); if(pp&&!Array.isArray(pp.tray)) pp.tray=[]; return pp; }
 export function mutate(fn){ var pp=ppLoad(); if(!pp) return null; pushUndo(); fn(pp); savePractice(pp); return pp; }
-export function undoLast(){ if(!popUndo()) return false; var pp=ppLoad(); if(sheet.open&&sheet.mode==='edit'&&!(pp&&pp.sessions[sheet.id])) sheet.open=false; return true; }
+export function undoLast(){ if(!popUndo()) return false; S.PLAN=loadPlan(); savePlan(S.PLAN);   // writing the plates again brings the goal records in line with the restored plan
+ var pp=ppLoad(); if(sheet.open&&sheet.mode==='edit'&&!(pp&&pp.sessions[sheet.id])) sheet.open=false; return true; }
 export function planEquipSet(){
  var names=S.PLAN.map(function(no){return byNo[no];}).filter(function(p){return p&&p.group==='how'&&p.cat==='modality';}).map(function(p){return p.name;});
  var set=new Set(names); set.add('Bodyweight'); return set;
@@ -70,8 +75,11 @@ export function saveTests(t){ ctx.LS.setItem(TESTS_KEY,JSON.stringify(t)); }
 export function allTests(){ return BASE_TESTS.concat(loadTests().custom.map(function(c){return {id:c.id,name:c.name,unit:c.unit,custom:true,how:'Your own test. Measure it the same way each time.'};})); }
 export function testById(id){ return allTests().filter(function(t){return t.id===id;})[0]||null; }
 export function testUnit(t){ return (t&&t.unit&&typeof t.unit==='object')?t.unit[unitPref()]:(t?t.unit:''); }
-export function testEntries(tid){ return loadTests().entries.filter(function(e){return e.test===tid;}).sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0);}); }
+function entriesIn(t,tid){ return t.entries.filter(function(e){return e.test===tid;}).sort(function(a,b){return a.date<b.date?-1:(a.date>b.date?1:0);}); }
+export function testEntries(tid){ return entriesIn(loadTests(),tid); }
 export function latestEntry(tid){ var es=testEntries(tid); return es.length?es[es.length-1]:null; }
+/* The latest entry of each test named, from one read of the saved results. */
+export function latestEntries(ids){ var t=loadTests(), out={}; ids.forEach(function(id){ var es=entriesIn(t,id); out[id]=es.length?es[es.length-1]:null; }); return out; }
 export function prevEntry(tid,e){ var es=testEntries(tid).filter(function(x){return x.id!==e.id&&entryVariant(x)===entryVariant(e)&&x.unit===e.unit;}); return es.length?es[es.length-1]:null; }
 export function unitPref(){ return ctx.LS.getItem('ta2-units')==='kg'?'kg':'lb'; }
 
@@ -93,7 +101,8 @@ export function markStartChoice(){ try{ ctx.LS.setItem(STARTCHOICE_KEY,'1'); }ca
 
 /* What the engine needs to know about the person and their plan, gathered in one place. */
 export function latestTests(){
- return {pushups:latestEntry('pushups'),'sit-stand':latestEntry('sit-stand'),'single-leg':latestEntry('single-leg'),walk12:latestEntry('walk12')};
+ var l=latestEntries(['pushups','sit-stand','single-leg','walk12']);
+ return {pushups:l.pushups,'sit-stand':l['sit-stand'],'single-leg':l['single-leg'],walk12:l.walk12};
 }
 export function currentProfile(){ return baselineProfile(latestTests()); }
 export function goalNames(){ return goalPlates().map(function(p){return p.name;}); }
@@ -101,4 +110,13 @@ export function reviewContext(){
  var plates=S.PLAN.map(function(no){return byNo[no];}).filter(Boolean);
  return {goalNames:plates.filter(function(p){return p.group==='why';}).map(function(p){return p.name;}),plates:plates,
   prefs:hasPrefs()?loadPrefs():null,dismissed:loadDismissed(),equipment:Array.from(planEquipSet()),profile:currentProfile(),custom:ctx.store?ctx.store.db.customExercises:{}};
+}
+
+/* A session in the old shape, as it is in the plan's current week: each row with this week's changes applied. */
+export function sessionThisWeek(pp, id) {
+  var s = pp && pp.sessions[id], rec = ctx.store.db.sessions[id];
+  if (!s || !rec || rec.deleted) return s || null;
+  var wk = weekNumber(pp), out = Object.assign({}, s, { items: {} });
+  SECTIONS.forEach(function (sec) { out.items[sec.k] = (rec.sections[sec.k] || []).map(function (r) { return prescriptionToItem(rowForWeek(r, wk)); }); });
+  return out;
 }

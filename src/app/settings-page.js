@@ -1,10 +1,11 @@
 /* Settings: units, theme, effort wording, and your data. */
 import { ctx } from './context.js';
 import { esc } from './html.js';
+import { sectionHTML } from './section.js';
 import { unitPref } from './data-access.js';
 import { savedLineText, fmtBackup } from './data-sheet.js';
 
-const section = (title, desc, body) => '<section class="ta-rv-sec"><h2 class="ta-title">' + title + '</h2>' + (desc ? '<p class="ta-muted ta-body-sm" style="margin:0 0 10px">' + desc + '</p>' : '') + body + '</section>';
+const section = (title, desc, body) => sectionHTML({ title, desc, body });
 const chips = (act, cur, list) => '<div class="ta-lenses" style="flex-wrap:wrap">' + list.map(o => '<button class="ta-lens" style="min-height:44px" data-act="' + act + '" data-v="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '">' + esc(o[1]) + '</button>').join('') + '</div>';
 const KIND = { idb: 'It is stored in this browser’s database.', local: 'It is stored in this browser’s simple storage, because the database is not available here.', memory: 'This browser is not storing anything right now.' };
 const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);

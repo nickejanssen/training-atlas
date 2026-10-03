@@ -55,17 +55,20 @@ body{background:var(--paper);color:var(--ink)}
 .ta-btn:active{transform:scale(.97)}
 .ta-btn--commit{background:var(--seal);border-color:var(--seal);color:var(--seal-ink)}
 .ta-btn--quiet{background:transparent;color:var(--ink);border-color:var(--rule-strong)}
-.ta-btn--text{background:transparent;border-color:transparent;color:var(--ink);padding:0 4px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule-strong);min-height:auto}
+.ta-btn--text{background:transparent;border-color:transparent;color:var(--ink);padding:0 4px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--rule-strong);min-height:auto;position:relative}
+/* The hit area reaches 44px tall without moving anything. */
+.ta-btn--text::after{content:"";position:absolute;inset:-15px -6px}
+.ta-btn--text[disabled]::after{content:none}
 .ta-btn--block{width:100%}
 .ta-btn--xl{min-height:64px;font-size:17px;border-radius:12px}
 .ta-btn[disabled]{opacity:.4;cursor:default}
 
 /* ============ SEARCH AND LENSES ============ */
 .ta-search{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:var(--radius-md);background:var(--paper-sunk);color:var(--ink-muted);font-size:15px}
-.ta-search input{all:unset;flex:1;color:var(--ink);font-family:var(--f-text)}
+.ta-search input{all:unset;flex:1;align-self:stretch;min-height:44px;color:var(--ink);font-family:var(--f-text)}
 .ta-lenses{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
 .ta-lenses::-webkit-scrollbar{display:none}
-.ta-lens{appearance:none;font:500 13px/1 var(--f-text);height:34px;padding:0 14px;border-radius:var(--radius-pill);border:1px solid var(--rule-strong);background:transparent;color:var(--ink);white-space:nowrap;cursor:pointer;flex:0 0 auto}
+.ta-lens{appearance:none;font:500 13px/1 var(--f-text);min-height:44px;height:auto;padding:0 14px;border-radius:var(--radius-pill);border:1px solid var(--rule-strong);background:transparent;color:var(--ink);white-space:nowrap;cursor:pointer;flex:0 0 auto}
 .ta-lens[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 
 /* ============ PLATES (tiles) ============ */
@@ -87,7 +90,7 @@ body{background:var(--paper);color:var(--ink)}
 .ta-cat{margin-bottom:var(--space-6)}
 .ta-cat__head{display:flex;justify-content:space-between;align-items:baseline;font:500 13px/1.3 var(--f-text);color:var(--ink);margin-bottom:var(--space-2)}
 .ta-qtabs{display:none}
-.ta-qtab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 0;font:500 15px/1 var(--f-display);color:var(--ink-muted);cursor:pointer}
+.ta-qtab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;padding:10px 0;min-height:44px;font:500 15px/1 var(--f-display);color:var(--ink-muted);cursor:pointer}
 .ta-qtab[aria-selected=true]{color:var(--g);border-bottom-color:var(--g)}
 
 /* ============ SEAL ============ */
@@ -105,10 +108,11 @@ body{background:var(--paper);color:var(--ink)}
 /* ============ SURFACES ============ */
 .ta-sheet{background:var(--paper-raised);border-radius:var(--radius-lg) var(--radius-lg) 0 0;box-shadow:var(--shadow-sheet);padding:var(--space-6) var(--space-4) var(--space-4)}
 .ta-panel{background:var(--paper-raised);border:1px solid var(--rule);border-radius:var(--radius-lg);padding:var(--space-4)}
-.ta-nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:var(--paper);position:fixed;left:0;right:0;bottom:0;z-index:20}
-.ta-nav a{font:500 12px/1 var(--f-text);color:var(--ink-muted);text-align:center;text-decoration:none;cursor:pointer;display:block;padding:4px 0}
+.ta-nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--rule);padding:0 0 env(safe-area-inset-bottom,0px);background:var(--paper);position:fixed;left:0;right:0;bottom:0;z-index:20}
+.ta-nav a{font:500 12px/1 var(--f-text);color:var(--ink-muted);text-align:center;text-decoration:none;cursor:pointer;display:block;padding:16px 0}
 .ta-nav a[aria-current=page]{color:var(--ink)}
 .ta-chip{appearance:none;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:var(--radius-sm);border:1px solid var(--rule);font:400 13px/1 var(--f-text);color:var(--ink);cursor:pointer;background:var(--paper-raised)}
+button.ta-chip{min-height:44px}
 .ta-chip::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--g,var(--ink-muted))}
 
 /* ============ GYM MODE (fixed dark, not theme-linked) ============ */
@@ -135,7 +139,7 @@ body{background:var(--paper);color:var(--ink)}
 .ta-hero{display:grid;grid-template-columns:1fr 420px;gap:var(--space-8);align-items:end;padding:var(--space-8) 0 var(--space-6)}
 .ta-page-pad{padding-bottom:var(--space-16)}
 main[hidden]{display:none}
-.ta-theme-toggle{background:none;border:1px solid var(--rule-strong);border-radius:var(--radius-pill);width:36px;height:36px;cursor:pointer;color:var(--ink);font-size:14px}
+.ta-theme-toggle{background:none;border:1px solid var(--rule-strong);border-radius:var(--radius-pill);width:44px;height:44px;cursor:pointer;color:var(--ink);font-size:14px}
 
 /* ============ PHONE SHELL (used for the mobile-width live app too) ============ */
 .ta-phoneapp{display:none}
@@ -169,17 +173,27 @@ main[hidden]{display:none}
 
 /* ============ BOTTOM SHEET SCRIM ============ */
 .ta-scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:29}
-.ta-in{font:400 15px/1.2 var(--f-text);color:var(--ink);background:var(--paper-sunk);border:1px solid var(--rule);border-radius:var(--radius-md);height:40px;padding:0 10px;width:100%;box-sizing:border-box;min-width:0}
+.ta-in{font:400 15px/1.2 var(--f-text);color:var(--ink);background:var(--paper-sunk);border:1px solid var(--rule);border-radius:var(--radius-md);height:44px;padding:0 10px;width:100%;box-sizing:border-box;min-width:0}
 .ta-in:focus-visible{outline:2px solid var(--focus,var(--ink));outline-offset:1px}
 .ta-btn:disabled{opacity:.4;cursor:default}
-.ta-mini-btn{min-height:40px;min-width:40px;padding:0 10px}
+.ta-mini-btn{min-height:44px;min-width:44px;padding:0 10px}
 .ta-gauge{position:relative;height:10px;border-radius:5px;background:var(--paper-sunk);margin:10px 0 8px}
 .ta-gauge__zone{position:absolute;top:0;bottom:0;background:var(--rule-strong);border-radius:5px}
 .ta-gauge__min{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--rule-strong)}
 .ta-gauge__mark{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);border:2px solid var(--paper)}
-.ta-rv-sec{border-top:1px solid var(--rule);margin-top:28px;padding-top:20px}
-.ta-rv-sec h2{margin:0 0 4px}
-@media print{.ta-header,.ta-nav,.no-print,.ta-scrim,.ta-sheetwrap,#toast-root{display:none!important} body{background:#fff!important} .ta-app,.ta-page-pad{padding:0!important;max-width:none!important} details>*{display:block!important} .ta-rv-sec{break-inside:avoid}}
+/* ============ SECTIONS (every sectioned page outside the Atlas) ============ */
+.ta-section{border-top:1px solid var(--rule);margin-top:28px;padding-top:20px}
+.ta-section__head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ta-section__head h2{margin:0}
+.ta-section__actions{display:flex;gap:8px;flex:none}
+.ta-section__desc{margin:4px 0 0;max-width:68ch}
+.ta-section__body{margin-top:12px}
+.ta-section__body:empty{display:none}
+.ta-back{padding:0;min-height:44px}
+.ta-page-kicker{margin-top:6px}
+.ta-entry h1.ta-page-title{font-size:28px;line-height:1.2;margin:6px 0 4px}
+.ta-page-lead{margin:0;max-width:68ch}
+@media print{.ta-header,.ta-nav,.no-print,.ta-scrim,.ta-sheetwrap,#toast-root{display:none!important} body{background:#fff!important} .ta-app,.ta-page-pad{padding:0!important;max-width:none!important} details>*{display:block!important} .ta-section{break-inside:avoid}}
 .ta-sheetwrap{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:520px;margin:0 auto}
 
 /* ============ WEEK BOARD ============ */
@@ -208,5 +222,129 @@ body{font-family:var(--f-text);font-size:16px;line-height:1.6;-webkit-font-smoot
 #sheet-root :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 #sheet-root .ta-lens,#sheet-root .ta-in,#sheet-root .ta-btn{min-height:44px}
 #sheet-root .ta-mini-btn{min-width:44px}
-@media (min-width:1200px){#sheet-root .ta-sheetwrap:has([aria-label="Session"]){max-width:880px!important}}
 #sheet-root [data-act="rx-swap"]{min-width:44px}
+
+/* ============ PLAN OVERVIEW ============ */
+.ta-entry.ta-overview-page{max-width:1200px}
+.ta-overview{display:block}
+.ta-overview>.ta-overview__col:first-child>.ta-section:first-child{border-top:0;margin-top:18px;padding-top:0}
+.ta-ov-goals{list-style:none;margin:0;padding:0;counter-reset:goal}
+.ta-ov-goals li{counter-increment:goal;display:grid;grid-template-columns:24px 1fr auto;gap:2px 8px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--rule)}
+.ta-ov-goals li::before{content:counter(goal);font:400 14px/1 var(--f-data);color:var(--ink-muted)}
+.ta-ov-goal-note{grid-column:2/-1}
+.ta-ov-block{margin-bottom:14px}
+.ta-ov-block__head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ta-ov-weeks{display:flex;gap:4px;margin-top:8px}
+.ta-ov-week{flex:1;height:14px;border-radius:3px;background:var(--paper-sunk)}
+.ta-ov-week.is-done{background:var(--ink)}
+.ta-ov-week.is-now{background:transparent;border:1.5px solid var(--rule-strong)}
+.ta-ov-week.is-deload{height:8px;align-self:flex-end}
+.ta-ov-score .ta-display{font-size:44px;line-height:1}
+.ta-ov-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.ta-ov-row>:last-child{grid-column:2;grid-row:1}
+.ta-ov-row>:nth-child(2){grid-column:1/-1;grid-row:2}
+.ta-ov-goals li,.ta-ov-goal-note,.ta-overview .ta-section h2{overflow-wrap:anywhere;min-width:0}
+@media (min-width:760px){
+ .ta-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--space-8);align-items:start}
+ .ta-overview>.ta-overview__col>.ta-section:first-child{border-top:0;margin-top:18px;padding-top:0}
+}
+@media (min-width:760px) and (max-width:1199px){
+ .ta-overview>.ta-overview__col:nth-child(3){grid-column:1/-1;border-top:1px solid var(--rule);margin-top:28px;padding-top:2px}
+}
+@media (min-width:1200px){
+ .ta-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 var(--space-12)}
+}
+
+/* ============ GOALS VIEW ============ */
+.ta-goal-row{padding:12px 14px;margin-bottom:8px;border-radius:8px}
+.ta-goal-row__head{display:flex;align-items:center;gap:10px}
+.ta-goal-rank{font-size:22px;width:24px;text-align:center;flex:none}
+.ta-goal-title{flex:1;min-width:0}
+.ta-goal-btns{display:flex;gap:4px;flex:none}
+.ta-goal-btns .ta-mini-btn{min-width:44px;min-height:44px}
+.ta-goal-fields{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+.ta-goal-fields label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ta-goal-fields .ta-in{height:44px}
+@media (min-width:760px){.ta-goal-fields{grid-template-columns:2fr 1fr}}
+.ta-goal-chips .ta-lens{min-height:44px}
+
+/* ============ BODY MAP ============ */
+.ta-bodymap{display:block;width:100%;max-width:300px;height:auto}
+.ta-bm-outline path{fill:none;stroke:var(--rule-strong);stroke-width:1;stroke-linejoin:round}
+.ta-bm-m{fill:var(--paper-sunk);stroke:var(--rule);stroke-width:.75;cursor:pointer;transition:fill-opacity var(--dur-dial) var(--ease-dial)}
+.ta-bm-m.is-worked{fill:var(--ink);stroke:none}
+.ta-bm-m.is-selected{stroke:var(--focus);stroke-width:2}
+
+/* ============ LOAD PANEL ============ */
+.ta-loadpanel__grid{display:grid;grid-template-columns:1fr;gap:14px}
+.ta-loadpanel__map{max-width:300px}
+.ta-bm-caption{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin-top:2px}
+.ta-bm-row{appearance:none;display:grid;grid-template-columns:1fr auto auto;gap:2px 10px;align-items:baseline;width:100%;min-height:44px;padding:6px 8px;border:0;border-bottom:1px solid var(--rule);background:transparent;color:var(--ink);font:400 15px/1.3 var(--f-text);text-align:left;cursor:pointer;border-radius:0}
+.ta-bm-row[aria-pressed=true]{background:var(--paper-raised);box-shadow:inset 2px 0 0 var(--ink)}
+.ta-bm-bar{grid-column:1/-1;height:4px;margin:2px 0 0}
+.ta-bm-sets{min-width:36px;text-align:right}
+.ta-bm-detail{margin:8px 0;padding:12px 14px;border-radius:8px}
+.ta-bm-src{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--rule);margin-top:6px}
+.ta-bm-line{margin:12px 0 0}
+.ta-bm-more{margin-top:10px}
+.ta-bm-more summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.ta-bm-chips .ta-lens{min-height:44px}
+@media (min-width:520px){.ta-loadpanel__grid{grid-template-columns:minmax(180px,260px) 1fr;align-items:start}}
+/* The overview's columns are narrow from the width where it splits into columns, so the panel stays single-column there. */
+@media (min-width:760px){.ta-overview .ta-loadpanel__grid{grid-template-columns:1fr}}
+
+/* ============ QUICK LOG AND ACTIVITIES ============ */
+.ta-ql-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:14px;align-items:start}
+@media (max-width:420px){.ta-ql-grid{grid-template-columns:1fr}}
+.ta-ql-chips .ta-lens{min-height:44px}
+.ta-act-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.ta-act-row__btns{display:flex;gap:12px;flex:none}
+.ta-act-row__btns .ta-btn{min-height:44px}
+
+/* ============ ATLAS ENTRY: TRAINING ACTIONS ============ */
+.ta-entry-hooks__btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ta-entry-hooks__btns .ta-btn:only-child{grid-column:1/-1}
+.ta-entry-hooks__chips{display:flex;flex-wrap:wrap;gap:8px}
+.ta-entry-hooks__chips .ta-lens{min-height:44px}
+.ta-entry-hooks__logged{margin:12px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.ta-entry-hooks__logged .ta-btn{min-height:44px;padding:0 8px}
+
+/* ============ WEEK PICKER ============ */
+.ta-weekpick{margin:0 0 18px}
+.ta-weekpick .ta-lens{min-height:44px}
+.ta-weekpick .ta-btn{min-height:44px}
+.ta-weekpick__line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+
+/* ============ GROUPS ============ */
+.ta-group-card{appearance:none;display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin-bottom:10px;padding:12px 14px;border-radius:8px;min-height:44px}
+.ta-group-chips .ta-lens{min-height:44px}
+.ta-sel-list{display:flex;flex-direction:column;gap:8px}
+.ta-sel-row{height:auto;min-height:44px;border-radius:var(--radius-md);justify-content:space-between;display:flex;align-items:center;gap:10px;white-space:normal;text-align:left}
+.ta-group-card,.ta-sel-row{overflow-wrap:anywhere}
+.ta-group-card>span{min-width:0}
+.ta-ov-links{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 0}
+.ta-ov-links .ta-btn{min-height:44px;padding:0}
+.ta-entry .ta-section__head h2{overflow-wrap:anywhere;min-width:0}
+
+/* ============ INSTRUMENT FEEL: the dial motion, in three places ============ */
+@keyframes ta-tick{0%{transform:translateY(-35%);opacity:.2}100%{transform:none;opacity:1}}
+.is-ticking{display:inline-block;animation:ta-tick var(--dur-dial) var(--ease-dial)}
+@keyframes ta-press{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.is-pressing{animation:ta-press 260ms var(--ease-dial)}
+.is-settling{animation:ta-press var(--dur-dial) var(--ease-dial)}
+@media (prefers-reduced-motion:reduce){.is-ticking,.is-pressing,.is-settling,.ta-seal.is-stamping{animation:none}}
+
+/* ============ WIDE SCREENS: planning uses the width ============ */
+.ta-entry.ta-board-page{max-width:760px}
+@media (min-width:760px){.ta-entry.ta-board-page{max-width:1200px}}
+@media (min-width:1200px){
+ /* The session and group editor dock at the right. The board stays readable and clickable beside them. */
+ #sheet-root .ta-sheetwrap:has(:is([aria-label="Session"],[aria-label="Group"])){left:auto;right:0;top:0;bottom:0;width:520px;max-width:none!important;margin:0}
+ #sheet-root .ta-sheetwrap:has(:is([aria-label="Session"],[aria-label="Group"])) .ta-sheet{height:100vh;max-height:none!important;border-radius:0;border-left:1px solid var(--rule);box-shadow:none;padding-top:var(--space-8)}
+ #sheet-root:has(:is([aria-label="Session"],[aria-label="Group"])) .ta-scrim{display:none}
+ /* render() sets ta-sheet-docked on the body while the session or group editor is open */
+ body.ta-sheet-docked .ta-app{padding-right:560px}
+ body.ta-sheet-docked .ta-weekboard{grid-template-columns:repeat(4,1fr)}
+}
+details>summary{padding:12px 0;cursor:pointer}
+.ta-bm-more summary{padding:0}

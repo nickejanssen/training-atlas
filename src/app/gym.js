@@ -1,10 +1,13 @@
-import { findRow, sessionRecord } from './plan-edit.js';
+import { findRow, sessionRecord, sheetRow } from './plan-edit.js';
 import { effortLevel, rpeLabel } from '../engine/prescription-text.js';
 import { S, ctx } from './context.js';
 import { storageBannerGymHTML } from './chrome.js';
-import { loadPractice, ppLoad, savePractice, unitPref } from './data-access.js';
+import { loadPractice, ppLoad, savePractice, sessionThisWeek, unitPref } from './data-access.js';
+import { hasOverride, rowForWeek } from '../engine/week-view.js';
 import { esc } from './html.js';
+import { latestLog, loadPanelHTML, logLoad } from './load-panel.js';
 import { render } from './router.js';
+import { sectionHTML } from './section.js';
 import { lighten } from '../engine/plan-builder.js';
 import { fmtSet, groupSets } from '../engine/progress.js';
 import { flatItems, isRot, restSeconds, rotIds, setsOf, weekNumber } from '../engine/schedule.js';
@@ -21,6 +24,7 @@ export function summaryHTML(){
  var when=''; try{ when=new Date(l.date).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'}); }catch(e){}
  return '<div class="ta-entry" style="max-width:640px"><div class="ta-muted ta-body-sm">'+esc(when)+'</div><h1 class="ta-display" style="font-size:28px;margin:6px 0 4px">Session logged.</h1>'+
   '<p class="ta-muted ta-body-sm" style="margin:0 0 16px">'+esc(l.name||'Session')+' \u00b7 about '+mins+' min \u00b7 '+l.sets.length+' set'+(l.sets.length===1?'':'s')+' across '+groups.length+' exercise'+(groups.length===1?'':'s')+'</p>'+rows+
+  (function(){ var lg=latestLog(); return lg?sectionHTML({id:'summary-load',title:'What this session worked',body:loadPanelHTML(logLoad(lg),{emptyText:'Nothing in Main work or Accessories was logged.'})}):''; })()+
   '<div style="margin-top:24px"><button class="ta-btn ta-btn--commit ta-btn--block" data-nav="today">Back to Today</button><p style="margin:12px 0 0;text-align:center"><button class="ta-btn ta-btn--text" data-nav="progress">See your progress</button></p></div></div>';
 }
 
@@ -28,7 +32,7 @@ export function summaryHTML(){
 export var gym={sid:null,dayIdx:null,light:false,i:0,setNo:1,resting:false,restLeft:0,restEndsAt:0,startedAt:0,timer:null,elapsed:0,elTimer:null,editing:false,leaving:false,done:[],load:'',reps:'',allDone:false,effort:null,setStartedAt:0};
 export function gymSession(){
  var pp=loadPractice(); if(!pp) return null;
- var s=pp.sessions[gym.sid]; if(!s) return null;
+ var s=sessionThisWeek(pp,gym.sid); if(!s) return null;
  return gym.light?lighten(s):s;
 }
 export function setKind(it){ return /\d+\s*(min|sec|s)\b/i.test(it.reps||'')?'time':'reps'; }
@@ -47,7 +51,7 @@ export function prefill(pp,it,setNo){
  var r=rowRecord(it), rl=r&&r.load&&r.load.unit===unit?String(r.load.value):'';
  return {load:rl,reps:String(repsTarget(it))};
 }
-export function rowRecord(it){ var s=sessionRecord(gym.sid), f=s&&findRow(s,it.id); return f?f.row:null; }
+export function rowRecord(it){ var s=sessionRecord(gym.sid), f=s&&findRow(s,it.id), pp=loadPractice(); return f?rowForWeek(f.row,pp?weekNumber(pp):null):null; }
 export function resetPrefill(){
  var s=gymSession(); if(!s) return; var flat=flatItems(s), cur=flat[Math.min(gym.i,flat.length-1)]; if(!cur) return;
  var pf=prefill(loadPractice(),cur.item,gym.setNo); gym.load=pf.load; gym.reps=pf.reps;
@@ -61,6 +65,12 @@ export function setEntryHTML(it){
  var rpe=ctx.LS.getItem('ta2-effort-display')==='rpe';
  var chips='<div class="ta-lenses" style="margin-top:14px" aria-label="How hard was it">'+[['easy','Easy'],['hard','Hard'],['max','Max']].map(function(l){return '<button class="ta-lens" style="min-height:64px;flex:1;justify-content:center" data-act="gym-effort" data-v="'+l[0]+'" aria-pressed="'+(gym.effort===l[0])+'">'+(rpe?rpeLabel(l[0]):l[1])+'</button>';}).join('')+'</div>';
  return line+'<div style="display:flex;gap:12px;margin-top:14px">'+box('Load','gym-load',gym.load,'gym-load-dec','gym-load-inc','decimal','<button class="ta-btn ta-btn--text" style="min-height:44px;min-width:44px;padding:0;color:var(--gym-muted)" data-act="gym-unit" aria-label="Switch between pounds and kilograms">'+unit+'</button>')+box('Reps','gym-reps',gym.reps,'gym-reps-dec','gym-reps-inc','numeric')+'</div>'+chips;
+}
+/* While editing in a workout: a row linked to a group changes the group (unless this week already has its own change), so say so. */
+function sharedNoteHTML(rowId){
+ var at=sheetRow({gid:null,sessionId:gym.sid,week:null},rowId);
+ if(!at||!at.group||hasOverride(at.base,weekNumber(loadPractice()))) return '';
+ return '<p class="ta-body-sm ta-muted">Part of '+esc(at.group.name)+'. A change here changes every session that uses it.</p>';
 }
 export function gymHTML(){
  var s=gymSession();
@@ -82,7 +92,7 @@ export function gymHTML(){
   '<h1 class="ta-display" style="font-size:30px;margin:28px 0 4px">'+esc(it.name)+'</h1>'+
   '<div class="ta-data ta-muted" style="font-size:15px">Set '+gym.setNo+' of '+total+'</div>'+
   (gym.editing?
-   '<div style="margin:20px 0"><label class="ta-body-sm">Sets<br><input id="gym-sets" class="ta-search" style="height:40px;margin-top:4px" value="'+esc(it.sets)+'"></label><br><br><label class="ta-body-sm">Reps / time<br><input id="gym-reps" class="ta-search" style="height:40px;margin-top:4px" value="'+esc(it.reps)+'"></label></div>':
+   '<div style="margin:20px 0"><label class="ta-body-sm">Sets<br><input id="gym-sets" class="ta-search" style="height:40px;margin-top:4px" value="'+esc(it.sets)+'"></label><br><br><label class="ta-body-sm">Reps / time<br><input id="gym-reps" class="ta-search" style="height:40px;margin-top:4px" value="'+esc(it.reps)+'"></label>'+sharedNoteHTML(it.id)+'</div>':
    '<div class="ta-data-hero" style="margin:28px 0 6px">'+esc(it.reps||'')+'</div><div class="ta-data-lg ta-muted">'+esc(it.eff||'')+'</div>'+setEntryHTML(it)
   )+
   (gym.resting&&gym.done.length?'<div style="margin-top:20px;font-size:16px">Last set: '+esc(fmtSet(gym.done[gym.done.length-1]))+'</div>':'')+
@@ -142,6 +152,7 @@ export function finishGym(){
   if(isRot(pp)){ var ri=rotIds(pp), ix=ri.indexOf(gym.sid); if(ix>-1) pp.cursor=(ix+1)%ri.length; }
   savePractice(pp);
  }
+ S.stampDay=gym.dayIdx;
  endGym();
  if(S.loggedSets>0) location.hash='summary';
 }

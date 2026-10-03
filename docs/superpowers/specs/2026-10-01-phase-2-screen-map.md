@@ -1,6 +1,6 @@
 # Phase 2 screen map
 
-Status: agreed by Nico on 2026-10-01 ("Screen map looks right"). He noted the Atlas may gain more plates later, so nothing here or in the build assumes a count of plates.
+Status: agreed by Nico on 2026-10-01 and built in Phase 2. ("Screen map looks right"; he noted the Atlas may gain more plates later, so nothing here or in the build assumes a count of plates.)
 
 The three tabs stay: Atlas, Plan, Today. Every screen below is one tap from its parent and has a way back to it.
 
@@ -9,7 +9,7 @@ The three tabs stay: Atlas, Plan, Today. Every screen below is one tap from its 
 | Screen | Address | Reached from | What is new in Phase 2 |
 |---|---|---|---|
 | Atlas home | `#atlas` | Atlas tab | Nothing |
-| Atlas entry | `#plate:N` | Atlas home | Three one-tap actions: Add to plan, Add to a session, I did this |
+| Atlas entry | `#plate:N` | Atlas home | Three one-tap actions: Add to plan, Add to a session, Log it for today |
 
 ## Plan tab
 
@@ -33,7 +33,7 @@ The three tabs stay: Atlas, Plan, Today. Every screen below is one tap from its 
 | Screen | Address | Reached from | What is new in Phase 2 |
 |---|---|---|---|
 | Today | `#today` | Today tab | Rest-day state. Quick log of an activity |
-| Quick log | opens over Today or an Atlas entry | Today, or "I did this" on an Atlas entry | New |
+| Quick log | opens over Today or an Atlas entry | Today, or "Log it for today" on an Atlas entry | New |
 | Gym mode | `#gym:ID` | Today, Start session | Nothing |
 | Session summary | `#summary` | Gym mode, on finish | Body map for the session |
 

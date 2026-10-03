@@ -149,7 +149,7 @@ ok('the baseline page lists the plan effects',/incline push-ups/.test(txt(x))&&/
 click(x,'[data-act="bl-apply"]');
 ok('apply updates current strength sessions',strengthItems(x).every(s=>s.items.warmup.some(i=>i.ex==='slbal'))&&strengthItems(x).flatMap(s=>s.items.main).filter(i=>i.ex==='pushup').every(i=>/Incline/.test(i.name)));
 click(x,'[data-act="bl-apply"]');ok('applying twice does not duplicate balance work',strengthItems(x).every(s=>s.items.warmup.filter(i=>i.ex==='slbal').length===1));
-go(x,'plan');click(x,'[data-act="undo"]');click(x,'[data-act="undo"]');ok('undo reverses it',!strengthItems(x).some(s=>s.items.warmup.some(i=>i.ex==='slbal')));
+go(x,'week');click(x,'[data-act="undo"]');click(x,'[data-act="undo"]');ok('undo reverses it',!strengthItems(x).some(s=>s.items.warmup.some(i=>i.ex==='slbal')));
 // key tests for goals
 x=boot();x.eval('PLAN=[PLATES.find(p=>p.name==="Longevity and healthspan").no];savePlan(PLAN)');ok('key tests follow your top goals',Object.keys(x.eval('keyTests()')).length>0);
 // ===== manual entry keeps the rules =====

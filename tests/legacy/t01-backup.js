@@ -74,11 +74,31 @@ z=boot(dump(z));
 ok('(and it resumes on reload)',has(z,'.ta-gym'));
 z.eval('dataOpen=true;render()');input(z,'#backup-text',pay);click(z,'[data-act="restore-text"]');click(z,'[data-act="restore-text"]');
 ok('restoring ends a session in progress',KV(z,'ta2-gym-state')===null&&z.eval('gym.sid')===null&&!has(z,'.ta-gym'));
+// restore clears undo: an Undo after a restore must not apply a snapshot of the replaced plan
+const u=boot();makePlan(u);go(u,'week');click(u,'[data-act="board-week"][data-v="4"]');click(u,'[data-act="week-deload"]');
+ok('(a plan edit on the week board is undoable before the restore)',!$(u,'[data-act="undo"]').disabled);
+click(u,'[data-act="opendata"]');input(u,'#backup-text',pay);click(u,'[data-act="restore-text"]');click(u,'[data-act="restore-text"]');
+go(u,'week');
+ok('after a restore the board has nothing to undo',$(u,'[data-act="undo"]').disabled);
+// a backup with a damaged group is refused, and the groups view copes with a group it does not expect
+{
+ const restore=(q,text)=>{click(q,'[data-act="opendata"]');input(q,'#backup-text',text);click(q,'[data-act="restore-text"]');click(q,'[data-act="restore-text"]');};
+ const B2=JSON.parse(pay),gnow=new Date().toISOString();
+ B2.db.groups={g1:{id:'g1',createdAt:gnow,updatedAt:gnow,deleted:false,name:'Bad',section:'nope'}};
+ const a3=boot();makePlan(a3);restore(a3,JSON.stringify(B2));
+ ok('a backup with a damaged group is refused',/looks damaged \(groups\)/.test($(a3,'#sheet-root').textContent)&&!Object.values(a3.__ta.store.db.groups).length);
+ let opened=false;try{click(a3,'[data-act="closedata"]');go(a3,'groups');opened=/Your groups/.test(txt(a3));}catch(err){}
+ ok('and the groups view still opens',opened);
+ const db3=a3.__ta.store.db;db3.groups.g2={id:'g2',createdAt:gnow,updatedAt:gnow,deleted:false,athleteId:null,name:'Odd',section:'nope'};
+ let coped=false;try{go(a3,'groups');const card=/Odd/.test(txt(a3));click(a3,'[data-act="group-open"][data-id="g2"]');const ed=/Odd/.test(a3.document.querySelector('#sheet-root [data-g="name"]').value);
+  click(a3,'[data-act="closesession"]');go(a3,'week');click(a3,'[data-act="opensession"]');click(a3,'#sheet-root [data-act="pickgroup"][data-sec="main"]');coped=card&&ed&&/Odd/.test(sheetT(a3));}catch(err){}
+ ok('a group with an unknown section and no exercises does not break the groups view, the editor or the group list',coped&&a3.__errs.length===0);
+}
 // file restore path
 const f=boot();click(f,'[data-act="opendata"]');
 const fi=$(f,'#backup-file');Object.defineProperty(fi,'files',{value:[new f.File([pay],'b.json',{type:'application/json'})]});
 fi.dispatchEvent(new f.Event('change',{bubbles:true}));
-setTimeout(()=>{
+const afterFileRead=()=>{
  ok('choosing a file loads it into the box and waits for the restore tap',$(f,'#backup-text').value===pay&&/Backup loaded/.test(status(f))&&!KV(f,'ta2-practice-plan'));
 
  // ===== a browser that will not store anything =====
@@ -94,5 +114,7 @@ setTimeout(()=>{
  click(n,'[data-act="closedata"]');click(n,'[data-act="startsession"]');
  ok('gym mode warns that sets will not be remembered',/Not saving on this device/.test(txt(n)));
  ok('no em dashes in the data sheet or banners',!/\u2014/.test(sheetT(y)+txt(n)));
- finish([w,y,z,f,n]);
-},500);
+ finish([w,y,z,u,f,n]);
+};
+// the file is read in the background: wait until the box is filled, checking every 50 ms, and run the checks after at most about 5 seconds either way
+(function waitForFile(t0){ if($(f,'#backup-text').value||Date.now()-t0>5000) afterFileRead(); else setTimeout(()=>waitForFile(t0),50); })(Date.now());

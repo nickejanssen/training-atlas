@@ -28,3 +28,22 @@ describe('other tabs', () => {
     expect(() => watchOtherTabs({}, fakeStore(), () => {})).not.toThrow();
   });
 });
+
+describe('when another tab saves', () => {
+  it('this tab reads the store again and forgets its undo steps, which describe data that is no longer saved', async () => {
+    const { onOtherTabSaved } = await import('../../src/app/other-tabs.js');
+    const { S } = await import('../../src/app/context.js');
+    S.undoStack = ['old snapshot'];
+    const order = [];
+    await onOtherTabSaved(() => { order.push('reload:' + S.undoStack.length); return Promise.resolve(); }, () => { order.push('redraw:' + S.undoStack.length); });
+    expect(S.undoStack).toEqual([]);
+    expect(order).toEqual(['reload:0', 'redraw:0']);
+  });
+  it('a step taken while the store is being read again is dropped too', async () => {
+    const { onOtherTabSaved } = await import('../../src/app/other-tabs.js');
+    const { S } = await import('../../src/app/context.js');
+    S.undoStack = [];
+    await onOtherTabSaved(() => { S.undoStack.push('taken during the read'); return Promise.resolve(); }, () => {});
+    expect(S.undoStack).toEqual([]);
+  });
+});

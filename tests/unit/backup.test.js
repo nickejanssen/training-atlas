@@ -67,6 +67,67 @@ describe('reading a version 2 backup', () => {
   });
 });
 
+describe('reading a version 2 backup: ids and the Phase 2 records', () => {
+  const EVIL = 'x" autofocus onfocus="window.__pwned=1" data-y="';
+  const now = '2026-10-01T10:00:00.000Z';
+  const rec = (id, extra) => Object.assign({ id, createdAt: now, updatedAt: now, deleted: false }, extra);
+  const read = edit => { const o = JSON.parse(v2(fresh())); edit(o.db); return parseBackup(JSON.stringify(o), ctx()); };
+  const bad = edit => read(edit).error;
+  const first = coll => coll[Object.keys(coll)[0]];
+  const firstRow = db => { const s = Object.values(db.sessions).find(x => x.sections.main && x.sections.main.length); return s.sections.main[0]; };
+  const goodGroup = () => rec('group-1', { athleteId: null, name: 'Warm-up', section: 'warmup', rows: [{ id: 'gr-1', exerciseId: null, customExerciseId: null, name: 'Jump rope', sets: 2 }] });
+  it('refuses a record whose id is not a plain id', () => {
+    expect(bad(db => { const g = first(db.goals); delete db.goals[g.id]; g.id = EVIL; db.goals[EVIL] = g; })).toBe('The backup has an entry that looks damaged (goals).');
+    expect(bad(db => { const s = first(db.sessions); delete db.sessions[s.id]; s.id = 'a b'; db.sessions['a b'] = s; })).toBe('The backup has an entry that looks damaged (sessions).');
+    expect(bad(db => { firstRow(db).id = EVIL; })).toBe('The backup has an entry that looks damaged (sessions).');
+    expect(bad(db => { firstRow(db).group = { id: 'group-1', rowId: 'gr-1', inst: EVIL }; })).toBe('The backup has an entry that looks damaged (sessions).');
+    expect(bad(db => { first(db.goals).plate = '<b>'; })).toBe('The backup has an entry that looks damaged (goals).');
+    expect(bad(db => { const g = goodGroup(); g.rows[0].id = EVIL; db.groups = { [g.id]: g }; })).toBe('The backup has an entry that looks damaged (groups).');
+  });
+  it('refuses a damaged group', () => {
+    const withGroup = fix => db => { const g = goodGroup(); fix(g); db.groups = { [g.id]: g }; };
+    expect(bad(withGroup(g => { g.section = 'nope'; }))).toBe('The backup has an entry that looks damaged (groups).');
+    expect(bad(withGroup(g => { delete g.rows; }))).toBe('The backup has an entry that looks damaged (groups).');
+    expect(bad(withGroup(g => { g.name = 7; }))).toBe('The backup has an entry that looks damaged (groups).');
+    expect(bad(withGroup(g => { g.rows = ['Jump rope']; }))).toBe('The backup has an entry that looks damaged (groups).');
+    expect(bad(withGroup(g => { delete g.rows[0].id; }))).toBe('The backup has an entry that looks damaged (groups).');
+  });
+  it('refuses damaged goals, activities and seasons', () => {
+    expect(bad(db => { first(db.goals).rank = '1'; })).toBe('The backup has an entry that looks damaged (goals).');
+    expect(bad(db => { first(db.goals).plate = 204; })).toBe('The backup has an entry that looks damaged (goals).');
+    expect(bad(db => { db.activities = { 'act-1': rec('act-1', { date: now }) }; })).toBe('The backup has an entry that looks damaged (activities).');
+    expect(bad(db => { db.activities = { 'act-1': rec('act-1', { name: 'Walk', date: 5 }) }; })).toBe('The backup has an entry that looks damaged (activities).');
+    expect(bad(db => { delete first(db.seasons).startedAt; })).toBe('The backup has an entry that looks damaged (seasons).');
+  });
+  it('reads good groups, linked rows and activities', () => {
+    const r = read(db => { const g = goodGroup(); db.groups = { [g.id]: g }; firstRow(db).group = { id: 'group-1', rowId: 'gr-1', inst: 'gi-1' }; db.activities = { 'act-1': rec('act-1', { name: 'Walk', date: now }) }; });
+    expect(r.error).toBeUndefined();
+    expect(r.db.groups['group-1'].rows[0].name).toBe('Jump rope');
+    expect(r.db.activities['act-1'].name).toBe('Walk');
+  });
+  it('still reads a version 2 file from Phase 1, with no groups or activities', () => {
+    const r = read(db => { delete db.groups; delete db.activities; delete db.adjustments; });
+    expect(r.error).toBeUndefined();
+    expect(live(r.db.sessions).length).toBe(6);
+  });
+});
+
+describe('reading a version 1 backup: ids', () => {
+  const v1 = data => JSON.stringify({ app: 'training-atlas', version: 1, data });
+  const pp = JSON.parse(NICO['ta2-practice-plan']);
+  it('refuses a session or exercise id that is not a plain id', () => {
+    const p1 = JSON.parse(JSON.stringify(pp)), sid = Object.keys(p1.sessions)[0];
+    p1.sessions['x"y'] = p1.sessions[sid]; delete p1.sessions[sid]; p1.sessions['x"y'].id = 'x"y';
+    expect(parseBackup(v1({ 'ta2-practice-plan': JSON.stringify(p1) }), ctx()).error).toBe('The backup has an entry that looks damaged (ta2-practice-plan).');
+    const p2 = JSON.parse(JSON.stringify(pp)), s2 = Object.values(p2.sessions).find(s => s.items.main && s.items.main.length);
+    s2.items.main[0].id = '<img>';
+    expect(parseBackup(v1({ 'ta2-practice-plan': JSON.stringify(p2) }), ctx()).error).toBe('The backup has an entry that looks damaged (ta2-practice-plan).');
+  });
+  it('refuses a goal number that is not a plain id', () => {
+    expect(parseBackup(v1({ 'ta2-draft-plan': '["204","<b>"]' }), ctx()).error).toBe('The backup has an entry that looks damaged (ta2-draft-plan).');
+  });
+});
+
 describe('reading a version 1 backup (files made by the old app)', () => {
   it('converts a real one', () => {
     const r = parseBackup(FILE, ctx());

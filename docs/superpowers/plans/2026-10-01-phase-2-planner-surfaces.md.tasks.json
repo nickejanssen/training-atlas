@@ -4,14 +4,14 @@
   {
    "id": 0,
    "subject": "Task A1: The section component",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [],
    "description": "**Goal:** One function builds every sectioned block outside the Atlas: heading, short plain description, content, actions.\n\n**Files:**\n- Create: `src/app/section.js`\n- Create: `tests/unit/section.test.js`\n- Create: `design-system/components/Section/README.md`, `design-system/components/Section/preview.html`\n- Modify: `src/styles/app.css`\n- Modify: `src/app/settings-page.js`\n- Modify: `tests/legacy/t04-review.js`, `tests/legacy/t09-progress.js` (selector only, in Task A5)\n\n**Acceptance Criteria:**\n- [ ] `sectionHTML({ title, desc, body, actions, id, cls })` returns a `<section class=\"ta-section\">` with an `h2`, and escapes `title` and `desc`\n- [ ] `pageHeadHTML({ back, kicker, title, lead })` returns the back link, the `h1`, and the lead\n- [ ] Settings is built from `sectionHTML` and `tests/legacy/t14-settings.js` still passes unchanged\n- [ ] The design system has a Section card\n\n**Verify:** `npx vitest run tests/unit/section.test.js` → 5 passed. `npm test` → ALL PASS.\n\n```json:metadata\n{\"files\":[\"src/app/section.js\",\"tests/unit/section.test.js\",\"design-system/components/Section/README.md\",\"design-system/components/Section/preview.html\",\"src/styles/app.css\",\"src/app/settings-page.js\",\"tests/legacy/t04-review.js\",\"tests/legacy/t09-progress.js\"],\"verifyCommand\":\"`npx vitest run tests/unit/section.test.js` → 5 passed. `npm test` → ALL PASS.\",\"acceptanceCriteria\":[\"`sectionHTML({ title, desc, body, actions, id, cls })` returns a `<section class=\\\"ta-section\\\">` with an `h2`, and escapes `title` and `desc`\",\"`pageHeadHTML({ back, kicker, title, lead })` returns the back link, the `h1`, and the lead\",\"Settings is built from `sectionHTML` and `tests/legacy/t14-settings.js` still passes unchanged\",\"The design system has a Section card\"],\"planFile\":\"docs/superpowers/plans/2026-10-01-phase-2-part-a-overview.md\"}\n```"
   },
   {
    "id": 1,
    "subject": "Task A2: Reading the plan from records",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     0
    ],
@@ -20,7 +20,7 @@
   {
    "id": 2,
    "subject": "Task A3: Routes, and the plan overview",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     1
    ],
@@ -29,7 +29,7 @@
   {
    "id": 3,
    "subject": "Task A4: Goals, edited from the overview",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     2
    ],
@@ -38,7 +38,7 @@
   {
    "id": 4,
    "subject": "Task A5: Baseline, Progress, Review and Today on the section component",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     3
    ],
@@ -47,7 +47,7 @@
   {
    "id": 5,
    "subject": "Task B1: A row and a session as they are in one week",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     4
    ],
@@ -56,7 +56,7 @@
   {
    "id": 6,
    "subject": "Task B2: The load engine, from the plan",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     5
    ],
@@ -65,7 +65,7 @@
   {
    "id": 7,
    "subject": "Task B3: Load from what was logged",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     6
    ],
@@ -74,7 +74,7 @@
   {
    "id": 8,
    "subject": "Task B4: The body map drawing",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     7
    ],
@@ -83,7 +83,7 @@
   {
    "id": 9,
    "subject": "Task B5: The load panel, on the overview, the session sheet, the week board and the summary",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     8
    ],
@@ -92,7 +92,7 @@
   {
    "id": 10,
    "subject": "Task C1: Activity records",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     9
    ],
@@ -101,7 +101,7 @@
   {
    "id": 11,
    "subject": "Task C2: The quick log, and Today's rest day",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     10
    ],
@@ -110,7 +110,7 @@
   {
    "id": 12,
    "subject": "Task C3: The Atlas hooks",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     11
    ],
@@ -119,7 +119,7 @@
   {
    "id": 13,
    "subject": "Task D1: Changing a row for one week, and marking a deload week",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     12
    ],
@@ -128,7 +128,7 @@
   {
    "id": 14,
    "subject": "Task D2: The week picker, \"this week only\", and the current week in Today and gym mode",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     13
    ],
@@ -137,7 +137,7 @@
   {
    "id": 15,
    "subject": "Task D3: Group records",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     14
    ],
@@ -146,7 +146,7 @@
   {
    "id": 16,
    "subject": "Task D4: Groups on screen",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     15
    ],
@@ -155,7 +155,7 @@
   {
    "id": 17,
    "subject": "Task D5: Starting a season, in records",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     16
    ],
@@ -164,7 +164,7 @@
   {
    "id": 18,
    "subject": "Task D6: Starting a season, and looking back, on screen",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     17
    ],
@@ -173,7 +173,7 @@
   {
    "id": 19,
    "subject": "Task E1: Instrument feel",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     18
    ],
@@ -182,7 +182,7 @@
   {
    "id": 20,
    "subject": "Task E2: Planning screens on a wide screen",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     19
    ],
@@ -191,7 +191,7 @@
   {
    "id": 21,
    "subject": "Task E3: Every \"done when\" line, checked",
-   "status": "pending",
+   "status": "completed",
    "blockedBy": [
     20
    ],
@@ -207,5 +207,5 @@
    "description": "**Goal:** The phase is checked against the spec's quality rules, written up, and on a preview address for Nico.\n\n> **USER-ORDERED GATE, NON-SKIPPABLE.** This task was requested by the user in the current conversation. It MUST NOT be closed by walking around it, by declaring it \"verified inline\", or by substituting a cheaper check. Close only after every item in `acceptanceCriteria` has been re-validated independently, with output captured.\n\n**Files:**\n- Create: `docs/phase-2-checklist.md`\n- Create: `design-system/components/PlanOverview/README.md`, `design-system/components/QuickLog/README.md`, `design-system/components/Groups/README.md`, `design-system/components/WeekPicker/README.md`\n- Modify: `docs/superpowers/specs/2026-10-01-phase-2-screen-map.md` (status line)\n- Create: `docs/superpowers/plans/2026-10-01-phase-2-execution-notes.md`\n\n**Acceptance Criteria:**\n- [ ] `npm test` prints `ALL PASS` and the unit test count, both pasted into the checklist\n- [ ] `npm run build` succeeds, and the size of the built script is noted beside its Phase 1 size (717 kB)\n- [ ] Contrast: every text and control token pair used by a new screen meets 4.5:1 for text and 3:1 for controls in both themes, measured, with the numbers in the checklist\n- [ ] Screen reader: every new screen has one `h1`, sections are labelled regions, every control has a name, and the body map has a text equivalent\n- [ ] Speed: the overview renders in under 100 ms on a throttled mid-range phone profile, measured\n- [ ] The branch is pushed, the GitHub workflow passes, and the Cloudflare preview address loads\n- [ ] `docs/phase-2-checklist.md` lists each done-when line with its evidence, what was not verified, and Nico's phone steps\n- [ ] Nico has tried it on his phone and said it is good, or said what to fix\n\n**Verify:** `npm test` → `ALL PASS`; `npm run build` → succeeds; `gh run list --branch phase-2-planner --limit 1` → `completed success`; the preview address returns the app.\n\n```json:metadata\n{\"files\":[\"docs/phase-2-checklist.md\",\"design-system/components/PlanOverview/README.md\",\"design-system/components/QuickLog/README.md\",\"design-system/components/Groups/README.md\",\"design-system/components/WeekPicker/README.md\",\"docs/superpowers/specs/2026-10-01-phase-2-screen-map.md\",\"docs/superpowers/plans/2026-10-01-phase-2-execution-notes.md\"],\"verifyCommand\":\"`npm test` → `ALL PASS`; `npm run build` → succeeds; `gh run list --branch phase-2-planner --limit 1` → `completed success`; the preview address returns the app.\",\"acceptanceCriteria\":[\"`npm test` prints `ALL PASS` and the unit test count, both pasted into the checklist\",\"`npm run build` succeeds, and the size of the built script is noted beside its Phase 1 size (717 kB)\",\"Contrast: every text and control token pair used by a new screen meets 4.5:1 for text and 3:1 for controls in both themes, measured, with the numbers in the checklist\",\"Screen reader: every new screen has one `h1`, sections are labelled regions, every control has a name, and the body map has a text equivalent\",\"Speed: the overview renders in under 100 ms on a throttled mid-range phone profile, measured\",\"The branch is pushed, the GitHub workflow passes, and the Cloudflare preview address loads\",\"`docs/phase-2-checklist.md` lists each done-when line with its evidence, what was not verified, and Nico's phone steps\",\"Nico has tried it on his phone and said it is good, or said what to fix\"],\"planFile\":\"docs/superpowers/plans/2026-10-01-phase-2-part-e-feel-and-finish.md\",\"userGate\":true,\"tags\":[\"user-gate\"]}\n```"
   }
  ],
- "lastUpdated": "2026-10-01T10:39:07.232Z"
+ "lastUpdated": "2026-10-02T14:45:43.924Z"
 }

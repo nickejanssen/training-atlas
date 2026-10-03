@@ -13,16 +13,21 @@ export function storageBannerGymHTML(){
 /* ===== Theme ===== */
 export function setTheme(t){ document.documentElement.setAttribute('data-theme',t); try{ctx.LS.setItem('ta2-theme',t);}catch(e){} }
 export function currentTheme(){ return document.documentElement.getAttribute('data-theme')||'light'; }
+/* Which tab a screen belongs to. Everything one level under the plan overview belongs to Plan. */
+var PLAN_VIEWS=['plan','week','review','baseline','test','progress','goals','groups','season-new','seasons'];
+var TODAY_VIEWS=['today','summary'];
+function tabOf(view){ return PLAN_VIEWS.indexOf(view)>-1?'plan':(TODAY_VIEWS.indexOf(view)>-1?'today':(view==='atlas'||view==='entry'?'atlas':'')); }
+function cur(tab){ return tabOf(S.current.view)===tab?'page':'false'; }
 export function headerHTML(){
  return '<header class="ta-header ta-desktop-only"><span class="ta-display" style="font-size:20px">Training Atlas</span>'+
-  '<nav><a data-nav="atlas" aria-current="'+(S.current.view==='atlas'?'page':'false')+'">Atlas</a>'+
-  '<a data-nav="plan" aria-current="'+((S.current.view==='plan'||S.current.view==='week'||S.current.view==='review')?'page':'false')+'">Plan</a>'+
-  '<a data-nav="today" aria-current="'+((S.current.view==='today'||S.current.view==='summary'||S.current.view==='progress'||S.current.view==='baseline'||S.current.view==='test')?'page':'false')+'">Today</a><a data-nav="settings" aria-current="'+(S.current.view==='settings'?'page':'false')+'">Settings</a></nav>'+
+  '<nav><a data-nav="atlas" aria-current="'+cur('atlas')+'">Atlas</a>'+
+  '<a data-nav="plan" aria-current="'+cur('plan')+'">Plan</a>'+
+  '<a data-nav="today" aria-current="'+cur('today')+'">Today</a><a data-nav="settings" aria-current="'+(S.current.view==='settings'?'page':'false')+'">Settings</a></nav>'+
   '<button class="ta-theme-toggle" data-act="theme" aria-label="Switch theme">'+(currentTheme()==='dark'?'\u2600':'\u263D')+'</button></header>';
 }
 export function navHTML(){
  if(S.current.view==='gym'||(S.current.view==='test'&&S.testFull)) return '';
- return '<nav class="ta-nav"><a data-nav="atlas" aria-current="'+(S.current.view==='atlas'?'page':'false')+'">Atlas</a>'+
-  '<a data-nav="plan" aria-current="'+((S.current.view==='plan'||S.current.view==='week'||S.current.view==='review')?'page':'false')+'">Plan</a>'+
-  '<a data-nav="today" aria-current="'+((S.current.view==='today'||S.current.view==='summary'||S.current.view==='progress'||S.current.view==='baseline'||S.current.view==='test')?'page':'false')+'">Today</a></nav>';
+ return '<nav class="ta-nav"><a data-nav="atlas" aria-current="'+cur('atlas')+'">Atlas</a>'+
+  '<a data-nav="plan" aria-current="'+cur('plan')+'">Plan</a>'+
+  '<a data-nav="today" aria-current="'+cur('today')+'">Today</a></nav>';
 }

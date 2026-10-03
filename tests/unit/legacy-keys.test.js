@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { readLegacy, writeLegacy, migrateLegacy, LEGACY_KEYS } from '../../src/storage/legacy-keys.js';
 import { buildExerciseIndex } from '../../src/engine/resolve-exercise.js';
 import { emptyDb, live } from '../../src/storage/records.js';
+import { startSeasonIn } from '../../src/storage/seasons.js';
 
 const LIB = JSON.parse(fs.readFileSync('data/exercises/core.json', 'utf8'));
 const PLATES = JSON.parse(fs.readFileSync('data/atlas/plates.json', 'utf8'));
@@ -346,5 +347,136 @@ describe('the bridge keeps what the old interface does not show', () => {
     expect(back.status).toBe('partial');
     expect(back.sets[0].effort).toBe('hard');
     expect(back.sets[1].durationSec).toBe(41);
+  });
+});
+
+describe('a logged set remembers its section', () => {
+  it('keeps sec through a write and a read', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    const done = { key: 'ex:bwsquat', name: 'Bodyweight squat', ex: 'bwsquat', i: 0, set: 1, kind: 'reps', load: null, reps: 12, unit: 'lb', t: 1, sec: 'main' };
+    const old = { key: 'ex:plank', name: 'Plank', ex: 'plank', i: 1, set: 1, kind: 'time', target: '30-45 s', t: 2 };
+    const pp = legacyPlan([session('s1', 'A', [])], { log: [{ sessionId: 's1', dayIdx: 0, date: '2026-09-29T10:00:00.000Z', week: 1, block: 1, name: 'A', dur: 600, sets: [done, old] }] });
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    const rec = live(db.logs)[0];
+    expect(rec.sets[0].sec).toBe('main'); expect(rec.sets[1].sec).toBeNull();
+    const back = JSON.parse(readLegacy(db, 'ta2-practice-plan')).log[0];
+    expect(back.sets[0].sec).toBe('main'); expect('sec' in back.sets[1]).toBe(false);
+  });
+});
+
+describe('the bridge keeps a row\'s group link', () => {
+  it('through a read and a write, and lets a record drop it', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    const pp = legacyPlan([session('s1', 'A', [item('a', 'bwsquat', 'Bodyweight squat', '3', '8-12', 'Hard', '90 s')])]);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    db.sessions.s1.sections.main[0].group = { id: 'g1', rowId: 'gr1', inst: 'i1' };
+    const read = JSON.parse(readLegacy(db, 'ta2-practice-plan'));
+    expect(read.sessions.s1.items.main[0].g).toEqual({ id: 'g1', rowId: 'gr1', inst: 'i1' });
+    read.sessions.s1.name = 'Renamed';
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
+    expect(db.sessions.s1.sections.main[0].group).toEqual({ id: 'g1', rowId: 'gr1', inst: 'i1' });
+    db.sessions.s1.sections.main[0].group = null;
+    const again = JSON.parse(readLegacy(db, 'ta2-practice-plan'));
+    expect('g' in again.sessions.s1.items.main[0]).toBe(false);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(again), ctx);
+    expect(db.sessions.s1.sections.main[0].group).toBeNull();
+  });
+});
+
+describe('the bridge unlinks a group copy it changes', () => {
+  const linkedPlan = () => {
+    const db = emptyDb(), ctx = makeCtx();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(legacyPlan([session('s1', 'A', [item('a', 'bwsquat', 'Bodyweight squat', '3', '8-12', 'Hard', '90 s'), item('b', 'pushup', 'Push-up', '3', '8-12', 'Hard', '90 s')])])), ctx);
+    db.sessions.s1.sections.main.forEach((r, i) => { r.group = { id: 'g1', rowId: 'gr' + i, inst: 'i1' }; });
+    return { db, ctx, read: JSON.parse(readLegacy(db, 'ta2-practice-plan')) };
+  };
+  it('a replaced or renamed linked row stops the copy following its group', () => {
+    const { db, ctx, read } = linkedPlan();
+    read.sessions.s1.items.main[0] = item('c', null, 'Chair sit-to-stand', '3', '8-10', 'Hard', '');
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
+    expect(db.sessions.s1.sections.main.every(r => !r.group)).toBe(true);
+    const again = linkedPlan();
+    again.read.sessions.s1.items.main[1].name = 'Knee push-up'; again.read.sessions.s1.items.main[1].ex = null;
+    writeLegacy(again.db, 'ta2-practice-plan', JSON.stringify(again.read), again.ctx);
+    expect(again.db.sessions.s1.sections.main.every(r => !r.group)).toBe(true);
+  });
+  it('a copy that loses a row stops following its group', () => {
+    const { db, ctx, read } = linkedPlan();
+    read.sessions.s1.items.main.splice(0, 1);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
+    expect(db.sessions.s1.sections.main.map(r => r.group)).toEqual([null]);
+  });
+  it('a custom row named like a library exercise keeps its link through a write that changes nothing', () => {
+    const { db, ctx } = linkedPlan();
+    Object.assign(db.sessions.s1.sections.main[0], { exerciseId: null, customExerciseId: 'cx-1', name: 'Bodyweight squat' });
+    const read = JSON.parse(readLegacy(db, 'ta2-practice-plan'));
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
+    expect(db.sessions.s1.sections.main.map(r => r.group && r.group.inst)).toEqual(['i1', 'i1']);
+  });
+  it('a write that changes no exercise keeps the link, even with new sets or a new order', () => {
+    const { db, ctx, read } = linkedPlan();
+    read.sessions.s1.name = 'Renamed';
+    read.sessions.s1.items.main[0].sets = '4';
+    read.sessions.s1.items.main.reverse();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
+    expect(db.sessions.s1.sections.main.map(r => r.group && r.group.inst)).toEqual(['i1', 'i1']);
+    expect(db.sessions.s1.sections.main[1].sets).toBe(4);
+  });
+});
+
+describe('a new block started through the old interface', () => {
+  it('ends the old block and carries its deload marks', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    const pp = legacyPlan([session('s1', 'A', [])]);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    const first = live(db.blocks)[0];
+    db.blocks[first.id] = Object.assign({}, first, { weekKinds: { 4: 'deload' } });
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(Object.assign({}, pp, { block: 2, createdAt: '2026-11-23T13:00:00.000Z' })), ctx);
+    const blocks = live(db.blocks).sort((a, b) => a.number - b.number);
+    expect(blocks.map(b => b.number)).toEqual([1, 2]);
+    expect(blocks[0].endedAt).toBe('2026-10-01T10:00:00.000Z');
+    expect(blocks[1].weekKinds).toEqual({ 4: 'deload' });
+    expect(blocks[1].endedAt === undefined || blocks[1].endedAt === null).toBe(true);
+  });
+});
+
+describe('the season starts when its first block started', () => {
+  it('a migrated plan starts its season on the first block\'s start, not on the migration day', () => {
+    const { db } = migrateLegacy(NICO, makeCtx());
+    const season = live(db.seasons)[0], block = db.blocks[live(db.plans)[0].blockId];
+    expect(block.startedAt).toBe('2026-09-28T13:06:37.985Z');
+    expect(season.startedAt).toBe(block.startedAt);
+  });
+  it('a plan written later with an earlier createdAt gets a season that starts at createdAt', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(legacyPlan([session('s1', 'A', [])], { createdAt: '2026-09-28T10:00:00.000Z' })), ctx);
+    expect(live(db.seasons)[0].startedAt).toBe('2026-09-28T10:00:00.000Z');
+    expect(live(db.seasons)[0].updatedAt).toBe(ctx.now());
+    expect(ctx.touched).toContain('seasons:' + live(db.seasons)[0].id);
+  });
+  it('never moves a season start later', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(legacyPlan([session('s1', 'A', [])], { createdAt: '2026-11-01T10:00:00.000Z' })), ctx);
+    expect(live(db.seasons)[0].startedAt).toBe('2026-10-01T10:00:00.000Z');
+  });
+  it('a second block written later does not change the season start', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    const pp = legacyPlan([session('s1', 'A', [])], { createdAt: '2026-09-28T10:00:00.000Z' });
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(pp), ctx);
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(Object.assign({}, pp, { block: 2, createdAt: '2026-11-23T13:00:00.000Z' })), ctx);
+    expect(live(db.seasons)[0].startedAt).toBe('2026-09-28T10:00:00.000Z');
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(Object.assign({}, pp, { block: 2, createdAt: '2026-01-01T00:00:00.000Z' })), ctx);
+    expect(live(db.seasons)[0].startedAt).toBe('2026-09-28T10:00:00.000Z');
+  });
+  it('a season started through startSeasonIn keeps its start through a bridge write', () => {
+    const db = emptyDb(), ctx = makeCtx();
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(legacyPlan([session('s1', 'A', [])], { createdAt: '2026-09-28T10:00:00.000Z' })), ctx);
+    const t = { db, touch: () => {}, now: () => '2026-10-20T08:00:00.000Z', newId: p => p + '-n' };
+    const r = startSeasonIn(t, { name: 'Spring', goals: [], targetDate: '', weeks: 6, isGoalPlate: no => WHY.has(no) });
+    expect(r.ok).toBe(true);
+    writeLegacy(db, 'ta2-practice-plan', readLegacy(db, 'ta2-practice-plan'), ctx);
+    const cur = db.seasons[live(db.plans)[0].seasonId];
+    expect(cur.startedAt).toBe('2026-10-20T08:00:00.000Z');
+    expect(live(db.seasons).find(s => s.id !== cur.id).startedAt).toBe('2026-09-28T10:00:00.000Z');
   });
 });

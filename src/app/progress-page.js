@@ -1,6 +1,7 @@
 import { allTests, ppLoad, testById, testEntries, testUnit } from './data-access.js';
 import { esc, pgDate, sparkHTML, todayStr } from './html.js';
 import { BASE_ORDER, healthLine, howText, variantLabel } from '../engine/baseline.js';
+import { pageHeadHTML, sectionHTML } from './section.js';
 import { entryVariant, exDelta, exerciseHistory, fmtNum, fmtTop, signedNum, testDelta, weeksSince } from '../engine/progress.js';
 
 export function liftRowHTML(h,opts){
@@ -22,27 +23,29 @@ export function testRowHTML(t){
  var hl=last?healthLine(t.id,last):'';
  var mixed=dl&&dl.mixed?'<div class="ta-muted ta-body-sm" style="margin-top:2px">Some entries use a different unit or version of the test, so they are left out of the change.</div>':'';
  var due=(last&&weeksSince(last.date)>=4)?'<div class="ta-muted ta-body-sm" style="margin-top:2px">Last measured '+weeksSince(last.date)+' weeks ago. Retest when you are ready.</div>':'';
- var hist=es.length?'<details style="margin-top:6px"><summary class="ta-muted ta-body-sm" style="cursor:pointer">History ('+es.length+')</summary>'+es.slice().reverse().map(function(e){ return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0"><span class="ta-body-sm">'+esc(pgDate(e.date))+': '+esc(fmtResult(t.id,e))+(e.note?' <span class="ta-muted">'+esc(e.note)+'</span>':'')+'</span><button class="ta-btn ta-btn--text" style="padding:0;min-height:32px" data-act="mt-del" data-id="'+e.id+'">'+(mSheet.delId===e.id?'Tap again to remove':'Remove')+'</button></div>'; }).join('')+'</details>':'';
- var btn=t.guided?'<button class="ta-btn ta-btn--quiet" data-act="t-open" data-id="'+t.id+'">'+(es.length?'Retest':'Start test')+'</button>':'<button class="ta-btn ta-btn--quiet" data-act="mt-add" data-test="'+esc(t.id)+'">'+(es.length?'Add a measurement':'Measure')+'</button>';
+ var hist=es.length?'<details style="margin-top:6px"><summary class="ta-muted ta-body-sm" style="cursor:pointer">History ('+es.length+')</summary>'+es.slice().reverse().map(function(e){ return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0"><span class="ta-body-sm">'+esc(pgDate(e.date))+': '+esc(fmtResult(t.id,e))+(e.note?' <span class="ta-muted">'+esc(e.note)+'</span>':'')+'</span><button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="mt-del" data-id="'+esc(e.id)+'">'+(mSheet.delId===e.id?'Tap again to remove':'Remove')+'</button></div>'; }).join('')+'</details>':'';
+ var btn=t.guided?'<button class="ta-btn ta-btn--quiet" data-act="t-open" data-id="'+esc(t.id)+'">'+(es.length?'Retest':'Start test')+'</button>':'<button class="ta-btn ta-btn--quiet" data-act="mt-add" data-test="'+esc(t.id)+'">'+(es.length?'Add a measurement':'Measure')+'</button>';
  return '<div style="padding:12px 0;border-bottom:1px solid var(--rule)"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span style="font-weight:500">'+esc(t.name)+(t.opt?' <span class="ta-muted ta-body-sm">optional</span>':'')+'</span>'+btn+'</div>'+
   '<div class="ta-muted ta-body-sm" style="margin-top:2px">'+esc(t.guided?(t.why||''):howText(t))+(!t.guided&&unit&&unit!=='ratio'?' In '+esc(unit)+'.':'')+'</div>'+line+(hl?'<div class="ta-body-sm" style="margin-top:4px">'+esc(hl)+'</div>':'')+mixed+due+hist+
-  (t.guided&&t.guided!=='whtr'?'<div style="margin-top:4px"><button class="ta-btn ta-btn--text" style="padding:0;min-height:32px" data-act="mt-add" data-test="'+esc(t.id)+'">Enter a result by hand</button></div>':'')+
-  (t.custom?'<div style="margin-top:4px"><button class="ta-btn ta-btn--text" style="padding:0;min-height:32px" data-act="mt-rmtest" data-test="'+esc(t.id)+'">'+(mSheet.delTest===t.id?'Tap again to delete this test':'Delete this test')+'</button></div>':'')+'</div>';
+  (t.guided&&t.guided!=='whtr'?'<div style="margin-top:4px"><button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="mt-add" data-test="'+esc(t.id)+'">Enter a result by hand</button></div>':'')+
+  (t.custom?'<div style="margin-top:4px"><button class="ta-btn ta-btn--text" style="padding:0;min-height:44px" data-act="mt-rmtest" data-test="'+esc(t.id)+'">'+(mSheet.delTest===t.id?'Tap again to delete this test':'Delete this test')+'</button></div>':'')+'</div>';
 }
 export function progressHTML(){
  var pp=ppLoad(), logs=pp?pp.log.filter(function(l){return l.sets&&l.sets.length;}):[];
  var hist=pp?exerciseHistory(pp,0):[]; hist.sort(function(a,b){return a.points[a.points.length-1].date<b.points[b.points.length-1].date?1:-1;});
  var nSets=logs.reduce(function(a,l){return a+l.sets.length;},0), first=logs.length?logs[logs.length-1]:null;
  var tests=allTests(), core=BASE_ORDER, more=tests.filter(function(t){return t.more;}), body=tests.filter(function(t){return t.body;}), custom=tests.filter(function(t){return t.custom;});
- return '<div class="ta-entry" style="max-width:720px"><div class="no-print"><button class="ta-btn ta-btn--text" style="padding:0" data-nav="today">Back to Today</button></div>'+
-  '<h1 class="ta-display" style="font-size:28px;margin:14px 0 4px">Your progress</h1>'+
-  '<p class="ta-muted ta-body-sm" style="margin:0">Your own numbers, side by side. Nothing here is scored or graded, and it only shows what you have logged.</p>'+
-  '<div class="ta-rv-sec"><h2 class="ta-title">Since you started</h2>'+(logs.length?'<p class="ta-body-sm" style="margin:6px 0 0">'+logs.length+' session'+(logs.length===1?'':'s')+' logged, '+nSets+' set'+(nSets===1?'':'s')+', starting '+esc(pgDate((first.date||'').slice(0,10)))+'.</p>':'<p class="ta-muted ta-body-sm" style="margin:6px 0 0">Nothing logged yet. Finish a session and it appears here.</p>')+'</div>'+
-  '<div class="ta-rv-sec"><h2 class="ta-title">Your lifts and exercises</h2><p class="ta-muted ta-body-sm" style="margin:0">The top set is your heaviest set, and the most reps at that weight. Bodyweight exercises use reps.</p>'+(hist.length?hist.map(function(h){return liftRowHTML(h);}).join(''):'<p class="ta-muted ta-body-sm" style="margin:10px 0 0">Log a session with load and reps and your lifts show up here.</p>')+'</div>'+
-  '<div class="ta-rv-sec"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><h2 class="ta-title" style="margin:0">Your baseline</h2><button class="ta-btn ta-btn--text" style="padding:0" data-nav="baseline">Open baseline</button></div><p class="ta-muted ta-body-sm" style="margin:4px 0 0">Four tests plus two optional ones. Each test has step-by-step instructions, a timer, and a link to see it done. Use the same method each time.</p>'+core.map(testRowHTML).join('')+
-  (more.length?'<details style="margin-top:14px"><summary class="ta-body-sm" style="cursor:pointer">More tests</summary>'+more.map(testRowHTML).join('')+'</details>':'')+
-  '<details style="margin-top:10px"><summary class="ta-body-sm" style="cursor:pointer">Body measurements (optional)</summary><p class="ta-muted ta-body-sm" style="margin:8px 0 0">Skip these if tracking numbers is not helpful for you. There are no targets here and nothing is compared to a norm.</p>'+body.map(testRowHTML).join('')+'</details>'+
-  '<div style="margin-top:14px">'+(custom.length?custom.map(testRowHTML).join(''):'')+'<button class="ta-btn ta-btn--quiet" data-act="mt-new" style="margin-top:8px">Add your own test</button></div></div></div>';
+ return '<div class="ta-entry" style="max-width:720px">'+
+  pageHeadHTML({back:{nav:'plan',label:'Your plan'},title:'Your progress',lead:'Your own numbers, side by side. Nothing here is scored or graded, and it only shows what you have logged.'})+
+  sectionHTML({title:'Since you started',body:logs.length?'<p class="ta-body-sm" style="margin:0">'+logs.length+' session'+(logs.length===1?'':'s')+' logged, '+nSets+' set'+(nSets===1?'':'s')+', starting '+esc(pgDate((first.date||'').slice(0,10)))+'.</p>':'<p class="ta-muted ta-body-sm" style="margin:0">Nothing logged yet. Finish a session and it appears here.</p>'})+
+  sectionHTML({title:'Your lifts and exercises',desc:'The top set is your heaviest set, and the most reps at that weight. Bodyweight exercises use reps.',body:hist.length?hist.map(function(h){return liftRowHTML(h);}).join(''):'<p class="ta-muted ta-body-sm" style="margin:0">Log a session with load and reps and your lifts show up here.</p>'})+
+  sectionHTML({title:'Your baseline',desc:'Four tests plus two optional ones. Each test has step-by-step instructions, a timer, and a link to see it done. Use the same method each time.',
+   actions:'<button class="ta-btn ta-btn--text" style="padding:0" data-nav="baseline">Open baseline</button>',
+   body:core.map(testRowHTML).join('')+
+    (more.length?'<details style="margin-top:14px"><summary class="ta-body-sm" style="cursor:pointer">More tests</summary>'+more.map(testRowHTML).join('')+'</details>':'')+
+    '<details style="margin-top:10px"><summary class="ta-body-sm" style="cursor:pointer">Body measurements (optional)</summary><p class="ta-muted ta-body-sm" style="margin:8px 0 0">Skip these if tracking numbers is not helpful for you. There are no targets here and nothing is compared to a norm.</p>'+body.map(testRowHTML).join('')+'</details>'+
+    '<div style="margin-top:14px">'+(custom.length?custom.map(testRowHTML).join(''):'')+'<button class="ta-btn ta-btn--quiet" data-act="mt-new" style="margin-top:8px">Add your own test</button></div>'})+
+  '</div>';
 }
 export var mSheet={open:false,mode:'add',test:null,delId:null,delTest:null,err:'',variant:null,pass:null};
 export function measureSheetHTML(){

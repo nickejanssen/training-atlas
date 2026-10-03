@@ -1,4 +1,5 @@
 import { isPlanned } from '../app/data-access.js';
+import { entryHooksHTML } from '../app/entry-hooks.js';
 import { esc } from '../app/html.js';
 import { CHANGE_IT, Q_META, TIER_TO_WORD, catLabel } from './labels.js';
 import { GOAL_FOCUS, GOAL_HOW, PLATES, byNo } from '../data/atlas.js';
@@ -41,6 +42,7 @@ export function entryHTML(no){
   '<h1 class="ta-display">'+esc(p.name)+'</h1>'+
   '<p class="ta-body">'+esc(p.def)+'</p>'+
   evidencePanelHTML(p)+
+  entryHooksHTML(p)+
   '<h2 class="ta-heading" style="margin:28px 0 8px">How to start</h2>'+
   '<p class="ta-data" style="margin:0;font-size:14px">'+esc(p.ex)+'</p>'+
   '<p class="ta-muted ta-body-sm" style="margin:6px 0 0">'+esc(p.strat)+'</p>'+

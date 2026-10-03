@@ -1,0 +1,30 @@
+<!-- @dsCard group="Planner" height=420 width=700 page subtitle="Heading, description, actions and body" -->
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Section</title>
+<link rel="stylesheet" href="../bundle.css">
+<style>
+.ta-section{border-top:1px solid var(--rule);margin-top:28px;padding-top:20px}
+.ta-section__head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ta-section__head h2{margin:0}
+.ta-section__actions{display:flex;gap:8px;flex:none}
+.ta-section__desc{margin:4px 0 0;max-width:68ch}
+.ta-section__body{margin-top:12px}
+</style>
+</head>
+<body class="ta-root" style="padding:24px;max-width:640px;margin:0 auto">
+<section class="ta-section" aria-label="This week">
+ <div class="ta-section__head"><h2 class="ta-title">This week</h2><div class="ta-section__actions"><button class="ta-btn">Open the week board</button></div></div>
+ <p class="ta-section__desc ta-muted ta-body-sm">Three sessions on set days.</p>
+ <div class="ta-section__body"><p class="ta-body-sm" style="margin:0">Today: Strength A</p></div>
+</section>
+<section class="ta-section" aria-label="Baseline">
+ <div class="ta-section__head"><h2 class="ta-title">Baseline</h2><div class="ta-section__actions"><button class="ta-btn ta-btn--quiet">Start</button></div></div>
+ <p class="ta-section__desc ta-muted ta-body-sm">Not started. Four short tests set your starting levels.</p>
+ <div class="ta-section__body"></div>
+</section>
+</body>
+</html>

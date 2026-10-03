@@ -106,7 +106,7 @@ ok('the summary lists the session, minutes, and set and exercise counts',/Streng
 ok('each exercise shows its sets, timed ones as done',/Bodyweight squat45 lb × 12, 45 lb × 12/.test(txt(w))&&/Brisk walk warm-updone/.test(txt(w)));
 ok('with no earlier session there is no Last time line',!/Last time:/.test(txt(w)));
 ok('the summary wording is neutral',!/great|record|personal best|streak|crush|better|worse/i.test(txt(w)));
-go(w,'plan');ok('the week board marks the day done',/Done/.test(txt(w)));
+go(w,'week');ok('the week board marks the day done',/Done/.test(txt(w)));
 // ===== the second time: last time's numbers =====
 go(w,'today');click(w,'[data-act="startsession"]');done(w);
 ok('an exercise done before shows Last time',/Last time: 5/.test(txt(w)));
