@@ -12,6 +12,7 @@ ok('without a saved plan there are no session or log actions',!has(n,'[data-act=
 let w=boot(handPlan(),'plate:'+NO);
 const name=w.eval('byNo["'+NO+'"].name');
 ok('an entry offers all three actions',has(w,'#entry-add')&&has(w,'[data-act="entry-session"]')&&has(w,'[data-act="entry-did"]'));
+ok('the log button says what it does',/Log it for today/.test($(w,'[data-act="entry-did"]').textContent));
 ok('both new actions are full-size buttons with words',$$(w,'.ta-entry-hooks .ta-btn').every(b=>b.textContent.trim().length>3));
 
 // add to a session
@@ -26,7 +27,7 @@ ok('the plate shows on that session\'s card',new RegExp(NO).test($(w,'[data-act=
 click(w,'[data-act="undo"]');
 ok('each change is one undo step',plates(w,'A').includes(NO)&&plates(w,'B').includes(NO));
 
-// I did this
+// Log it for today
 go(w,'plate:'+NO);click(w,'[data-act="entry-did"]');
 ok('one tap logs it for today, named after the plate',acts(w).length===1&&acts(w)[0].plate===NO&&acts(w)[0].name===name&&acts(w)[0].minutes===null&&/Logged for today/.test(toastT(w)));
 ok('with a way to add details or undo',has(w,'.ta-entry-hooks [data-act="ql-edit"]')&&has(w,'.ta-entry-hooks [data-act="act-remove"]'));
@@ -37,6 +38,7 @@ go(w,'today');
 ok('Today lists it',/Also today/.test(txt(w))&&new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(txt(w)));
 go(w,'plate:'+NO);click(w,'.ta-entry-hooks [data-act="act-remove"]');
 ok('undo removes it',acts(w).length===0&&!has(w,'.ta-entry-hooks [data-act="ql-edit"]'));
+ok('and does not offer a second Undo',!has(w,'#toast-root [data-toast-undo]'));
 
 // another entry starts clean
 go(w,'plate:204');

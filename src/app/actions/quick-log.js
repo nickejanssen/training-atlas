@@ -4,7 +4,7 @@ import { change, db } from '../db.js';
 import { toast } from '../html.js';
 import { editQuickLog, logSheet, openQuickLog } from '../quick-log.js';
 import { render } from '../router.js';
-import { logActivityIn, removeActivityIn, updateActivityIn } from '../../storage/activities.js';
+import { logActivityIn, removeActivityIn, restoreActivityIn, updateActivityIn } from '../../storage/activities.js';
 
 function open() { openQuickLog(); S.sheetAnim = true; render(); }
 function close() { logSheet.open = false; render(); }
@@ -22,7 +22,12 @@ function save() {
   s.open = false; render(); toast(s.id ? 'Changed.' : 'Logged.');
 }
 function remove(act) {
-  if (change(t => removeActivityIn(t, act.getAttribute('data-id')))) { render(); toast('Removed.'); }
+  const id = act.getAttribute('data-id');
+  if (change(t => removeActivityIn(t, id))) {
+    render();
+    if (act.hasAttribute('data-quiet')) { toast('Removed.'); return; }     // the entry's own Undo link has just been used
+    toast('Removed.', () => { if (change(t => restoreActivityIn(t, id))) { render(); toast('Back.'); } });
+  }
 }
 
 export const actions = { 'ql-open': open, 'ql-close': close, 'ql-edit': edit, 'ql-type': type, 'ql-int': intensity,

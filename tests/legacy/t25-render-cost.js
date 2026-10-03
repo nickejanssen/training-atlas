@@ -67,6 +67,18 @@ ok('closing the sheet clears the mark',!w.document.body.classList.contains('ta-s
 click(w,'[data-act="opendata"]');
 ok('another sheet does not dock',has(w,'#sheet-root .ta-sheet')&&!w.document.body.classList.contains('ta-sheet-docked'));
 click(w,'[data-act="closedata"]');
+// docked beside the page it does not block the page, so a screen reader is not told it is modal; covering the page it is
+const modalOf=()=>$(w,'#sheet-root [role="dialog"]').getAttribute('aria-modal');
+click(w,'[data-act="opensession"][data-id="07mx1ogq"]');
+ok('on a narrow screen the session sheet covers the page and is modal',modalOf()==='true');
+key(w,'Escape');
+w.matchMedia=q=>({matches:/min-width:1200px/.test(q)});
+click(w,'[data-act="opensession"][data-id="07mx1ogq"]');
+ok('on a wide screen the docked session sheet is not modal',modalOf()==='false');
+key(w,'Escape');
+click(w,'[data-act="opendata"]');
+ok('and a sheet that is not docked stays modal on a wide screen',modalOf()==='true');
+click(w,'[data-act="closedata"]');
 {const css=w.document.querySelector('style').textContent.replace(/\s+/g,''),wide=css.split('@media(min-width:1200px){').slice(1).join('');
 ok('the stylesheet docks by the class, from 1200px',/body\.ta-sheet-docked\.ta-app\{padding-right:560px;?\}/.test(wide)&&/body\.ta-sheet-docked\.ta-weekboard\{grid-template-columns:repeat\(4,1fr\);?\}/.test(wide));
 ok('and no rule asks the whole page whether a sheet is open',!/body:has\(/.test(css));}

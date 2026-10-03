@@ -36,7 +36,7 @@ export function dataLinkHTML(){
  return '<p class="ta-muted ta-body-sm" style="margin:36px 0 0;text-align:center"><span id="save-line">'+esc(savedLineText())+'</span><button class="ta-btn ta-btn--text" data-act="opendata">Back up or restore</button> · <button class="ta-btn ta-btn--text" data-nav="settings">Settings</button></p>';
 }
 export function dataSheetHTML(){
- return '<div class="ta-scrim" data-act="closedata"></div><div class="ta-sheetwrap"><div class="ta-sheet ta-enter" style="max-height:88vh;overflow:auto">'+
+ return '<div class="ta-scrim" data-act="closedata"></div><div class="ta-sheetwrap"><div class="ta-sheet ta-enter" style="max-height:88vh;overflow:auto" role="dialog" aria-modal="true" aria-label="Your data">'+
   '<h2 class="ta-title" style="margin:0 0 6px">Your data</h2>'+
   '<p class="ta-muted ta-body-sm" style="margin:0 0 14px">'+(storageOK()?'Your plan and your logs are kept in this browser, on this device. Nothing is sent anywhere. Clearing site data removes it, and some phones clear it by themselves if the app is not opened for a while. Adding the app to your home screen and keeping a backup file are what protect it.':'This browser is not saving anything right now. Copy a backup below before you close this page.')+' '+fmtBackup()+'</p>'+
   '<div style="display:flex;gap:10px;margin-bottom:12px"><button class="ta-btn ta-btn--commit" style="flex:1" data-act="export-file">Download backup</button><button class="ta-btn ta-btn--quiet" style="flex:1" data-act="export-copy">Copy as text</button></div>'+

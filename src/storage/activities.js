@@ -54,6 +54,14 @@ export function removeActivityIn(t, id) {
   return true;
 }
 
+/* Bring back an activity that was just removed. */
+export function restoreActivityIn(t, id) {
+  const cur = t.db.activities[id];
+  if (!cur || !cur.deleted) return false;
+  patchRecord(t, 'activities', id, { deleted: false });
+  return true;
+}
+
 export function activitiesBetween(db, fromMs, toMs) {
   return live(db.activities).filter(a => { const ms = new Date(a.date).getTime(); return ms >= fromMs && ms < toMs; }).sort((a, b) => (a.date < b.date ? 1 : -1));
 }

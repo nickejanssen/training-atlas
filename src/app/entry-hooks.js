@@ -16,9 +16,9 @@ export function entryHooksHTML(p) {
   const chips = entryState.pick ? '<div class="ta-body-sm ta-muted" style="margin:12px 0 6px">In these sessions. Tap to change.</div><div class="ta-entry-hooks__chips">' +
     ids.map(id => { const s = pp.sessions[id], on = (s.plates || []).indexOf(p.no) > -1;
       return '<button class="ta-lens" data-act="entry-session-toggle" data-id="' + esc(id) + '" data-no="' + esc(p.no) + '" aria-pressed="' + on + '">' + esc(s.name) + '</button>'; }).join('') + '</div>' : '';
-  const logged = did ? '<p class="ta-body-sm ta-entry-hooks__logged">Logged for today. <button class="ta-btn ta-btn--text" data-act="ql-edit" data-id="' + esc(did) + '">Add details</button> <button class="ta-btn ta-btn--text" data-act="act-remove" data-id="' + esc(did) + '">Undo</button></p>' : '';
+  const logged = did ? '<p class="ta-body-sm ta-entry-hooks__logged">Logged for today. <button class="ta-btn ta-btn--text" data-act="ql-edit" data-id="' + esc(did) + '">Add details</button> <button class="ta-btn ta-btn--text" data-act="act-remove" data-quiet data-id="' + esc(did) + '">Undo</button></p>' : '';
   return '<div class="ta-entry-hooks"><h2 class="ta-heading" style="margin:28px 0 10px">In your training</h2>' +
     '<div class="ta-entry-hooks__btns">' +
     (ids.length ? '<button class="ta-btn ta-btn--quiet" data-act="entry-session" data-no="' + esc(p.no) + '">Add to a session</button>' : '') +
-    '<button class="ta-btn ta-btn--quiet" data-act="entry-did" data-no="' + esc(p.no) + '">I did this</button></div>' + chips + logged + '</div>';
+    '<button class="ta-btn ta-btn--quiet" data-act="entry-did" data-no="' + esc(p.no) + '">Log it for today</button></div>' + chips + logged + '</div>';
 }

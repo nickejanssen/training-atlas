@@ -1,6 +1,6 @@
 # Quick log
 
-One bottom sheet for training that did not come from the plan: a walk, a class, a game. Opened from Today, or by "I did this" on an Atlas entry.
+One bottom sheet for training that did not come from the plan: a walk, a class, a game. Opened from Today, or by "Log it for today" on an Atlas entry.
 
 ## Fields
 

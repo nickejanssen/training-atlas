@@ -117,7 +117,7 @@ The plan asked for the overview to render in under 100 ms on a throttled mid-ran
 5. Change one number in the group. Open one of the other sessions and confirm it changed there.
 6. Open a session and look at "What this works". It should list the muscles that session trains, and tapping one should show which exercises feed it.
 7. Go to Today. Tap "Log something else you did", log a walk, and find it under "Also today" and in "Done so far" on the overview.
-8. Open any Atlas entry and tap "I did this", then "Add to a session".
+8. Open any Atlas entry and tap "Log it for today", then "Add to a session".
 9. From the overview, open "Start a new season". Look at it, then leave without starting. Nothing should have changed.
 10. Turn on airplane mode and reload. The app should still open, and the overview should still show.
 11. On a computer, open the same address in a wide window: the overview should have three columns, and a session should open in a panel on the right with the board still usable.

@@ -70,7 +70,7 @@ These were seen during the build and left as they are. None of them loses data.
 - "Open the group" from a session replaces the session in the sheet, so Done closes everything.
 - Gym Edit writes to this week's change whenever that week already has any change on the row, and the gym screen does not say where the edit went. A gym session that runs across a week boundary picks up next week's rows part way through.
 - The sheet opened from Today shows "Week N only" using the week last picked on the board.
-- Tapping "I did this" twice logs two activities, because two walks in a day is real. Only the latest one has the Undo link.
+- Tapping "Log it for today" twice (it was first called "I did this") logs two activities, because two walks in a day is real. Only the latest one has the Undo link.
 - After "Add to a session" on an Atlas entry, Undo reverts the session assignment and leaves the plate in the plan.
 - Goals and seasons are not in the undo set, which is why starting a season clears the undo stack.
 - The quick log sheet is not cleared by browser Back and takes no focus on open. The same is true of the existing data sheet.
@@ -91,6 +91,6 @@ After the last task, one reviewer read the whole branch against the spec and the
 - **Smaller items.** Weeks and deloads has its own button on the overview. The seal stamp respects reduced motion. One shared `pruneWeeks` now lives in the engine.
 - **Test timing.** The backup file-read check (t01) and the reload check (t12) waited a fixed time and failed on a slow machine. Both now look again until the thing is there.
 
-Left for Nico to decide, on purpose: Remove activity is one tap with no confirmation. "I did this" appears on every plate, including goal plates. The docked sheet keeps its modal marking on wide screens.
+Decided with Nico after the review: Remove activity stays one tap and now offers Undo for a few seconds. The Atlas button stays on every plate and is now called "Log it for today". The docked sheet is no longer marked modal on screens from 1200px.
 
-Final numbers: 406 unit tests and 1199 page checks across 24 suites, all passing.
+Final numbers: 407 unit tests and 1207 page checks across 24 suites, all passing.

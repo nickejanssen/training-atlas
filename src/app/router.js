@@ -100,6 +100,8 @@ export function render(){
     costs far less than a stylesheet rule that asks the whole page whether such a sheet is open after every change. */
  var docked=!!sr.querySelector('[aria-label="Session"],[aria-label="Group"]');
  if(document.body.classList.contains('ta-sheet-docked')!==docked) document.body.classList.toggle('ta-sheet-docked',docked);
+ /* Docked beside the page (the same width the stylesheet docks at), it does not block the page, so it is not modal for a screen reader. */
+ if(docked&&window.matchMedia&&window.matchMedia('(min-width:1200px)').matches){ var dk=sr.querySelector('[role="dialog"]'); if(dk) dk.setAttribute('aria-modal','false'); }
  var newSh=sr.querySelector('.ta-sheet'); if(newSh&&oldSh&&!S.sheetAnim&&keepTop) newSh.scrollTop=keepTop;   // a new sheet already starts at the top
  S.sheetAnim=false;
  if(S.stampQueue){ var el=document.querySelector('[data-stamp="'+S.stampQueue+'"] .ta-seal'); if(el) el.classList.add('is-stamping'); S.stampQueue=null; }

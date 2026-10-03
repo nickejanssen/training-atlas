@@ -1,14 +1,20 @@
 /* ===== Tile / plate rendering ===== */
 export function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 
-export function toast(msg){
+/* A short message. Given undo (a function), it also shows an Undo button and stays a little longer. */
+export function toast(msg,undo){
  var box=document.getElementById('toast-root');
  var t=document.createElement('div');
  t.className='ta-panel ta-body-sm';
  t.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);z-index:40;padding:10px 16px;box-shadow:var(--shadow-sheet)';
- t.textContent=msg;
+ if(undo){
+  var b=document.createElement('button');
+  b.className='ta-btn ta-btn--text'; b.setAttribute('data-toast-undo',''); b.textContent='Undo';
+  b.addEventListener('click',function(){ t.remove(); undo(); });
+  t.appendChild(document.createTextNode(msg+' ')); t.appendChild(b);
+ } else t.textContent=msg;
  box.appendChild(t);
- setTimeout(function(){t.remove();},2600);
+ setTimeout(function(){t.remove();},undo?6000:2600);
 }
 
 /* ----- session sheet ----- */

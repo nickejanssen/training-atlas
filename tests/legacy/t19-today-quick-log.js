@@ -1,5 +1,5 @@
 /* Today's rest day, and the quick log for training outside the plan. */
-const {boot,ok,$,$$,has,click,input,key,txt,sheetT,go,DAY,handPlan,finish}=require('./harness.js');
+const {boot,ok,$,$$,has,click,input,key,txt,sheetT,toastT,go,DAY,handPlan,finish}=require('./harness.js');
 const acts=w=>Object.values(w.__ta.store.db.activities).filter(a=>!a.deleted);
 
 // ===== a session day =====
@@ -52,6 +52,11 @@ ok('Escape closes the sheet',!has(w,'#ql-name'));
 click(w,'[data-act="act-remove"]');
 ok('an activity can be removed',acts(w).length===0&&!/Also today/.test(txt(w)));
 ok('removed activities are kept as deleted records',Object.values(w.__ta.store.db.activities).length===1);
+ok('the Removed message offers Undo',/Removed\./.test(toastT(w))&&has(w,'#toast-root [data-toast-undo]'));
+click(w,'#toast-root [data-toast-undo]');
+ok('Undo brings the activity back, and says so',acts(w).length===1&&/Also today/.test(txt(w))&&/Back\./.test(toastT(w))&&!has(w,'#toast-root [data-toast-undo]'));
+click(w,'[data-act="act-remove"]');
+ok('it can be removed again',acts(w).length===0);
 
 // ===== a rotation has no rest day =====
 let r=boot(handPlan(),'week');click(r,'[data-act="set-mode"][data-v="rotation"]');r.__shift+=DAY;go(r,'today');

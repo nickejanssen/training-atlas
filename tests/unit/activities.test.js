@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { emptyDb, live } from '../../src/storage/records.js';
-import { logActivityIn, updateActivityIn, removeActivityIn, activitiesBetween, ACTIVITY_TYPES, INTENSITIES } from '../../src/storage/activities.js';
+import { logActivityIn, updateActivityIn, removeActivityIn, restoreActivityIn, activitiesBetween, ACTIVITY_TYPES, INTENSITIES } from '../../src/storage/activities.js';
 
 const tools = db => { const touched = []; let n = 0; return { db, touched, touch: (c, id) => touched.push(c + ':' + id), now: () => '2026-10-06T15:00:00.000Z', newId: p => p + '-' + (++n) }; };
 const withAthlete = () => { const db = emptyDb(); db.athletes.a = { id: 'a', createdAt: 'x', updatedAt: 'x', deleted: false }; return db; };
@@ -66,6 +66,14 @@ describe('changing and removing an activity', () => {
     expect(removeActivityIn(t, id)).toBe(true);
     expect(t.db.activities[id].deleted).toBe(true);
     expect(removeActivityIn(t, 'nope')).toBe(false);
+  });
+  it('restoring brings a removed one back, and only a removed one', () => {
+    const t = tools(emptyDb()); const id = logActivityIn(t, { name: 'Walk' }).activity.id;
+    expect(restoreActivityIn(t, id)).toBe(false);
+    removeActivityIn(t, id);
+    expect(restoreActivityIn(t, id)).toBe(true);
+    expect(t.db.activities[id].deleted).toBe(false);
+    expect(restoreActivityIn(t, 'nope')).toBe(false);
   });
 });
 
