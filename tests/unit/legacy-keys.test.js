@@ -406,6 +406,13 @@ describe('the bridge unlinks a group copy it changes', () => {
     writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
     expect(db.sessions.s1.sections.main.map(r => r.group)).toEqual([null]);
   });
+  it('a custom row named like a library exercise keeps its link through a write that changes nothing', () => {
+    const { db, ctx } = linkedPlan();
+    Object.assign(db.sessions.s1.sections.main[0], { exerciseId: null, customExerciseId: 'cx-1', name: 'Bodyweight squat' });
+    const read = JSON.parse(readLegacy(db, 'ta2-practice-plan'));
+    writeLegacy(db, 'ta2-practice-plan', JSON.stringify(read), ctx);
+    expect(db.sessions.s1.sections.main.map(r => r.group && r.group.inst)).toEqual(['i1', 'i1']);
+  });
   it('a write that changes no exercise keeps the link, even with new sets or a new order', () => {
     const { db, ctx, read } = linkedPlan();
     read.sessions.s1.name = 'Renamed';

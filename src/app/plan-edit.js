@@ -2,7 +2,7 @@
    The *In functions take { db, touch, now } so they can be tested without the app. The plain ones use the running app. */
 import { ctx, S } from './context.js';
 import { SECTION_KEYS, newId, patchRecord } from '../storage/records.js';
-import { overrideOf, rowForWeek } from '../engine/week-view.js';
+import { overrideOf, pruneWeeks, rowForWeek } from '../engine/week-view.js';
 import { detachIn, editGroupIn } from '../storage/groups.js';
 
 const UNDO_COLLECTIONS = ['plans', 'blocks', 'sessions', 'groups'];     // plan editing only: never logs, activities or test results
@@ -60,17 +60,6 @@ export function setSessionPlateIn(t, sessionId, plateNo, on) {
 
 /* Change one row. week = null changes the every-week version. A week number changes that week only:
    fn is given the row as it is that week, and only what then differs from the every-week version is kept. */
-/* Drop any week entry that no longer differs from the every-week version. */
-function pruneWeeks(row) {
-  if (!row.weeks) return;
-  let weeks = null;
-  for (const w of Object.keys(row.weeks)) {
-    if (Object.keys(overrideOf(row, rowForWeek(row, +w))).length) continue;
-    weeks = weeks || Object.assign({}, row.weeks); delete weeks[w];
-  }
-  if (weeks) row.weeks = weeks;
-}
-
 export function editRowIn(t, sessionId, rowId, week, fn) {
   return editSessionIn(t, sessionId, s => {
     const f = findRow(s, rowId); if (!f) return;

@@ -98,7 +98,7 @@ ok('after a restore the board has nothing to undo',$(u,'[data-act="undo"]').disa
 const f=boot();click(f,'[data-act="opendata"]');
 const fi=$(f,'#backup-file');Object.defineProperty(fi,'files',{value:[new f.File([pay],'b.json',{type:'application/json'})]});
 fi.dispatchEvent(new f.Event('change',{bubbles:true}));
-setTimeout(()=>{
+const afterFileRead=()=>{
  ok('choosing a file loads it into the box and waits for the restore tap',$(f,'#backup-text').value===pay&&/Backup loaded/.test(status(f))&&!KV(f,'ta2-practice-plan'));
 
  // ===== a browser that will not store anything =====
@@ -115,4 +115,6 @@ setTimeout(()=>{
  ok('gym mode warns that sets will not be remembered',/Not saving on this device/.test(txt(n)));
  ok('no em dashes in the data sheet or banners',!/\u2014/.test(sheetT(y)+txt(n)));
  finish([w,y,z,u,f,n]);
-},500);
+};
+// the file is read in the background: wait until the box is filled, checking every 50 ms, and run the checks after at most about 5 seconds either way
+(function waitForFile(t0){ if($(f,'#backup-text').value||Date.now()-t0>5000) afterFileRead(); else setTimeout(()=>waitForFile(t0),50); })(Date.now());

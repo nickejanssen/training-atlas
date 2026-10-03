@@ -28,3 +28,15 @@ export function overrideOf(base, edited) {
   for (const f of OVERRIDE_FIELDS) if (JSON.stringify(val(edited[f])) !== JSON.stringify(val(base[f]))) o[f] = val(edited[f]);
   return o;
 }
+
+/* Drop any single-week change that no longer differs from the every-week row. It changes the row it is given:
+   row.weeks becomes a new object when something is dropped, so the old weeks object is never changed. */
+export function pruneWeeks(row) {
+  if (!row.weeks) return;
+  let weeks = null;
+  for (const w of Object.keys(row.weeks)) {
+    if (Object.keys(overrideOf(row, rowForWeek(row, +w))).length) continue;
+    weeks = weeks || Object.assign({}, row.weeks); delete weeks[w];
+  }
+  if (weeks) row.weeks = weeks;
+}

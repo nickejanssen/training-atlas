@@ -1,9 +1,9 @@
-import { findRow, sessionRecord } from './plan-edit.js';
+import { findRow, sessionRecord, sheetRow } from './plan-edit.js';
 import { effortLevel, rpeLabel } from '../engine/prescription-text.js';
 import { S, ctx } from './context.js';
 import { storageBannerGymHTML } from './chrome.js';
 import { loadPractice, ppLoad, savePractice, sessionThisWeek, unitPref } from './data-access.js';
-import { rowForWeek } from '../engine/week-view.js';
+import { hasOverride, rowForWeek } from '../engine/week-view.js';
 import { esc } from './html.js';
 import { latestLog, loadPanelHTML, logLoad } from './load-panel.js';
 import { render } from './router.js';
@@ -66,6 +66,12 @@ export function setEntryHTML(it){
  var chips='<div class="ta-lenses" style="margin-top:14px" aria-label="How hard was it">'+[['easy','Easy'],['hard','Hard'],['max','Max']].map(function(l){return '<button class="ta-lens" style="min-height:64px;flex:1;justify-content:center" data-act="gym-effort" data-v="'+l[0]+'" aria-pressed="'+(gym.effort===l[0])+'">'+(rpe?rpeLabel(l[0]):l[1])+'</button>';}).join('')+'</div>';
  return line+'<div style="display:flex;gap:12px;margin-top:14px">'+box('Load','gym-load',gym.load,'gym-load-dec','gym-load-inc','decimal','<button class="ta-btn ta-btn--text" style="min-height:44px;min-width:44px;padding:0;color:var(--gym-muted)" data-act="gym-unit" aria-label="Switch between pounds and kilograms">'+unit+'</button>')+box('Reps','gym-reps',gym.reps,'gym-reps-dec','gym-reps-inc','numeric')+'</div>'+chips;
 }
+/* While editing in a workout: a row linked to a group changes the group (unless this week already has its own change), so say so. */
+function sharedNoteHTML(rowId){
+ var at=sheetRow({gid:null,sessionId:gym.sid,week:null},rowId);
+ if(!at||!at.group||hasOverride(at.base,weekNumber(loadPractice()))) return '';
+ return '<p class="ta-body-sm ta-muted">Part of '+esc(at.group.name)+'. A change here changes every session that uses it.</p>';
+}
 export function gymHTML(){
  var s=gymSession();
  if(!s) return '<div class="ta-gym" style="min-height:100vh;padding:20px"><p>Session not found.</p><p><button class="ta-btn ta-btn--xl" style="background:transparent;color:var(--gym-text);border-color:var(--gym-muted)" data-act="gymdiscard">Back to Today</button></p></div>';
@@ -86,7 +92,7 @@ export function gymHTML(){
   '<h1 class="ta-display" style="font-size:30px;margin:28px 0 4px">'+esc(it.name)+'</h1>'+
   '<div class="ta-data ta-muted" style="font-size:15px">Set '+gym.setNo+' of '+total+'</div>'+
   (gym.editing?
-   '<div style="margin:20px 0"><label class="ta-body-sm">Sets<br><input id="gym-sets" class="ta-search" style="height:40px;margin-top:4px" value="'+esc(it.sets)+'"></label><br><br><label class="ta-body-sm">Reps / time<br><input id="gym-reps" class="ta-search" style="height:40px;margin-top:4px" value="'+esc(it.reps)+'"></label></div>':
+   '<div style="margin:20px 0"><label class="ta-body-sm">Sets<br><input id="gym-sets" class="ta-search" style="height:40px;margin-top:4px" value="'+esc(it.sets)+'"></label><br><br><label class="ta-body-sm">Reps / time<br><input id="gym-reps" class="ta-search" style="height:40px;margin-top:4px" value="'+esc(it.reps)+'"></label>'+sharedNoteHTML(it.id)+'</div>':
    '<div class="ta-data-hero" style="margin:28px 0 6px">'+esc(it.reps||'')+'</div><div class="ta-data-lg ta-muted">'+esc(it.eff||'')+'</div>'+setEntryHTML(it)
   )+
   (gym.resting&&gym.done.length?'<div style="margin-top:20px;font-size:16px">Last set: '+esc(fmtSet(gym.done[gym.done.length-1]))+'</div>':'')+

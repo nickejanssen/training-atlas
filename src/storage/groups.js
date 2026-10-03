@@ -4,7 +4,7 @@
 import { addRecord, live, patchRecord, SECTION_KEYS } from './records.js';
 import { currentAthlete } from './plan-queries.js';
 import { parseEffort, parseRest, parseSets, parseTarget } from '../engine/prescription-text.js';
-import { overrideOf, rowForWeek } from '../engine/week-view.js';
+import { pruneWeeks } from '../engine/week-view.js';
 
 /* What a linked row takes from its group. Its id and its single-week changes stay its own. */
 export const GROUP_ROW_FIELDS = ['exerciseId', 'customExerciseId', 'name', 'sets', 'target', 'targetRaw', 'effort', 'rest', 'restRaw', 'load', 'tempo', 'progression', 'notes'];
@@ -83,17 +83,6 @@ export function detachIn(t, sessionId, inst) {
 
 export function groupUses(db, groupId) {
   return live(db.sessions).filter(s => SECTION_KEYS.some(k => (s.sections[k] || []).some(r => isOf(r, groupId)))).sort((a, b) => a.order - b.order).map(s => ({ sessionId: s.id, name: s.name }));
-}
-
-/* Drop any single-week change that no longer differs from the row, as the sheet does after an edit. */
-function pruneWeeks(row) {
-  if (!row.weeks) return;
-  let weeks = null;
-  for (const w of Object.keys(row.weeks)) {
-    if (Object.keys(overrideOf(row, rowForWeek(row, +w))).length) continue;
-    weeks = weeks || Object.assign({}, row.weeks); delete weeks[w];
-  }
-  if (weeks) row.weeks = weeks;
 }
 
 /* Bring every linked copy in every session in line with the group. */

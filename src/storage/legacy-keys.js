@@ -259,10 +259,11 @@ export function writeLegacy(db, key, text, ctx) {
       SECTION_KEYS.forEach(k => { sections[k] = ((s.items || {})[k] || []).map(it => itemToPrescription(db, ctx, it, s.name, old[it.id])); });
       // A linked copy this write breaks (one of its rows gone, or now a different exercise) no longer follows its group:
       // every row of that copy stands on its own, the same rule as saving some rows of a copy as a new group.
-      // A write that only moves rows or changes their numbers or notes keeps the link.
-      const incoming = {}; SECTION_KEYS.forEach(k => sections[k].forEach(r => { incoming[r.id] = r; }));
+      // A write that only moves rows or changes their numbers or notes keeps the link. The check reads what was sent, not the
+      // converted rows: converting looks a custom exercise up by name again, which can find a library exercise of the same name.
+      const sent = {}; SECTION_KEYS.forEach(k => ((s.items || {})[k] || []).forEach(it => { sent[it.id] = it; }));
       const broken = new Set();
-      Object.values(old).forEach(r => { if (!r.group) return; const inc = incoming[r.id]; if (!inc || inc.exerciseId !== r.exerciseId || inc.name !== r.name) broken.add(r.group.inst); });
+      Object.values(old).forEach(r => { if (!r.group) return; const inc = sent[r.id]; if (!inc || (inc.ex || null) !== (r.exerciseId || null) || inc.name !== r.name) broken.add(r.group.inst); });
       if (broken.size) SECTION_KEYS.forEach(k => sections[k].forEach(r => { if (r.group && broken.has(r.group.inst)) r.group = null; }));
       const fields = { id, blockId: b.id, order, name: s.name, type: s.type, int: s.int, min: s.min, format: s.format, rx: s.rx, notes: s.notes,
         plates: Array.isArray(s.plates) ? s.plates : null, sections, deleted: false };

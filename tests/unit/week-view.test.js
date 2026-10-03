@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rowForWeek, sessionForWeek, overrideOf, hasOverride, OVERRIDE_FIELDS } from '../../src/engine/week-view.js';
+import { rowForWeek, sessionForWeek, overrideOf, hasOverride, pruneWeeks, OVERRIDE_FIELDS } from '../../src/engine/week-view.js';
 
 const row = extra => Object.assign({ id: 'r1', exerciseId: 'goblet', customExerciseId: null, name: 'Goblet squat', sets: 3,
   target: { measure: 'reps', lo: 8, hi: 12, unit: null, side: null }, targetRaw: null, effort: { kind: 'level', level: 'hard' },
@@ -54,5 +54,29 @@ describe('what changed in a week', () => {
   });
   it('covers sets, target, effort, rest, load and notes', () => {
     expect(OVERRIDE_FIELDS).toEqual(['sets', 'target', 'targetRaw', 'effort', 'rest', 'restRaw', 'load', 'notes']);
+  });
+});
+
+describe('dropping single-week changes that no longer differ', () => {
+  it('keeps a week that differs and drops one equal to the every-week row', () => {
+    const r = row({ weeks: { 2: { sets: 3 }, 3: { sets: 5 }, 4: { notes: '' } } });
+    pruneWeeks(r);
+    expect(r.weeks).toEqual({ 3: { sets: 5 } });
+  });
+  it('leaves a row with no weeks alone', () => {
+    const a = row(), b = row({ weeks: {} });
+    delete a.weeks;
+    pruneWeeks(a); pruneWeeks(b);
+    expect('weeks' in a).toBe(false);
+    expect(b.weeks).toEqual({});
+  });
+  it('changes the row it is given, but gives it a new weeks object instead of changing the old one', () => {
+    const old = { 2: { sets: 3 }, 3: { sets: 5 } }, r = row({ weeks: old });
+    pruneWeeks(r);
+    expect(old).toEqual({ 2: { sets: 3 }, 3: { sets: 5 } });
+    expect(r.weeks).not.toBe(old);
+    const same = { 3: { sets: 5 } }, r2 = row({ weeks: same });
+    pruneWeeks(r2);
+    expect(r2.weeks).toBe(same);
   });
 });
