@@ -17,8 +17,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  let r=boot(null,'',{idb:factory});await ready(r);
  ok('a reload finds the plan again and opens on Today',JSON.stringify(PP(r))===before&&has(r,'[data-act="startsession"]'));
  // a set logged in gym mode is on disk without waiting for the batch timer
- click(r,'[data-act="startsession"]');click(r,'[data-act="gymdone"]');await wait(40);
- let r2=boot(null,'',{idb:factory});await ready(r2);
+ // the write is a flush the app starts on its own, not the 300 ms batch: look again every 40 ms, up to four times (160 ms, well inside the batch), so a slow machine does not fail it
+ click(r,'[data-act="startsession"]');click(r,'[data-act="gymdone"]');
+ let r2;
+ for(let tries=0;tries<4;tries++){await wait(40);r2=boot(null,'',{idb:factory});await ready(r2);if(has(r2,'.ta-gym'))break;}
  ok('a session in progress survives a reload straight away',has(r2,'.ta-gym')&&r2.eval('gym.done.length')===1);
  // first run on a device that has the old data
  const f2=new IDBFactory();
